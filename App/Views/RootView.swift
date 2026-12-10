@@ -172,8 +172,8 @@ struct RootView: View {
                     !defaults.bool(forKey: "GachaponDebugResizeSweep"),
                     let visible = window.screen?.visibleFrame else { return }
                 window.setContentSize(NSSize(
-                    width: min(1440, visible.width * 0.92),
-                    height: min(920, visible.height * 0.92)))
+                    width: min(1680, visible.width * 0.92),
+                    height: min(1050, visible.height * 0.92)))
                 window.center()
             }
         }
