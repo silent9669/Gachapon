@@ -27,6 +27,9 @@ extension LauncherGame {
         case .zzz:
             name = definition.region == .global ? String(localized: "Zenless Zone Zero") : String(localized: "绝区零", comment: "Mainland China edition; keep the official Chinese name in every language")
             tint = Color(red: 0.85, green: 0.93, blue: 0.30); deepTint = Color(red: 0.10, green: 0.10, blue: 0.10)
+        case .petitPlanet:
+            name = definition.region == .global ? String(localized: "Petit Planet") : String(localized: "星布谷地", comment: "Mainland China edition; keep the official Chinese name in every language")
+            tint = Color(red: 0.62, green: 0.84, blue: 0.98); deepTint = Color(red: 0.10, green: 0.16, blue: 0.30)
         }
         return LauncherGame(id: definition.id, name: name, tint: tint, deepTint: deepTint)
     }

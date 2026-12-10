@@ -305,7 +305,8 @@ private struct DependencyGroupRow: View {
                 case "bundle-d3dmetal": return model.launchSettings(for: game.id).backend == .d3dmetal
                 case "component-jadeite": return family == .starrail
                 case "component-genshinFps": return family == .genshin
-                case "component-steamShim", "component-crypt32Fix", "component-surroundAudio": return family != .starrail
+                case "component-surroundAudio": return family == .genshin
+                case "component-steamShim", "component-crypt32Fix": return family != .starrail
                 default: return false
                 }
             }

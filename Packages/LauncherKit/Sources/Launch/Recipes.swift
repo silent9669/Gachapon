@@ -25,6 +25,10 @@ public enum Recipes {
         case .zzz:
             hidden = ["\(data)/Plugins/x86_64/vulkan-1.dll"]
             wrapper = .steamShim; hosts = []; verified = ["3.3.0"]
+        case .petitPlanet:
+            // Same engine family and protection as ZZZ; no build verified under Wine yet.
+            hidden = ["\(data)/Plugins/x86_64/vulkan-1.dll"]
+            wrapper = .steamShim; hosts = []; verified = []
         }
         return (game.id, LaunchRecipe(game: game.id, recipeVersion: 1,
             verifiedBuilds: game.region == .global ? verified : [], executable: try! SafeRelativePath(game.executableName),

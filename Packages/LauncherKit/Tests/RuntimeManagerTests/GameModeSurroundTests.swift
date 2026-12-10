@@ -9,7 +9,7 @@ import Launch
 private struct AudioRegistration: GameModeRegistering { func register(_ app: URL) throws {} }
 
 @Suite(.timeLimit(.minutes(1))) struct GameModeSurroundTests {
-    @Test(arguments: ["genshin", "genshin-cn", "zzz", "zzz-cn"], [false, true])
+    @Test(arguments: ["genshin", "genshin-cn"], [false, true])
     func overlayIsPrivateVerifiedAndIndependentOfGameMode(gameID: String, gameMode: Bool) async throws {
         let f = try BundleFixture(), installed = try await gameModeTestBundle(f)
         let bundle = InstalledRuntimeBundle(id: try SafeIdentifier(SurroundAudio.bundleID), root: installed.root, wineBinary: installed.wineBinary,

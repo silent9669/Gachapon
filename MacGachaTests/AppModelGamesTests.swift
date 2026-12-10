@@ -37,7 +37,7 @@ struct AppModelGamesTests {
 
     @Test func editionRegistryAndInstallFoldersAreEditionSpecific() throws {
         #expect(LauncherGame.all.map(\.id) == GameDefinition.all.map(\.id))
-        #expect(LauncherGame.all.count == 6)
+        #expect(LauncherGame.all.count == 8)
         let style = try #require(LauncherGame.all.first)
         for definition in GameDefinition.inRegion(.mainlandChina) {
             let game = LauncherGame(id: definition.id, name: "Unrelated interface name", tint: style.tint, deepTint: style.deepTint)
@@ -218,13 +218,13 @@ struct AppModelGamesTests {
     @Test func startAndActivationRefreshAreThrottledForTenMinutes() async throws {
         let (model, fake, clock) = try gameFixture()
         await model.start()
-        #expect(fake.startCount == 1 && fake.statusCount == 3)
+        #expect(fake.startCount == 1 && fake.statusCount == 4)
         await model.start(); await model.refreshGames()
-        #expect(fake.startCount == 1 && fake.statusCount == 3)
-        clock.advance(.seconds(599)); await model.refreshGames(); #expect(fake.statusCount == 3)
+        #expect(fake.startCount == 1 && fake.statusCount == 4)
+        clock.advance(.seconds(599)); await model.refreshGames(); #expect(fake.statusCount == 4)
         clock.advance(.seconds(1))
         NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
-        try await gamesEventually { fake.statusCount == 6 }
+        try await gamesEventually { fake.statusCount == 8 }
     }
 
     @Test func progressKeepsPhaseThrottlesAndUsesFiveSecondSpeed() async throws {

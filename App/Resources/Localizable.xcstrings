@@ -1676,16 +1676,28 @@
     },
     "About" : {
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关于"
+            "value" : "Info"
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關於"
+            "value" : "Acerca de"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentang"
           }
         },
         "ja" : {
@@ -1700,46 +1712,16 @@
             "value" : "정보"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "О программе"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Про програму"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Info"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À propos"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acerca de"
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sobre"
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tentang"
+            "value" : "О программе"
           }
         },
         "th" : {
@@ -1748,10 +1730,28 @@
             "value" : "เกี่ยวกับ"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Про програму"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giới thiệu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於"
           }
         }
       }
@@ -9986,16 +9986,28 @@
     },
     "Game folder not found — connect its drive or locate it" : {
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未找到游戏文件夹 — 请连接其所在磁盘或重新定位"
+            "value" : "Spielordner nicht gefunden – Laufwerk verbinden oder Ordner suchen"
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "找不到遊戲檔案夾 — 請連接其所在磁碟或重新尋找"
+            "value" : "No se encontró la carpeta del juego: conecta su unidad o localízala"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier du jeu introuvable — connectez son disque ou localisez-le"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder game tidak ditemukan — sambungkan drive-nya atau cari foldernya"
           }
         },
         "ja" : {
@@ -10010,46 +10022,16 @@
             "value" : "게임 폴더를 찾을 수 없음 — 드라이브를 연결하거나 위치를 지정하세요"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Папка игры не найдена — подключите диск или укажите её расположение"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Теку гри не знайдено — під’єднайте диск або вкажіть її розташування"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spielordner nicht gefunden – Laufwerk verbinden oder Ordner suchen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dossier du jeu introuvable — connectez son disque ou localisez-le"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se encontró la carpeta del juego: conecta su unidad o localízala"
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pasta do jogo não encontrada — conecte a unidade ou localize-a"
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Folder game tidak ditemukan — sambungkan drive-nya atau cari foldernya"
+            "value" : "Папка игры не найдена — подключите диск или укажите её расположение"
           }
         },
         "th" : {
@@ -10058,26 +10040,56 @@
             "value" : "ไม่พบโฟลเดอร์เกม — เชื่อมต่อไดรฟ์หรือระบุตำแหน่ง"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Теку гри не знайдено — під’єднайте диск або вкажіть її розташування"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không tìm thấy thư mục game — hãy kết nối ổ đĩa hoặc định vị thư mục"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到游戏文件夹 — 请连接其所在磁盘或重新定位"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到遊戲檔案夾 — 請連接其所在磁碟或重新尋找"
           }
         }
       }
     },
     "Games" : {
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "游戏"
+            "value" : "Spiele"
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "遊戲"
+            "value" : "Juegos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeux"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game"
           }
         },
         "ja" : {
@@ -10092,46 +10104,16 @@
             "value" : "게임"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Игры"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ігри"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spiele"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeux"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Juegos"
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jogos"
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Game"
+            "value" : "Игры"
           }
         },
         "th" : {
@@ -10140,10 +10122,28 @@
             "value" : "เกม"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ігри"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trò chơi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "遊戲"
           }
         }
       }
@@ -10314,16 +10314,28 @@
     },
     "General" : {
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通用"
+            "value" : "Allgemein"
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一般"
+            "value" : "General"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Général"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umum"
           }
         },
         "ja" : {
@@ -10338,46 +10350,16 @@
             "value" : "일반"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Основные"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Загальні"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allgemein"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Général"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "General"
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geral"
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umum"
+            "value" : "Основные"
           }
         },
         "th" : {
@@ -10386,10 +10368,28 @@
             "value" : "ทั่วไป"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загальні"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chung"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一般"
           }
         }
       }
@@ -10973,16 +10973,28 @@
     "Heavy" : {
       "comment" : "Load a setting puts on the Mac",
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重"
+            "value" : "Hoch"
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重"
+            "value" : "Alta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Élevée"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berat"
           }
         },
         "ja" : {
@@ -10997,46 +11009,16 @@
             "value" : "높음"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Высокая"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Високе"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoch"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Élevée"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alta"
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alta"
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Berat"
+            "value" : "Высокая"
           }
         },
         "th" : {
@@ -11045,10 +11027,28 @@
             "value" : "หนัก"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Високе"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nặng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重"
           }
         }
       }
@@ -11137,16 +11137,28 @@
     },
     "High frame rates need a faster chip." : {
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "高帧率需要更快的芯片。"
+            "value" : "Hohe Bildraten brauchen einen schnelleren Chip."
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "高影格率需要更快的晶片。"
+            "value" : "Las tasas de fotogramas altas necesitan un chip más rápido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fréquence d’images élevée demande une puce plus rapide."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frame rate tinggi membutuhkan chip yang lebih cepat."
           }
         },
         "ja" : {
@@ -11161,46 +11173,16 @@
             "value" : "높은 프레임 속도에는 더 빠른 칩이 필요합니다."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Высокой частоте кадров нужен более быстрый чип."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Висока частота кадрів потребує швидшого чипа."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hohe Bildraten brauchen einen schnelleren Chip."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une fréquence d’images élevée demande une puce plus rapide."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las tasas de fotogramas altas necesitan un chip más rápido."
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taxas de quadros altas exigem um chip mais rápido."
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frame rate tinggi membutuhkan chip yang lebih cepat."
+            "value" : "Высокой частоте кадров нужен более быстрый чип."
           }
         },
         "th" : {
@@ -11209,10 +11191,28 @@
             "value" : "เฟรมเรตสูงต้องใช้ชิปที่เร็วกว่า"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Висока частота кадрів потребує швидшого чипа."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tốc độ khung hình cao cần chip nhanh hơn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高帧率需要更快的芯片。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高影格率需要更快的晶片。"
           }
         }
       }
@@ -14267,16 +14267,28 @@
     "Light" : {
       "comment" : "Load a setting puts on the Mac",
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻"
+            "value" : "Niedrig"
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輕"
+            "value" : "Baja"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faible"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ringan"
           }
         },
         "ja" : {
@@ -14291,46 +14303,16 @@
             "value" : "낮음"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Низкая"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Низьке"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niedrig"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faible"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Baja"
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Baixa"
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ringan"
+            "value" : "Низкая"
           }
         },
         "th" : {
@@ -14339,26 +14321,56 @@
             "value" : "เบา"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Низьке"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nhẹ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輕"
           }
         }
       }
     },
     "Load on this Mac" : {
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "对这台 Mac 的负载"
+            "value" : "Belastung dieses Macs"
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "對這台 Mac 的負載"
+            "value" : "Carga en este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge sur ce Mac"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beban pada Mac ini"
           }
         },
         "ja" : {
@@ -14373,46 +14385,16 @@
             "value" : "이 Mac의 부하"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нагрузка на этот Mac"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Навантаження на цей Mac"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belastung dieses Macs"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charge sur ce Mac"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carga en este Mac"
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carga neste Mac"
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beban pada Mac ini"
+            "value" : "Нагрузка на этот Mac"
           }
         },
         "th" : {
@@ -14421,10 +14403,28 @@
             "value" : "ภาระบน Mac เครื่องนี้"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Навантаження на цей Mac"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tải trên máy Mac này"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对这台 Mac 的负载"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對這台 Mac 的負載"
           }
         }
       }
@@ -14677,16 +14677,28 @@
     },
     "Locate…" : {
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "定位…"
+            "value" : "Suchen …"
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "尋找…"
+            "value" : "Localizar…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Localiser…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari…"
           }
         },
         "ja" : {
@@ -14701,46 +14713,16 @@
             "value" : "위치 지정…"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Указать…"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вказати…"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suchen …"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Localiser…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Localizar…"
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Localizar…"
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cari…"
+            "value" : "Указать…"
           }
         },
         "th" : {
@@ -14749,10 +14731,28 @@
             "value" : "ระบุตำแหน่ง…"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вказати…"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Định vị…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "定位…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尋找…"
           }
         }
       }
@@ -15169,16 +15169,28 @@
     },
     "Low Power Mode slows the GPU." : {
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "低电量模式会降低 GPU 速度。"
+            "value" : "Der Energiesparmodus bremst die GPU."
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "低耗電模式會降低 GPU 速度。"
+            "value" : "El modo de bajo consumo ralentiza la GPU."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mode économie d’énergie ralentit le GPU."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode Daya Rendah memperlambat GPU."
           }
         },
         "ja" : {
@@ -15193,46 +15205,16 @@
             "value" : "저전력 모드에서는 GPU가 느려집니다."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Режим энергосбережения замедляет GPU."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Режим енергозбереження сповільнює GPU."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Energiesparmodus bremst die GPU."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le mode économie d’énergie ralentit le GPU."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El modo de bajo consumo ralentiza la GPU."
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Modo de Pouca Energia reduz a velocidade da GPU."
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mode Daya Rendah memperlambat GPU."
+            "value" : "Режим энергосбережения замедляет GPU."
           }
         },
         "th" : {
@@ -15241,10 +15223,28 @@
             "value" : "โหมดพลังงานต่ำทำให้ GPU ช้าลง"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим енергозбереження сповільнює GPU."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chế độ nguồn điện thấp làm GPU chậm lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低电量模式会降低 GPU 速度。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低耗電模式會降低 GPU 速度。"
           }
         }
       }
@@ -16072,16 +16072,28 @@
     },
     "Memory is tight at this resolution." : {
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在此分辨率下内存比较紧张。"
+            "value" : "Bei dieser Auflösung wird der Speicher knapp."
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在此解析度下記憶體較為吃緊。"
+            "value" : "La memoria queda justa con esta resolución."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mémoire est juste à cette résolution."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memori terbatas pada resolusi ini."
           }
         },
         "ja" : {
@@ -16096,46 +16108,16 @@
             "value" : "이 해상도에서는 메모리가 부족합니다."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "При таком разрешении памяти мало."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "За такої роздільності пам’яті мало."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bei dieser Auflösung wird der Speicher knapp."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La mémoire est juste à cette résolution."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La memoria queda justa con esta resolución."
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A memória fica apertada nesta resolução."
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memori terbatas pada resolusi ini."
+            "value" : "При таком разрешении памяти мало."
           }
         },
         "th" : {
@@ -16144,10 +16126,28 @@
             "value" : "หน่วยความจำค่อนข้างจำกัดที่ความละเอียดนี้"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За такої роздільності пам’яті мало."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bộ nhớ khá hạn chế ở độ phân giải này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此分辨率下内存比较紧张。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此解析度下記憶體較為吃緊。"
           }
         }
       }
@@ -16155,16 +16155,28 @@
     "Moderate" : {
       "comment" : "Load a setting puts on the Mac",
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "中"
+            "value" : "Mittel"
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "中"
+            "value" : "Media"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modérée"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedang"
           }
         },
         "ja" : {
@@ -16179,46 +16191,16 @@
             "value" : "보통"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Средняя"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Середнє"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mittel"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modérée"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Media"
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Média"
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sedang"
+            "value" : "Средняя"
           }
         },
         "th" : {
@@ -16227,10 +16209,28 @@
             "value" : "ปานกลาง"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Середнє"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vừa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中"
           }
         }
       }
@@ -18121,6 +18121,88 @@
         }
       }
     },
+    "Petit Planet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit Planet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit Planet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit Planet"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit Planet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit Planet"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit Planet"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit Planet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit Planet"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit Planet"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit Planet"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit Planet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit Planet"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petit Planet"
+          }
+        }
+      }
+    },
     "Pinned" : {
       "localizations" : {
         "de" : {
@@ -18696,6 +18778,7 @@
       }
     },
     "Playtime range" : {
+      "comment" : "The segmented Week/Month control on a game page",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18775,8 +18858,7 @@
             "value" : "遊玩時長範圍"
           }
         }
-      },
-      "comment" : "The segmented Week/Month control on a game page"
+      }
     },
     "Pre-download %@ · %@" : {
       "comment" : "Footer button; the next game version and its download size",
@@ -19526,16 +19608,28 @@
     },
     "Ready" : {
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "就绪"
+            "value" : "Bereit"
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "就緒"
+            "value" : "Listo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prêt"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siap"
           }
         },
         "ja" : {
@@ -19550,46 +19644,16 @@
             "value" : "준비됨"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Готово"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Готово"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bereit"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prêt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listo"
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pronto"
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siap"
+            "value" : "Готово"
           }
         },
         "th" : {
@@ -19598,10 +19662,28 @@
             "value" : "พร้อม"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sẵn sàng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "就绪"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "就緒"
           }
         }
       }
@@ -21336,16 +21418,28 @@
     },
     "Retina draws four times as many pixels." : {
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retina 会绘制四倍的像素。"
+            "value" : "Retina zeichnet viermal so viele Pixel."
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retina 會繪製四倍的像素。"
+            "value" : "Retina dibuja cuatro veces más píxeles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retina dessine quatre fois plus de pixels."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retina menggambar empat kali lebih banyak piksel."
           }
         },
         "ja" : {
@@ -21360,46 +21454,16 @@
             "value" : "Retina는 4배 많은 픽셀을 그립니다."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retina рисует в четыре раза больше пикселей."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retina малює вчетверо більше пікселів."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retina zeichnet viermal so viele Pixel."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retina dessine quatre fois plus de pixels."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retina dibuja cuatro veces más píxeles."
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retina desenha quatro vezes mais pixels."
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retina menggambar empat kali lebih banyak piksel."
+            "value" : "Retina рисует в четыре раза больше пикселей."
           }
         },
         "th" : {
@@ -21408,10 +21472,28 @@
             "value" : "Retina วาดพิกเซลมากกว่าสี่เท่า"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retina малює вчетверо більше пікселів."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retina vẽ nhiều gấp bốn lần số điểm ảnh."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retina 会绘制四倍的像素。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retina 會繪製四倍的像素。"
           }
         }
       }
@@ -23964,6 +24046,7 @@
       }
     },
     "Streak range" : {
+      "comment" : "The segmented Weeks/Month control next to the streak on Home",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24043,8 +24126,7 @@
             "value" : "連續天數範圍"
           }
         }
-      },
-      "comment" : "The segmented Weeks/Month control next to the streak on Home"
+      }
     },
     "Surround sound" : {
       "localizations" : {
@@ -28243,16 +28325,28 @@
     },
     "Up to date" : {
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已是最新"
+            "value" : "Aktuell"
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已是最新"
+            "value" : "Actualizado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À jour"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terbaru"
           }
         },
         "ja" : {
@@ -28267,46 +28361,16 @@
             "value" : "최신 상태"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Актуальная версия"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Остання версія"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktuell"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À jour"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Actualizado"
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atualizado"
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terbaru"
+            "value" : "Актуальная версия"
           }
         },
         "th" : {
@@ -28315,10 +28379,28 @@
             "value" : "เป็นเวอร์ชันล่าสุด"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остання версія"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đã cập nhật"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已是最新"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已是最新"
           }
         }
       }
@@ -28571,16 +28653,28 @@
     },
     "Updates" : {
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更新"
+            "value" : "Updates"
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更新"
+            "value" : "Actualizaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mises à jour"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembaruan"
           }
         },
         "ja" : {
@@ -28595,46 +28689,16 @@
             "value" : "업데이트"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Обновления"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оновлення"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Updates"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mises à jour"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Actualizaciones"
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atualizações"
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pembaruan"
+            "value" : "Обновления"
           }
         },
         "th" : {
@@ -28643,10 +28707,28 @@
             "value" : "การอัปเดต"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оновлення"
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cập nhật"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
           }
         }
       }
@@ -30801,16 +30883,28 @@
     },
     "With no frame limit the GPU runs flat out." : {
       "localizations" : {
-        "zh-Hans" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不限制帧率时，GPU 会全速运行。"
+            "value" : "Ohne Bildratenbegrenzung läuft die GPU am Limit."
           }
         },
-        "zh-Hant" : {
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不限制影格率時，GPU 會全速運作。"
+            "value" : "Sin límite de fotogramas, la GPU funciona al máximo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans limite d’images, le GPU tourne à plein régime."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanpa batas frame, GPU bekerja maksimal."
           }
         },
         "ja" : {
@@ -30825,46 +30919,16 @@
             "value" : "프레임 제한이 없으면 GPU가 최대로 작동합니다."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Без ограничения кадров GPU работает на пределе."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Без обмеження кадрів GPU працює на межі."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ohne Bildratenbegrenzung läuft die GPU am Limit."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sans limite d’images, le GPU tourne à plein régime."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin límite de fotogramas, la GPU funciona al máximo."
-          }
-        },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem limite de quadros, a GPU trabalha no máximo."
           }
         },
-        "id" : {
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tanpa batas frame, GPU bekerja maksimal."
+            "value" : "Без ограничения кадров GPU работает на пределе."
           }
         },
         "th" : {
@@ -30873,10 +30937,28 @@
             "value" : "เมื่อไม่จำกัดเฟรม GPU จะทำงานเต็มที่"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без обмеження кадрів GPU працює на межі."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Khi không giới hạn khung hình, GPU chạy hết công suất."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不限制帧率时，GPU 会全速运行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不限制影格率時，GPU 會全速運作。"
           }
         }
       }
@@ -31537,6 +31619,89 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "崩坏：星穹铁道"
+          }
+        }
+      }
+    },
+    "星布谷地" : {
+      "comment" : "Mainland China edition; keep the official Chinese name in every language",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星布谷地"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星布谷地"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星布谷地"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星布谷地"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星布谷地"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星布谷地"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星布谷地"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星布谷地"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星布谷地"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星布谷地"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星布谷地"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星布谷地"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星布谷地"
           }
         }
       }
