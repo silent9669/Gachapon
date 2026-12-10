@@ -45,7 +45,7 @@ struct RootView: View {
     /// so the background and its highlights button always change together.
     @State private var shownSlide: GameBackground?
     /// Room the floating navigation bar takes at the bottom of every page but the game's.
-    static let barClearance: CGFloat = 84
+    static let barClearance: CGFloat = 92
 
     /// Games playing right now, for playtime.
     private var liveGames: Set<String> {
@@ -271,7 +271,7 @@ struct RootView: View {
         .onChange(of: activeState, initial: true) { updateWindowState() }
         .onChange(of: scenePhase) { updateWindowState() }
         // The floor is the rail's two capsules plus their insets, so they never overlap.
-        .frame(minWidth: 760, minHeight: 520)
+        .frame(minWidth: 1100, minHeight: 700)
         .sheet(item: $gameSheet) { sheet in
             switch sheet {
             case .install(let id):
