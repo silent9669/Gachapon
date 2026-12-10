@@ -44,9 +44,6 @@ struct RootView: View {
     /// The slide on screen: it follows the selection only once its image has loaded,
     /// so the background and its highlights button always change together.
     @State private var shownSlide: GameBackground?
-    /// Narrow windows drop the events card and the quick facts, so the art and the action card stay clear.
-    @State private var pageWidth: CGFloat = 1000
-    private var compact: Bool { pageWidth < 900 }
     /// Room the floating navigation bar takes at the bottom of every page but the game's.
     static let barClearance: CGFloat = 84
 
@@ -147,7 +144,7 @@ struct RootView: View {
                 footer(.highlights)
                 Spacer(minLength: 24)
                 footer(.actions)
-                    .frame(width: compact ? min(440, max(300, pageWidth - 200)) : 440)
+                    .fixedSize(horizontal: true, vertical: false)
             }
             .padding(EdgeInsets(top: 20, leading: 24, bottom: 96, trailing: 24))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
@@ -215,6 +212,8 @@ struct RootView: View {
                 .opacity(0)
                 .allowsHitTesting(false)
         }
+        // One page colour under the whole window, including the strip behind the bar.
+        .pageBackground()
         // The navigation bar floats over every page like a console's home row.
         .overlay(alignment: .bottom) {
             TopBar(page: $page)
@@ -273,17 +272,6 @@ struct RootView: View {
         .onChange(of: scenePhase) { updateWindowState() }
         // The floor is the rail's two capsules plus their insets, so they never overlap.
         .frame(minWidth: 760, minHeight: 520)
-        // The strip budget comes from the root's laid-out size: SwiftUI reports it
-        // safe-area-trimmed, so the insets are added back — for the root view
-        // size + insets is always the full window content size, which is the only
-        // height the game page's fixed hero/strip frames can never feed back into.
-        .onGeometryChange(for: CGSize.self) {
-            CGSize(
-                width: $0.size.width + $0.safeAreaInsets.leading + $0.safeAreaInsets.trailing,
-                height: $0.size.height + $0.safeAreaInsets.top)
-        } action: { size in
-            pageWidth = size.width
-        }
         .sheet(item: $gameSheet) { sheet in
             switch sheet {
             case .install(let id):

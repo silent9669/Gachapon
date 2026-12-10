@@ -11,16 +11,19 @@
 [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-555555?style=for-the-badge)](README.ja.md)
 [![Tiếng Việt](https://img.shields.io/badge/Ti%E1%BA%BFng_Vi%E1%BB%87t-0078D4?style=for-the-badge)](README.vi.md)
 
-![Trình khởi chạy: thanh bên, ảnh Zenless Zone Zero và thanh Play](../assets/screenshots/launcher.jpg)
+![Gachapon: Zenless Zone Zero page with the glass navigation bar](../assets/screenshots/launcher.jpg)
 
-![Trang chủ](../assets/screenshots/home.jpg)
+![Home](../assets/screenshots/home.jpg)
+
+![Play Settings](../assets/screenshots/play-settings.jpg)
 
 ## Tính năng
 
-- **Một nút để chơi.** Thiết lập & Chơi cài các runtime cần thiết rồi mở trò chơi. Đã thêm Petit Planet.
-- **Khi đang chơi.** Giữ Mac không ngủ, ẩn ứng dụng khác và chạy Phím tắt như chế độ tập trung khi trò chơi mở và thoát. Trang chủ hiện các phiên chơi hôm nay trên dòng thời gian 24 giờ.
-- **Trang chủ.** Bảng điều khiển: những gì cần bạn xử lý, các game kèm dung lượng từng game chiếm, điểm nổi bật mới nhất của HoYoPlay và thống kê thời gian chơi, với nút Play một chạm.
-- **Mỗi game một trang.** Ảnh nghệ thuật tràn viền và thanh thao tác kính phủ lên mọi cài đặt khởi chạy, cùng thời gian chơi theo tuần hoặc tháng và lịch các ngày bạn đã chơi, tất cả trong một cửa sổ.
+- **Liquid Glass, mỗi trang một màn hình.** Thanh kính nổi ở dưới chuyển giữa Trang chủ, các trò chơi và các trang của ứng dụng. Di chuột lên nút để xem tên.
+- **Trang chủ.** Trò chơi bạn chơi gần nhất chiếm phần trên: chọn trò khác ở hàng ảnh đại diện rồi bấm Chơi. Bên dưới là thời gian chơi hôm nay, điểm danh hằng ngày kèm mã quà và chuỗi ngày chơi.
+- **Mã quà.** Mã mới của Genshin Impact, Honkai: Star Rail và Zenless Zone Zero được lấy từ Prydwen kèm ngày thêm. Một cú bấm mở trang đổi mã chính thức với mã đã điền sẵn.
+- **Mỗi trò chơi một trang.** Ảnh nền toàn cửa sổ, nút kính để cập nhật, kiểm tra tệp, gói giọng nói, ảnh chụp màn hình, hồ sơ HoYoLAB và nhật ký, cùng Thiết lập & Chơi. Có cả Petit Planet.
+- **Cài đặt chơi.** Đồ họa cho mọi trò chơi cùng lúc (D3DMetal hoặc DXMT, giới hạn khung hình, Retina, lớp phủ hiệu năng), chế độ Trò chơi, tay cầm và việc Mac làm khi bạn chơi: không ngủ, ẩn ứng dụng khác, chạy Phím tắt.
 - **Thành phần phụ thuộc.** Một trang cho Wine, DXMT, D3DMetal và các tiện ích: phiên bản, ghim, Thiết lập tất cả và Dọn dẹp.
 - **Chủ đề.** Chín chủ đề màu tùy chọn như Catppuccin, Tokyo Night và Dracula. Giao diện mặc định vẫn giữ phong cách gốc.
 - **Tay cầm.** Gachapon tự nhận tay cầm. L1/R1 chuyển trang, phím D-pad di chuyển vùng chọn, X/A để bấm và O/B để về Trang chủ.

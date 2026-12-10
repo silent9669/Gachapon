@@ -606,6 +606,7 @@ struct GameMenu: View {
     @Binding var confirmingUninstall: Bool
     @Binding var confirmingPreDownloadDeletion: Bool
     @State private var hovered: String?
+    @State private var showsSettings = false
 
     /// While waiting for approval only folder actions make sense; verify and voices would start new work.
     private var waitingForApproval: Bool {
@@ -636,6 +637,12 @@ struct GameMenu: View {
                 }
                 if let definition = GameDefinition.find(game.id), let url = GameLinks.records(definition) {
                     icon("HoYoLAB Records", "chart.bar.doc.horizontal") { NSWorkspace.shared.open(url) }
+                }
+                if isInstalled {
+                    icon("Game Settings", "slider.horizontal.3") { showsSettings = true }
+                        .popover(isPresented: $showsSettings, arrowEdge: .top) {
+                            GameSettingsSections(game: game).padding(16).frame(width: 440)
+                        }
                 }
                 icon("Show Logs", "doc.text.magnifyingglass") {
                     NSWorkspace.shared.activateFileViewerSelecting([model.paths.logs])

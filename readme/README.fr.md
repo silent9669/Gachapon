@@ -11,16 +11,19 @@
 [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-555555?style=for-the-badge)](README.ja.md)
 [![Tiếng Việt](https://img.shields.io/badge/Ti%E1%BA%BFng_Vi%E1%BB%87t-555555?style=for-the-badge)](README.vi.md)
 
-![Le lanceur : barre latérale, visuel de Zenless Zone Zero et barre Play](../assets/screenshots/launcher.jpg)
+![Gachapon: Zenless Zone Zero page with the glass navigation bar](../assets/screenshots/launcher.jpg)
 
-![Accueil](../assets/screenshots/home.jpg)
+![Home](../assets/screenshots/home.jpg)
+
+![Play Settings](../assets/screenshots/play-settings.jpg)
 
 ## Fonctionnalités
 
-- **Un bouton pour jouer.** « Configurer et jouer » installe les environnements nécessaires et lance le jeu. Petit Planet rejoint la liste.
-- **Pendant le jeu.** Garder le Mac éveillé, masquer les autres apps et lancer un raccourci comme un mode de concentration au lancement et à la fermeture. L’accueil montre les sessions du jour sur 24 heures.
-- **Accueil.** Un tableau de bord : ce qui demande votre attention, vos jeux avec l'espace occupé par chacun, les dernières actualités HoYoPlay et vos statistiques de temps de jeu, avec Play en un clic.
-- **Une page par jeu.** Visuel plein cadre et barre d'action en verre au-dessus de chaque réglage de lancement, plus votre temps de jeu par semaine ou par mois et un calendrier des jours joués, le tout dans une seule fenêtre.
+- **Liquid Glass, tout sur un écran.** Une barre en verre flottante en bas passe de l’accueil à vos jeux et aux pages de l’app. Survolez un bouton pour voir son nom.
+- **Accueil.** Votre dernier jeu occupe le haut : choisissez-en un autre dans la rangée d’avatars et appuyez sur Jouer. Dessous : temps de jeu du jour, connexion quotidienne avec les codes et votre série.
+- **Codes.** Les nouveaux codes de Genshin Impact, Honkai: Star Rail et Zenless Zone Zero arrivent de Prydwen avec leur date. Un clic ouvre la page officielle avec le code prérempli.
+- **Une page par jeu.** L’illustration plein écran, des boutons en verre pour les mises à jour, la vérification, les packs de voix, les captures, les archives HoYoLAB et les journaux, et « Configurer et jouer ». Petit Planet est inclus.
+- **Réglages de jeu.** Graphismes pour tous les jeux à la fois (D3DMetal ou DXMT, limite d’images, Retina, indicateur de performances), mode Jeu, manette et ce que fait votre Mac pendant le jeu : rester éveillé, masquer les apps, lancer un raccourci.
 - **Dépendances.** Une seule page pour Wine, DXMT, D3DMetal et les extras : versions, épinglage, « Tout configurer » et « Nettoyer ».
 - **Thèmes.** Neuf thèmes de couleur facultatifs, comme Catppuccin, Tokyo Night et Dracula. L'apparence par défaut reste native.
 - **Manette.** Gachapon détecte votre manette tout seul. L1/R1 changent de page, la croix directionnelle déplace la sélection, Croix/A l'active et Rond/B ramène à l'accueil.

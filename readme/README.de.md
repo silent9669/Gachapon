@@ -11,16 +11,19 @@
 [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-555555?style=for-the-badge)](README.ja.md)
 [![Tiếng Việt](https://img.shields.io/badge/Ti%E1%BA%BFng_Vi%E1%BB%87t-555555?style=for-the-badge)](README.vi.md)
 
-![Der Launcher: Seitenleiste, Zenless-Zone-Zero-Artwork und Play-Leiste](../assets/screenshots/launcher.jpg)
+![Gachapon: Zenless Zone Zero page with the glass navigation bar](../assets/screenshots/launcher.jpg)
 
-![Start](../assets/screenshots/home.jpg)
+![Home](../assets/screenshots/home.jpg)
+
+![Play Settings](../assets/screenshots/play-settings.jpg)
 
 ## Funktionen
 
-- **Ein Knopf zum Spielen.** „Einrichten & spielen“ installiert die nötigen Laufzeiten und startet das Spiel. Neu dabei: Petit Planet.
-- **Beim Spielen.** Mac wach halten, andere Apps ausblenden und beim Start und Beenden einen Kurzbefehl wie einen Fokus ausführen. Der Start zeigt die heutigen Sitzungen auf einer 24-Stunden-Leiste.
-- **Start.** Eine Übersicht: was deine Aufmerksamkeit braucht, deine Spiele mit dem Platz, den jedes belegt, die neuesten HoYoPlay-Highlights und deine Spielzeit-Statistik – mit Play per Klick.
-- **Eine Seite pro Spiel.** Randloses Artwork und eine gläserne Aktionsleiste über jeder Starteinstellung, dazu deine Spielzeit pro Woche oder Monat und ein Kalender der Tage, an denen du gespielt hast – alles in einem Fenster.
+- **Liquid Glass, alles auf einem Bildschirm.** Eine schwebende Glasleiste unten wechselt zwischen Start, deinen Spielen und den Seiten der App. Bewege den Zeiger auf eine Taste, um ihren Namen zu sehen.
+- **Start.** Oben steht dein zuletzt gespieltes Spiel: Wähle ein anderes in der Avatarreihe und drücke „Spielen“. Darunter: heutige Spielzeit, tägliche Anmeldung mit Codes und deine Serie.
+- **Codes.** Neue Codes für Genshin Impact, Honkai: Star Rail und Zenless Zone Zero kommen mit Datum von Prydwen. Ein Klick öffnet die offizielle Einlöseseite mit eingetragenem Code.
+- **Eine Seite pro Spiel.** Artwork im ganzen Fenster, Glastasten für Updates, Dateiprüfung, Sprachpakete, Screenshots, HoYoLAB-Spielakte und Logs sowie „Einrichten & spielen“. Petit Planet ist dabei.
+- **Spieleinstellungen.** Grafik für alle Spiele zugleich (D3DMetal oder DXMT, Bildratenlimit, Retina, Leistungs-Overlay), Spielmodus, Controller und was dein Mac beim Spielen tut: wach bleiben, Apps ausblenden, einen Kurzbefehl ausführen.
 - **Abhängigkeiten.** Eine Seite für Wine, DXMT, D3DMetal und die Extras: Versionen, Anheften, „Alle einrichten“ und „Aufräumen“.
 - **Themen.** Neun optionale Farbthemen, etwa Catppuccin, Tokyo Night und Dracula. Standardmäßig bleibt der Look nativ.
 - **Controller.** Gachapon erkennt deinen Controller von selbst. L1/R1 wechseln die Seite, das Steuerkreuz bewegt die Markierung, Kreuz/A drückt sie und Kreis/B führt zurück zum Start.

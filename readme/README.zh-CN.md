@@ -11,16 +11,19 @@
 [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-555555?style=for-the-badge)](README.ja.md)
 [![Tiếng Việt](https://img.shields.io/badge/Ti%E1%BA%BFng_Vi%E1%BB%87t-555555?style=for-the-badge)](README.vi.md)
 
-![启动器：侧边栏、绝区零美术图和 Play 栏](../assets/screenshots/launcher.jpg)
+![Gachapon: Zenless Zone Zero page with the glass navigation bar](../assets/screenshots/launcher.jpg)
 
-![主页](../assets/screenshots/home.jpg)
+![Home](../assets/screenshots/home.jpg)
+
+![Play Settings](../assets/screenshots/play-settings.jpg)
 
 ## 功能
 
-- **一键开玩。**“设置并开始游戏”会安装所需运行环境并启动游戏。新增 Petit Planet（星布谷地）。
-- **游戏期间。**保持 Mac 唤醒、隐藏其他应用，并在游戏启动和退出时运行快捷指令（例如专注模式）。主页以 24 小时时间轴显示今天的游戏时段。
-- **主页。** 仪表盘：需要处理的事项、各游戏占用的空间、最新的 HoYoPlay 精选内容以及游戏时长统计，支持一键 Play。
-- **每款游戏一个页面。** 全幅美术图和覆盖所有启动设置的玻璃操作栏，还有按周或按月统计的游戏时长和游玩日历，尽在一个窗口中。
+- **Liquid Glass，一页一屏。**底部悬浮的玻璃栏在主页、游戏和各页面间切换。把指针放在按钮上即可看到名称。
+- **主页。**顶部是你最近玩的游戏：在头像行中选择其他游戏并点按“开始游戏”。下方卡片显示今日游戏时长、每日签到与兑换码，以及连续天数。
+- **兑换码。**从 Prydwen 获取原神、崩坏：星穹铁道和绝区零的新兑换码及其添加日期。点按一下即可打开官方兑换页面并自动填好兑换码。
+- **每个游戏一个页面。**全窗口美术图，玻璃按钮可检查更新、校验文件、语音包、截图、HoYoLAB 战绩和日志，还有一键“设置并开始游戏”。已包含 Petit Planet（星布谷地）。
+- **游玩设置。**一次为所有游戏设置图形（D3DMetal 或 DXMT、帧率上限、Retina、性能叠加层）、游戏模式、手柄，以及游戏时 Mac 的行为：保持唤醒、隐藏其他应用、运行快捷指令。
 - **依赖项。** 在一个页面管理 Wine、DXMT、D3DMetal 及其他组件：版本、锁定、一键全部设置和清理。
 - **主题。** 九种可选配色主题，如 Catppuccin、Tokyo Night 和 Dracula。默认外观保持原生风格。
 - **手柄。** Gachapon 会自动识别手柄。L1/R1 切换页面，方向键移动高亮，×/A 确认，○/B 返回主页。

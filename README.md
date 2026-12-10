@@ -11,15 +11,19 @@
 [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-555555?style=for-the-badge)](readme/README.ja.md)
 [![Tiếng Việt](https://img.shields.io/badge/Ti%E1%BA%BFng_Vi%E1%BB%87t-555555?style=for-the-badge)](readme/README.vi.md)
 
-![The launcher: sidebar, Zenless Zone Zero art and the Play bar](assets/screenshots/launcher.jpg)
+![Gachapon: Zenless Zone Zero page with the glass navigation bar](assets/screenshots/launcher.jpg)
 
 ![Home](assets/screenshots/home.jpg)
+
+![Play Settings](assets/screenshots/play-settings.jpg)
+
 ## Features
 
-- **One button to play.** Set Up & Play installs the runtimes a game needs and starts it. Petit Planet joins Genshin Impact, Honkai: Star Rail and Zenless Zone Zero.
-- **While playing.** Keep your Mac awake, hide other apps and run a Shortcut such as a Focus when a game starts and quits. Home shows today's sessions on a 24-hour timeline.
-- **Home.** A dashboard: what needs your attention, your games with the space each one takes, the latest HoYoPlay highlights and your playtime statistics, with one-click Play.
-- **A page per game.** Full-bleed art and a glass action bar over every launch setting, plus your playtime by week or month and a calendar of the days you played, all in one window.
+- **Liquid Glass, one screen per page.** A floating glass bar at the bottom switches between Home, your games and the app's pages. Hover any button to see its name.
+- **Home.** The game you played last fills the top: pick another from its avatar row and press Play. Cards below show today's playtime, daily check-in with redemption codes, and your streak.
+- **Redemption codes.** New Genshin Impact, Honkai: Star Rail and Zenless Zone Zero codes are picked up from Prydwen with the day they were added. One click opens the official redemption page with the code filled in.
+- **A page per game.** Full-window art, glass buttons for updates, file checks, voice packs, screenshots, HoYoLAB records and logs, and one-button Set Up & Play. Petit Planet is included.
+- **Play Settings.** Graphics for every game at once (D3DMetal or DXMT, frame limit, Retina, performance overlay), Game Mode, controller, and what your Mac does while you play: stay awake, hide other apps, run a Shortcut such as a Focus.
 - **Dependencies.** One page for Wine, DXMT, D3DMetal and the extras: versions, pinning, Set Up All and Clean Up.
 - **Themes.** Nine optional color themes, such as Catppuccin, Tokyo Night and Dracula. The default look stays native.
 - **Controller.** Gachapon finds your controller on its own. L1/R1 switch pages, the D-pad moves a highlight, Cross/A presses it and Circle/B goes back to Home.

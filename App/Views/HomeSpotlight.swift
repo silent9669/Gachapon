@@ -31,7 +31,6 @@ struct HomeSpotlight: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            backdrop
             VStack(alignment: .leading, spacing: 18) {
                 tiles
                 Spacer(minLength: 0)
@@ -52,7 +51,9 @@ struct HomeSpotlight: View {
             }
             .padding(24)
         }
-        .frame(minHeight: 220, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, minHeight: 220, maxHeight: .infinity, alignment: .bottomLeading)
+        // The art sits behind the layout, so its aspect-fill size never moves the avatars or the buttons.
+        .background { backdrop }
         .clipShape(.rect(cornerRadius: 28, style: .continuous))
         .animation(.smooth(duration: 0.35), value: focused.id)
     }
