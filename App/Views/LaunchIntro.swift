@@ -146,13 +146,21 @@ struct LaunchIntro: View {
                 LinearGradient(colors: [IntroPalette.navyTop, IntroPalette.navyBottom],
                     startPoint: .top, endPoint: .bottom)
                     .opacity(frame.backdrop)
+                // A Liquid Glass disc the mark settles into.
+                Circle()
+                    .fill(.clear)
+                    .frame(width: d * 1.6, height: d * 1.6)
+                    .glassEffect(.regular.tint(IntroPalette.cream.opacity(0.08)), in: .circle)
+                    .scaleEffect(0.9 + 0.1 * frame.backdrop)
+                    .opacity(frame.backdrop)
+                    .position(center)
                 Canvas { context, _ in
                     draw(context: &context, center: center, diameter: d, frame: frame)
                 }
                 .accessibilityHidden(true)
                 VStack(spacing: 12) {
                     Text(verbatim: Brand.appName)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(size: 28, weight: .bold))
                         .tracking(frame.wordTracking)
                         .foregroundStyle(IntroPalette.cream)
                         .opacity(frame.wordOpacity)
@@ -162,7 +170,7 @@ struct LaunchIntro: View {
                         .tint(IntroPalette.cream)
                         .opacity(waiting ? 1 : 0)
                 }
-                .position(x: center.x, y: center.y + d * 0.95)
+                .position(x: center.x, y: center.y + d * 1.1)
             }
         }
         .ignoresSafeArea()
