@@ -35,6 +35,12 @@ struct HomeSpotlight: View {
                     .shadow(color: .black.opacity(0.4), radius: 8)
                     .id(focused.id)
                     .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
+                Button { page = .game(focused.id) } label: {
+                    Label("Play", systemImage: "play.fill").font(.headline).padding(.horizontal, 10).frame(minHeight: 36)
+                }
+                .buttonStyle(.glassProminent)
+                .buttonBorderShape(.capsule)
+                .help("Open the game's page")
             }
             .padding(24)
         }
@@ -43,6 +49,13 @@ struct HomeSpotlight: View {
         .background { backdrop }
         .clipShape(.rect(cornerRadius: 28, style: .continuous))
         .animation(.smooth(duration: 0.35), value: focused.id)
+        // Rotates to the next game every five seconds; picking one restarts the timer.
+        .task(id: focused.id) {
+            do { try await Task.sleep(for: .seconds(5)) } catch { return }
+            let games = model.visibleGames
+            guard let index = games.firstIndex(where: { $0.id == focused.id }), games.count > 1 else { return }
+            focusedID = games[(index + 1) % games.count].id
+        }
     }
 
     @ViewBuilder private var backdrop: some View {
