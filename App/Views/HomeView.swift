@@ -239,10 +239,17 @@ private struct GamesSection: View {
             if total > 0 {
                 ShareBar(segments: disk.map { ShareBar.Segment(id: $0.id, tint: $0.game.tint, value: Double($0.bytes)) })
             }
-            ForEach(orderedGames) { game in
-                HomeGameRow(game: game,
-                    diskBytes: disk.first { $0.id == game.id }?.bytes, page: $page)
+            // Avatars only; the name, status and size are in each tile's tooltip.
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 72), spacing: 14)], spacing: 14) {
+                ForEach(orderedGames) { game in
+                    GameAvatarTile(game: game, art: model.gameArt[game.id], size: 72) { page = .game(game.id) }
+                        .gamepadTarget("home-\(game.id)") { page = .game(game.id) }
+                        .help(Text(verbatim: [game.name, model.statusSubtitle(for: game),
+                            disk.first { $0.id == game.id }.map { ByteSize.text($0.bytes) }].compactMap { $0 }.joined(separator: " — ")))
+                        .accessibilityLabel(game.name)
+                }
             }
+            .padding(.vertical, 6)
         } header: {
             HStack {
                 Text("Games")
@@ -258,115 +265,6 @@ private struct GamesSection: View {
     }
 }
 
-/// One game in the list: its HoYoPlay icon, name, what it's doing, its size on disk
-/// and a trailing action. Play shows only when pressing it needs no other step; every other
-/// state opens the game's page, where its confirmations live.
-private struct HomeGameRow: View {
-    @Environment(AppModel.self) private var model
-    @Environment(PlayTimeStore.self) private var playTime
-    let game: LauncherGame
-    /// The measured folder size; nil while it is still being measured.
-    let diskBytes: Int64?
-    @Binding var page: Page
-
-    private var state: GameState { model.games[game.id] ?? GameState(status: .unknown) }
-
-    private var action: PrimaryAction {
-        .resolve(state, runtimesReady: model.runtimesReady, launch: model.launchState(for: game.id),
-            missingComponents: model.missingComponents(for: game.id), rosetta: model.rosetta)
-    }
-
-    private var playingElsewhere: Bool { model.launchSlotOwner.map { $0 != game.id } ?? false }
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Button { page = .game(game.id) } label: {
-                HStack(spacing: 12) {
-                    icon
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(game.name).font(.body.weight(.medium)).lineLimit(1)
-                        subtitle
-                    }
-                    Spacer(minLength: 8)
-                    sizeLabel
-                        .frame(width: 84, alignment: .trailing)
-                }
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .gamepadTarget("home-\(game.id)") { page = .game(game.id) }
-            .accessibilityLabel(game.name)
-            // Fixed columns keep the size and the action trailing-aligned across all rows.
-            control
-                .frame(minWidth: 84, alignment: .trailing)
-        }
-    }
-
-    /// The official HoYoPlay icon; a quiet tint square stands in until the art cache has it.
-    private var icon: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(game.tint.opacity(0.25))
-            if let url = model.gameArt[game.id]?.icon {
-                LocalImage(url: url)
-            }
-        }
-        .frame(width: 36, height: 36)
-        .clipShape(.rect(cornerRadius: 8, style: .continuous))
-        .accessibilityHidden(true)
-    }
-
-    /// The last session when the game is ready to play, otherwise what it's doing.
-    @ViewBuilder private var subtitle: some View {
-        if action == .play, let date = playTime.lastPlayed(for: game.id) {
-            Text(date, format: .relative(presentation: .named))
-        } else if let line = model.statusSubtitle(for: game) {
-            Text(line)
-        }
-    }
-
-    /// Installed games show their folder size; while it is measured a spinner stands in.
-    @ViewBuilder private var sizeLabel: some View {
-        switch state.status {
-        case .installed, .updateAvailable:
-            if let diskBytes {
-                HStack(spacing: 6) {
-                    Circle().fill(game.tint).frame(width: 8, height: 8).accessibilityHidden(true)
-                    Text(verbatim: ByteSize.text(diskBytes))
-                }
-                .font(.callout)
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-            } else {
-                ProgressView().controlSize(.mini)
-            }
-        default:
-            EmptyView()
-        }
-    }
-
-    @ViewBuilder private var control: some View {
-        switch action {
-        case .play:
-            Button { model.play(game.id) } label: { Label("Play", systemImage: "play.fill") }
-                .buttonStyle(.mgPrimary)
-                .controlSize(.small)
-                .themedProminent()
-                .disabled(playingElsewhere)
-                .gamepadTarget("home-play-\(game.id)") { if !playingElsewhere { model.play(game.id) } }
-        case .progress:
-            if case .working(_, let fraction?, _, _, _) = state.activity {
-                ProgressView(value: fraction).frame(width: 72)
-            } else {
-                ProgressView().controlSize(.small)
-            }
-        default:
-            EmptyView()
-        }
-    }
-}
-
-/// The statistics column reads only the play log, so a running download's progress
-/// ticks never make it redraw.
 private struct StatsColumn: View {
     @AppStorage("statsRange") private var statsRange = "month"
     @Environment(PlayTimeStore.self) private var playTime
