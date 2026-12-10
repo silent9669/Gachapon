@@ -51,7 +51,7 @@ struct TopBar: View {
                 separator
                 ForEach(model.visibleGames) { game in
                     item(.game(game.id), id: "rail-\(game.id)", label: Text(verbatim: game.name)) {
-                        GameAvatar(game: game, art: model.gameArt[game.id], size: 34)
+                        GameAvatar(game: game, art: model.gameArt[game.id], size: 40)
                             .overlay(alignment: .bottomTrailing) { RailBadgeView(badge: badge(for: game)).offset(x: 3, y: 3) }
                     }
                 }
@@ -60,7 +60,7 @@ struct TopBar: View {
                 item(.tool(.dependencies), id: "rail-tool-shippingbox", label: Text("Dependencies")) { symbol("shippingbox") }
                 item(.tool(.support), id: "rail-tool-lifepreserver", label: Text("Help & Performance")) { symbol("lifepreserver") }
                 item(.tool(.diagnostics), id: "rail-tool-stethoscope", label: Text("Diagnostics")) { symbol("stethoscope") }
-                SettingsLink { symbol("gearshape").frame(width: 50, height: 46).contentShape(.rect) }
+                SettingsLink { symbol("gearshape").frame(width: 58, height: 52).contentShape(.rect) }
                     .buttonStyle(.plain)
                     .modifier(HoverName(id: "settings", label: Text("Settings"), hovered: $hovered))
             }
@@ -76,7 +76,7 @@ struct TopBar: View {
     }
 
     private func symbol(_ name: String) -> some View {
-        Image(systemName: name).font(.system(size: 19, weight: .medium)).symbolRenderingMode(.hierarchical)
+        Image(systemName: name).font(.system(size: 22, weight: .medium)).symbolRenderingMode(.hierarchical)
     }
 
     private func item<Icon: View>(_ target: Page, id: String, label: Text, @ViewBuilder icon: () -> Icon) -> some View {
@@ -84,7 +84,7 @@ struct TopBar: View {
         return Button { page = target } label: {
             icon()
                 .symbolVariant(selected ? .fill : .none)
-                .frame(width: 50, height: 46)
+                .frame(width: 58, height: 52)
                 .contentShape(.capsule)
         }
         .buttonStyle(.plain)
@@ -148,7 +148,7 @@ struct HoverName: ViewModifier {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .glassEffect(.regular, in: .capsule)
-                        .offset(y: -44)
+                        .offset(y: -50)
                         .transition(.opacity.combined(with: .offset(y: 6)))
                         .allowsHitTesting(false)
                 }

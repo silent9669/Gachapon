@@ -3,14 +3,14 @@
 import SwiftUI
 
 /// A console-style home row: the focused game's key art fills the top of Home, the game
-/// avatars run across it and the focused one grows; its name and one glass action sit below.
+/// avatars run across it and the focused one grows; clicking it again opens the game.
 struct HomeSpotlight: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayTimeStore.self) private var playTime
     @Binding var page: Page
     let images: ArtImageCache
     @State private var focusedID: String?
-    @Namespace private var namespace
+    @State private var hovered: String?
 
     /// The most recently played game, else the first one.
     private var focused: LauncherGame {
@@ -18,11 +18,6 @@ struct HomeSpotlight: View {
         if let id = focusedID, let game = games.first(where: { $0.id == id }) { return game }
         return games.max { (playTime.records[$0.id]?.lastPlayed ?? .distantPast) < (playTime.records[$1.id]?.lastPlayed ?? .distantPast) }
             ?? games[0]
-    }
-
-    private var action: PrimaryAction {
-        .resolve(model.games[focused.id] ?? GameState(status: .unknown), runtimesReady: model.runtimesReady,
-            launch: model.launchState(for: focused.id), missingComponents: model.missingComponents(for: focused.id), rosetta: model.rosetta)
     }
 
     private var keyArt: NSImage? {
@@ -38,21 +33,13 @@ struct HomeSpotlight: View {
                     .font(.system(size: 34, weight: .bold))
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.4), radius: 8)
-                    .contentTransition(.opacity)
-                HStack(spacing: 12) {
-                    primaryButton
-                    Button { page = .game(focused.id) } label: {
-                        Image(systemName: "slider.horizontal.3").frame(width: 44, height: 44)
-                    }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .help("Game Settings")
-                }
+                    .id(focused.id)
+                    .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
             }
             .padding(24)
         }
         .frame(maxWidth: .infinity, minHeight: 220, maxHeight: .infinity, alignment: .bottomLeading)
-        // The art sits behind the layout, so its aspect-fill size never moves the avatars or the buttons.
+        // The art sits behind the layout, so its aspect-fill size never moves the avatars.
         .background { backdrop }
         .clipShape(.rect(cornerRadius: 28, style: .continuous))
         .animation(.smooth(duration: 0.35), value: focused.id)
@@ -71,34 +58,28 @@ struct HomeSpotlight: View {
         .accessibilityHidden(true)
     }
 
+    /// Avatars across the art; the focused one grows with a white ring, and a click on it opens the game.
     private var tiles: some View {
-        GlassEffectContainer(spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
-                ForEach(model.visibleGames) { game in
-                    let isFocused = game.id == focused.id
-                    GameAvatarTile(game: game, art: model.gameArt[game.id], selected: isFocused, size: isFocused ? 84 : 60) {
-                        if isFocused { page = .game(game.id) } else { focusedID = game.id }
-                    }
-                    .gamepadTarget("home-\(game.id)") { focusedID = game.id }
-                    .help(game.name)
-                    .accessibilityLabel(game.name)
+        HStack(alignment: .center, spacing: 14) {
+            ForEach(model.visibleGames) { game in
+                let isFocused = game.id == focused.id
+                Button {
+                    if isFocused { page = .game(game.id) } else { focusedID = game.id }
+                } label: {
+                    GameAvatar(game: game, art: model.gameArt[game.id], size: isFocused ? 76 : 56)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: (isFocused ? 76 : 56) * 0.24, style: .continuous)
+                                .strokeBorder(.white.opacity(isFocused ? 0.95 : 0), lineWidth: 3)
+                        }
+                        .shadow(color: .black.opacity(isFocused ? 0.45 : 0.25), radius: isFocused ? 14 : 6, y: 4)
+                        .opacity(isFocused ? 1 : 0.75)
                 }
+                .buttonStyle(.plain)
+                .gamepadTarget("home-\(game.id)") { focusedID = game.id }
+                .modifier(HoverName(id: game.id, label: Text(verbatim: game.name), hovered: $hovered))
+                .accessibilityLabel(game.name)
             }
         }
-    }
-
-    @ViewBuilder private var primaryButton: some View {
-        let playable = action == .play
-        Button {
-            if playable { model.play(focused.id) } else { page = .game(focused.id) }
-        } label: {
-            Label(playable ? "Play" : "Open", systemImage: playable ? "play.fill" : "arrow.right")
-                .font(.title3.weight(.semibold))
-                .frame(minWidth: 140, minHeight: 44)
-        }
-        .buttonStyle(.glassProminent)
-        .buttonBorderShape(.capsule)
-        .disabled(playable && model.launchSlotOwner != nil)
-        .keyboardShortcut(.defaultAction)
+        .animation(.spring(duration: 0.45, bounce: 0.3), value: focused.id)
     }
 }

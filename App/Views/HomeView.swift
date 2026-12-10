@@ -22,7 +22,7 @@ struct HomeView: View {
                         .labelStyle(.iconOnly)
                         .buttonStyle(.borderless)
                 }
-                HomeCard("Streak") { StreakCard(page: $page) }
+                HomeCard("Activity") { StreakCard(page: $page) }
             }
             .frame(height: 230)
         }
@@ -207,13 +207,19 @@ private struct StreakCard: View {
 
     var body: some View {
         let stats = playTime.stats(calendar: calendar)
-        VStack(alignment: .leading, spacing: 10) {
-            Text(Duration.seconds(Double(stats.currentStreak()) * 86_400).formatted(.units(allowed: [.days], width: .abbreviated)))
-                .font(.title.weight(.bold))
-                .monospacedDigit()
+        VStack(alignment: .leading, spacing: 12) {
+            Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 10) {
+                GridRow {
+                    fact("flame.fill", .orange, Text(days(stats.currentStreak())), "Streak")
+                    fact("trophy.fill", .yellow, Text(days(stats.longestStreak())), "Longest")
+                }
+                GridRow {
+                    fact("timer", .blue, Text(hours(stats.averageSession())), "Average")
+                    fact("play.circle.fill", .green, Text(stats.launchCount(), format: .number), "Launches")
+                }
+            }
             if items.isEmpty {
-                Label("All set", systemImage: "checkmark.seal.fill")
-                    .foregroundStyle(.green)
+                Label("All set", systemImage: "checkmark.seal.fill").foregroundStyle(.green).font(.callout)
             } else {
                 ForEach(items) { item in
                     Button { page = item.target } label: {
@@ -223,12 +229,32 @@ private struct StreakCard: View {
                             Spacer(minLength: 4)
                             Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
                         }
+                        .font(.callout)
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
                 }
             }
         }
+    }
+
+    private func days(_ count: Int) -> String {
+        Duration.seconds(Double(count) * 86_400).formatted(.units(allowed: [.days], width: .abbreviated))
+    }
+
+    private func hours(_ seconds: TimeInterval?) -> String {
+        seconds.map { Duration.seconds($0).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)) } ?? "—"
+    }
+
+    private func fact(_ symbol: String, _ tint: Color, _ value: Text, _ title: LocalizedStringKey) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol).font(.title3).foregroundStyle(tint).frame(width: 26)
+            VStack(alignment: .leading, spacing: 0) {
+                value.font(.title3.weight(.bold)).monospacedDigit()
+                Text(title).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
