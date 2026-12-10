@@ -17,6 +17,8 @@
 
 ## Fonctionnalités
 
+- **Un bouton pour jouer.** « Configurer et jouer » installe les environnements nécessaires et lance le jeu. Petit Planet rejoint la liste.
+- **Pendant le jeu.** Garder le Mac éveillé, masquer les autres apps et lancer un raccourci comme un mode de concentration au lancement et à la fermeture. L’accueil montre les sessions du jour sur 24 heures.
 - **Accueil.** Un tableau de bord : ce qui demande votre attention, vos jeux avec l'espace occupé par chacun, les dernières actualités HoYoPlay et vos statistiques de temps de jeu, avec Play en un clic.
 - **Une page par jeu.** Visuel plein cadre et barre d'action en verre au-dessus de chaque réglage de lancement, plus votre temps de jeu par semaine ou par mois et un calendrier des jours joués, le tout dans une seule fenêtre.
 - **Dépendances.** Une seule page pour Wine, DXMT, D3DMetal et les extras : versions, épinglage, « Tout configurer » et « Nettoyer ».

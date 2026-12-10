@@ -17,6 +17,8 @@
 
 ## Funktionen
 
+- **Ein Knopf zum Spielen.** „Einrichten & spielen“ installiert die nötigen Laufzeiten und startet das Spiel. Neu dabei: Petit Planet.
+- **Beim Spielen.** Mac wach halten, andere Apps ausblenden und beim Start und Beenden einen Kurzbefehl wie einen Fokus ausführen. Der Start zeigt die heutigen Sitzungen auf einer 24-Stunden-Leiste.
 - **Start.** Eine Übersicht: was deine Aufmerksamkeit braucht, deine Spiele mit dem Platz, den jedes belegt, die neuesten HoYoPlay-Highlights und deine Spielzeit-Statistik – mit Play per Klick.
 - **Eine Seite pro Spiel.** Randloses Artwork und eine gläserne Aktionsleiste über jeder Starteinstellung, dazu deine Spielzeit pro Woche oder Monat und ein Kalender der Tage, an denen du gespielt hast – alles in einem Fenster.
 - **Abhängigkeiten.** Eine Seite für Wine, DXMT, D3DMetal und die Extras: Versionen, Anheften, „Alle einrichten“ und „Aufräumen“.

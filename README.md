@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/icon.png" width="112" alt="Gachapon icon"></p>
 <h1 align="center">Gachapon</h1>
-<p align="center">Play Genshin Impact, Honkai: Star Rail and Zenless Zone Zero on your Mac.<br>A native Liquid Glass launcher for Apple Silicon.</p>
+<p align="center">Play Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and Petit Planet on your Mac.<br>A native Liquid Glass launcher for Apple Silicon.</p>
 
 [![English](https://img.shields.io/badge/English-0078D4?style=for-the-badge)](README.md)
 [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-555555?style=for-the-badge)](readme/README.ru.md)
@@ -16,6 +16,8 @@
 ![Home](assets/screenshots/home.jpg)
 ## Features
 
+- **One button to play.** Set Up & Play installs the runtimes a game needs and starts it. Petit Planet joins Genshin Impact, Honkai: Star Rail and Zenless Zone Zero.
+- **While playing.** Keep your Mac awake, hide other apps and run a Shortcut such as a Focus when a game starts and quits. Home shows today's sessions on a 24-hour timeline.
 - **Home.** A dashboard: what needs your attention, your games with the space each one takes, the latest HoYoPlay highlights and your playtime statistics, with one-click Play.
 - **A page per game.** Full-bleed art and a glass action bar over every launch setting, plus your playtime by week or month and a calendar of the days you played, all in one window.
 - **Dependencies.** One page for Wine, DXMT, D3DMetal and the extras: versions, pinning, Set Up All and Clean Up.
@@ -26,7 +28,7 @@
 - **Managed for you.** Installs, updates, repairs and voice packs from HoYoverse's official servers, plus Wine, DXMT and D3DMetal. Downloads pause and resume.
 - **Help & Performance.** Search the web for a game's problems, read known issues, report a bug with your system info and check the settings that affect speed.
 - **Menu bar Quick Play.** The launcher shows still images while you play, so it never competes with the game for the GPU.
-- **Opt-in extras.** Metal performance overlay, Genshin frame-rate unlock and surround sound. All off by default.
+- **Opt-in extras.** Metal performance overlay with frame rate, Genshin frame-rate unlock and Genshin surround sound. All off by default.
 
 ## Install
 

@@ -17,6 +17,8 @@
 
 ## Tính năng
 
+- **Một nút để chơi.** Thiết lập & Chơi cài các runtime cần thiết rồi mở trò chơi. Đã thêm Petit Planet.
+- **Khi đang chơi.** Giữ Mac không ngủ, ẩn ứng dụng khác và chạy Phím tắt như chế độ tập trung khi trò chơi mở và thoát. Trang chủ hiện các phiên chơi hôm nay trên dòng thời gian 24 giờ.
 - **Trang chủ.** Bảng điều khiển: những gì cần bạn xử lý, các game kèm dung lượng từng game chiếm, điểm nổi bật mới nhất của HoYoPlay và thống kê thời gian chơi, với nút Play một chạm.
 - **Mỗi game một trang.** Ảnh nghệ thuật tràn viền và thanh thao tác kính phủ lên mọi cài đặt khởi chạy, cùng thời gian chơi theo tuần hoặc tháng và lịch các ngày bạn đã chơi, tất cả trong một cửa sổ.
 - **Thành phần phụ thuộc.** Một trang cho Wine, DXMT, D3DMetal và các tiện ích: phiên bản, ghim, Thiết lập tất cả và Dọn dẹp.
