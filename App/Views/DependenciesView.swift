@@ -24,21 +24,11 @@ struct DependenciesView: View {
             } else {
                 VStack(alignment: .leading, spacing: 16) {
                     gamesSection
-                    // Dependencies and storage as two glass panels that fill the page.
+                    StorageSection()
+                    // Two full-height glass columns that fit without scrolling.
                     HStack(alignment: .top, spacing: 16) {
-                        Form { categorySections(in: RuntimeCategory.allCases) }
-                            .formStyle(.grouped)
-                            .scrollContentBackground(.hidden)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .clipShape(.rect(cornerRadius: 24, style: .continuous))
-                            .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
-                        Form { StorageSection() }
-                            .formStyle(.grouped)
-                            .scrollContentBackground(.hidden)
-                            .frame(width: 340)
-                            .frame(maxHeight: .infinity)
-                            .clipShape(.rect(cornerRadius: 24, style: .continuous))
-                            .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
+                        panel { categorySections(in: [.runtimes]) }
+                        panel { categorySections(in: [.compatibility, .extras]) }
                     }
                 }
                 .padding(.horizontal, 20)
@@ -74,8 +64,8 @@ struct DependenciesView: View {
                 }
             }
             .padding(.horizontal, 4)
-            // Equal cards that wrap: four across on wide windows, two or one when narrow.
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 12)], spacing: 12) {
+            // One row of equal cards, one per game.
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: max(1, model.visibleGames.count)), spacing: 12) {
                 ForEach(model.visibleGames) { game in GameSetupCard(game: game, setUp: setUp) }
             }
         }
@@ -90,6 +80,16 @@ struct DependenciesView: View {
                 }
             }
         }
+    }
+
+    private func panel<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        Form { content() }
+            .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            .scrollDisabled(true)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .clipShape(.rect(cornerRadius: 24, style: .continuous))
+            .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
     }
 
     private func groups(in category: RuntimeCategory) -> [RuntimeVersionGroup] {
@@ -120,35 +120,32 @@ private struct GameSetupCard: View {
     var body: some View {
         let plan = model.runtimeSetupPlan(for: game.id)
         let busy: Bool = if case .installing = model.runtimeSetupProgress[game.id] { true } else { false }
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                Group {
-                    if let icon = model.gameArt[game.id]?.icon {
-                        LocalImage(url: icon)
-                    } else {
-                        RoundedRectangle(cornerRadius: 7, style: .continuous).fill(game.tint.opacity(0.25))
-                    }
+        // One line per game: avatar, graphics picker, then its status or Set Up.
+        HStack(spacing: 10) {
+            Group {
+                if let icon = model.gameArt[game.id]?.icon {
+                    LocalImage(url: icon)
+                } else {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous).fill(game.tint.opacity(0.25))
                 }
-                .frame(width: 40, height: 40)
-                .clipShape(.rect(cornerRadius: 10, style: .continuous))
-                .padding(3)
-                .glassEffect(.regular, in: .rect(cornerRadius: 13, style: .continuous))
-                .help(game.name)
-                .accessibilityLabel(game.name)
-                Spacer(minLength: 8)
-                trailing(plan: plan)
             }
+            .frame(width: 34, height: 34)
+            .clipShape(.rect(cornerRadius: 9, style: .continuous))
+            .help(game.name)
+            .accessibilityLabel(game.name)
             Picker("Graphics", selection: backend(game)) {
                 Text("D3DMetal", comment: "Graphics backend name; usually not translated").tag(RuntimeBackend.d3dmetal)
                 Text("DXMT", comment: "Graphics backend name; usually not translated").tag(RuntimeBackend.dxmt)
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.menu)
             .labelsHidden()
+            .fixedSize()
             .disabled(busy)
-            if let size = plan?.totalSize, plan?.items.isEmpty == false {
-                Text("About \(ByteSize.text(size)) to download", comment: "Download size in a game setup row's subtitle; the argument is a size")
-                    .detailStyle()
-            }
+            Spacer(minLength: 4)
+            trailing(plan: plan)
+                .help(plan.flatMap { plan in
+                    plan.totalSize.flatMap { plan.items.isEmpty ? nil : Text("About \(ByteSize.text($0)) to download", comment: "Download size in a game setup row's subtitle; the argument is a size") }
+                } ?? Text(verbatim: ""))
         }
         .padding(12)
         .themedCard()
@@ -431,33 +428,37 @@ private struct StorageSection: View {
             keepIDs: keepIDs, operationRunning: operationRunning)
     }
 
+    /// One slim glass strip: the share bar with its legend, the total and Clean Up.
     var body: some View {
-        Section {
+        HStack(spacing: 16) {
+            Label("Storage", systemImage: "internaldrive").font(.headline)
             if totalBytes > 0 {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 4) {
                     ShareBar(segments: segments)
                     // The legend names the same segments the bar draws.
-                    ForEach(installed.filter { $0.size > 0 }, id: \.id) { item in
-                        Label {
-                            Text(verbatim: item.name + " " + ByteSize.text(item.size))
-                        } icon: {
-                            Circle().fill(tint(item.id)).frame(width: 7, height: 7)
+                    HStack(spacing: 12) {
+                        ForEach(installed.filter { $0.size > 0 }, id: \.id) { item in
+                            Label {
+                                Text(verbatim: item.name + " " + ByteSize.text(item.size))
+                            } icon: {
+                                Circle().fill(tint(item.id)).frame(width: 7, height: 7)
+                            }
+                            .detailStyle()
                         }
-                        .detailStyle()
                     }
                 }
-                .padding(.vertical, 2)
+                .frame(maxWidth: .infinity)
+            } else {
+                Spacer()
             }
-            LabeledContent("Total") {
-                Text(totalBytes > 0 ? ByteSize.text(totalBytes) : "—").monospacedDigit()
-            }
+            Text(totalBytes > 0 ? ByteSize.text(totalBytes) : "—").font(.headline).monospacedDigit()
             Button("Clean Up…") { cleaning = true }
-                .buttonStyle(.mgSecondary)
-                .controlSize(.small)
+                .buttonStyle(.glass)
                 .disabled(items.isEmpty)
-        } header: {
-            Text("Storage")
         }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .glassEffect(.regular, in: .rect(cornerRadius: 20, style: .continuous))
         .task(id: measureKey) { await measure() }
         .confirmationDialog("Clean Up Old Versions?", isPresented: $cleaning) {
             ForEach(items) { item in
