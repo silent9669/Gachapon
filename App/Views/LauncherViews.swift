@@ -51,21 +51,19 @@ struct GameSidebar: View {
                         Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 20, height: 20)
                     }
                 }
-                ForEach(model.visibleGames) { game in
-                    row(.game(game.id), id: "rail-\(game.id)") {
-                        Label {
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(game.name).lineLimit(1)
-                                if let subtitle = model.statusSubtitle(for: game) {
-                                    Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                                }
-                            }
-                        } icon: {
-                            RailGameIcon(game: game, art: model.gameArt[game.id], badge: badge(for: game))
-                        }
+            }
+            Section("Games") {
+                // Avatars only: a glass tile per game, the name and status live in the tooltip.
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 42), spacing: 8)], spacing: 10) {
+                    ForEach(model.visibleGames) { game in
+                        GameAvatarTile(game: game, art: model.gameArt[game.id], badge: badge(for: game),
+                            selected: page == .game(game.id)) { page = .game(game.id) }
+                            .gamepadTarget("rail-\(game.id)") { page = .game(game.id) }
+                            .help(Text(verbatim: help(for: game)))
+                            .accessibilityLabel(game.name)
                     }
-                    .help(Text(verbatim: help(for: game)))
                 }
+                .padding(.vertical, 4)
             }
             Section("Tools") {
                 toolRow("Dependencies", symbol: "shippingbox", tool: .dependencies)
@@ -139,43 +137,54 @@ extension AppModel {
     }
 }
 
-private enum RailBadge: Equatable {
+enum RailBadge: Equatable {
     case none, playing, update
     case busy(Double?)
 }
 
-private struct RailGameIcon: View {
+/// A game's avatar on Liquid Glass; the selected tile is tinted with the accent colour.
+struct GameAvatarTile: View {
     let game: LauncherGame
     let art: GameArt?
-    let badge: RailBadge
+    var badge: RailBadge = .none
+    var selected = false
+    var size: CGFloat = 44
+    let action: () -> Void
+    @State private var hovered = false
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 5, style: .continuous).fill(game.tint.opacity(0.25))
-            if let url = art?.icon { LocalImage(url: url) }
+        Button(action: action) {
+            ZStack {
+                RoundedRectangle(cornerRadius: size * 0.24, style: .continuous).fill(game.tint.opacity(0.3))
+                if let url = art?.icon { LocalImage(url: url) }
+            }
+            .frame(width: size - 8, height: size - 8)
+            .clipShape(.rect(cornerRadius: size * 0.22, style: .continuous))
+            .padding(4)
+            .glassEffect(selected ? .regular.tint(.accentColor.opacity(0.45)).interactive() : .regular.interactive(),
+                in: .rect(cornerRadius: size * 0.28, style: .continuous))
+            .overlay(alignment: .bottomTrailing) { RailBadgeView(badge: badge) }
+            .scaleEffect(hovered ? 1.05 : 1)
+            .animation(.spring(duration: 0.25), value: hovered)
         }
-        .frame(width: 22, height: 22)
-        .clipShape(.rect(cornerRadius: 5, style: .continuous))
-        .overlay(alignment: .bottomTrailing) { cornerBadge }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
+}
 
-    /// The status dot/ring rides the icon's corner — the rail has no room for a trailing badge.
-    @ViewBuilder private var cornerBadge: some View {
+struct RailBadgeView: View {
+    let badge: RailBadge
+    var body: some View {
         switch badge {
         case .none: EmptyView()
-        case .playing: badgeDot(.green)
-        case .update: badgeDot(.orange)
+        case .playing: Circle().fill(.green).frame(width: 11, height: 11).overlay(Circle().stroke(.background, lineWidth: 2))
+        case .update: Circle().fill(.orange).frame(width: 11, height: 11).overlay(Circle().stroke(.background, lineWidth: 2))
         case .busy(let fraction):
             Group {
-                if let fraction { ProgressView(value: fraction).progressViewStyle(.circular) }
-                else { ProgressView() }
+                if let fraction { ProgressView(value: fraction).progressViewStyle(.circular) } else { ProgressView() }
             }
             .controlSize(.mini)
-            .offset(x: 2, y: 2)
         }
-    }
-
-    private func badgeDot(_ color: Color) -> some View {
-        Circle().fill(color).frame(width: 10, height: 10).offset(x: 2, y: 2)
     }
 }
