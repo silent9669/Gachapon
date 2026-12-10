@@ -147,6 +147,11 @@ struct SettingsView: View {
             } footer: {
                 note("macOS gives a full-screen game priority on the CPU and GPU and lowers latency for AirPods and controllers. Takes effect the next time you play.")
             }
+            if let reference = model.visibleGames.first(where: { model.gameRecord($0.id) != nil }) ?? model.visibleGames.first {
+                Section("Graphics") {
+                    GameSettingsSections(game: reference, applyToAll: true)
+                }
+            }
             WhilePlayingSection(boost: model.playBoost)
             Section {
                 Picker(selection: Binding(

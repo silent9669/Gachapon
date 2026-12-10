@@ -10,6 +10,8 @@ import SwiftUI
 struct GameSettingsSections: View {
     @Environment(AppModel.self) private var model
     let game: LauncherGame
+    /// Settings → Games edits one set for every game: shared fields are copied to each visible game.
+    var applyToAll = false
 
     @State private var showsFpsRisk = false
     @State private var customFpsTarget = false
@@ -19,7 +21,17 @@ struct GameSettingsSections: View {
         Binding(
             get: { model.launchSettings(for: game.id) },
             set: { newValue in
-                do { try model.saveLaunchSettings(newValue, for: game.id) } catch { model.show(error) }
+                do {
+                    try model.saveLaunchSettings(newValue, for: game.id)
+                    guard applyToAll else { return }
+                    for other in model.visibleGames where other.id != game.id {
+                        var value = model.launchSettings(for: other.id)
+                        value.backend = newValue.backend; value.frameLimit = newValue.frameLimit
+                        value.retina = newValue.retina; value.metalHUD = newValue.metalHUD
+                        value.compatibilityPatches = newValue.compatibilityPatches; value.display = newValue.display
+                        try model.saveLaunchSettings(value, for: other.id)
+                    }
+                } catch { model.show(error) }
             }
         )
     }

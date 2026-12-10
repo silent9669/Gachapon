@@ -22,7 +22,6 @@ enum Page: Hashable {
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayTimeStore.self) private var playTime
-    @Environment(\.appTheme) private var theme
     @Environment(GamepadInput.self) private var gamepad
     @Environment(\.gamepadFocus) private var gamepadFocus
     @SceneStorage("selectedGame") private var selectedID = LauncherGame.all[0].id
@@ -47,30 +46,7 @@ struct RootView: View {
     @State private var shownSlide: GameBackground?
     /// Narrow windows drop the events card and the quick facts, so the art and the action card stay clear.
     @State private var pageWidth: CGFloat = 1000
-    @State private var pageHeight: CGFloat = 700
     private var compact: Bool { pageWidth < 900 }
-    /// Three strip columns fit while the content width (window minus the rail's
-    /// reserve and the 24 pt margins) is at least 860; below that the strip stacks
-    /// in two columns, which need a little more height.
-    private var stripWide: Bool { pageWidth - 48 >= 860 }
-    /// The details strip gets a fixed budget — 340 pt on tall windows, 272 below —
-    /// instead of measuring itself, so no measured height can feed back into the
-    /// hero's layout. Two-column strips need about 400 pt at any height.
-    private var stripHeight: CGFloat {
-        stripWide ? (pageHeight >= 800 ? 340 : 272) : 400
-    }
-    /// 16 pt spacing plus a 12 pt margin keeps the strip off the window's bottom edge.
-    /// At 1100x700 the hero keeps 400 pt; at 1440x900 it keeps 59% of the window.
-    private var heroHeight: CGFloat { max(200, pageHeight - stripHeight - 28) }
-    /// The page fits while the fixed hero + strip leave the hero at least 200 pt;
-    /// below that it scrolls instead of clipping (760x480's minimum, narrow windows).
-    private var stripFits: Bool { pageHeight - stripHeight - 28 >= 200 }
-
-    /// The opaque colour under the strip and the rail gutter on the game page; the
-    /// same base `pageBackground()` paints elsewhere so every page matches.
-    private var pageBase: Color {
-        theme.palette?.base ?? Color(nsColor: .windowBackgroundColor)
-    }
 
     /// Games playing right now, for playtime.
     private var liveGames: Set<String> {
@@ -135,40 +111,10 @@ struct RootView: View {
             .id(game.id)
     }
 
-    /// The selected game's art fills the top of its page, with the action bar over it; a fixed-height
-    /// details strip follows over the opaque page background. Below the fit contract
-    /// the page scrolls instead of clipping.
+    /// The selected game's art fills the whole window; the actions and the navigation bar float over it.
     private var gamePage: some View {
-        Group {
-            if stripFits {
-                VStack(spacing: 16) {
-                    hero.frame(height: heroHeight).clipped()
-                    GameDetails(game: game, images: images, wide: stripWide)
-                        .frame(height: stripHeight, alignment: .top)
-                        .clipped()
-                        .padding(.leading, 24)
-                        .padding(.trailing, 24)
-                }
-                .frame(maxHeight: .infinity, alignment: .top)
-                // One opaque page colour under the strip, full width including the rail
-                // gutter: nothing of the art shows below the hero's bottom edge.
-                .background(pageBase)
-            } else {
-                ScrollView {
-                    VStack(spacing: 16) {
-                        hero.frame(height: 300).clipped()
-                        GameDetails(game: game, images: images, wide: stripWide)
-                            .padding(.leading, 24)
-                            .padding(.trailing, 24)
-                    }
-                    .padding(.bottom, 16)
-                }
-                .background(pageBase)
-            }
-        }
-        // The art runs full-bleed under the title bar; without this the title-bar
-        // safe area pushes the whole page down and the strip loses ~28 pt at the bottom.
-        .ignoresSafeArea(.container, edges: .top)
+        hero
+            .ignoresSafeArea(.container, edges: [.top, .bottom])
         .navigationTitle(game.name)
         .toolbar(removing: .title)
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
@@ -200,7 +146,7 @@ struct RootView: View {
                 footer(.actions)
                     .frame(width: compact ? min(440, max(300, pageWidth - 200)) : 440)
             }
-            .padding(EdgeInsets(top: 20, leading: 20, bottom: 20, trailing: 20))
+            .padding(EdgeInsets(top: 20, leading: 24, bottom: 96, trailing: 24))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
     }
@@ -257,8 +203,6 @@ struct RootView: View {
         ZStack(alignment: .topLeading) {
             detail
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                // The page's own height, above the bottom navigation bar.
-                .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top } action: { pageHeight = $0 }
                 .id(page)
                 .transition(.opacity)
             DefaultWindowSize()

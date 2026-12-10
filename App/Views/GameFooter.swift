@@ -416,15 +416,16 @@ struct PrimaryActionButton: View {
     private func prominent(_ title: LocalizedStringKey, symbol: String? = nil, alwaysEnabled: Bool = false,
         perform: @escaping () -> Void) -> some View {
         Button(action: perform) {
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 if let symbol { Image(systemName: symbol) }
                 Text(title).fontWeight(.semibold)
             }
-            .frame(maxWidth: .infinity, minHeight: labelHeight)
+            .padding(.horizontal, 10)
+            .frame(minWidth: 132, minHeight: 36)
         }
         .buttonStyle(.glassProminent)
         .buttonBorderShape(.capsule)
-        .font(.title3)
+        .font(.headline)
         .keyboardShortcut(.defaultAction)
         .disabled(blocked && !alwaysEnabled)
         .gamepadTarget("primary") { if !blocked || alwaysEnabled { perform() } }
@@ -611,59 +612,59 @@ struct GameMenu: View {
         return false
     }
 
+    /// Everyday actions as visible glass buttons; only the destructive ones stay in a menu.
     var body: some View {
-        Menu {
-            if case .recoveryNeeded = model.launchState(for: game.id) {
-                Button("Try Restoring Again", systemImage: "arrow.clockwise") { model.retryRecovery(game.id) }
-            }
-            if isInstalled, !waitingForApproval, !model.isGameOperationRunning, !isLive {
-                Button("Check for Updates", systemImage: "arrow.triangle.2.circlepath") { model.checkForGameUpdate(game.id) }
-                    .disabled(model.gameUpdateCheck[game.id] == .checking)
-                Button("Verify Files", systemImage: "checkmark.shield") { model.verifyGame(game.id) }
-                Button("Voice Packs…", systemImage: "waveform") { gameSheet = .voices(game.id) }
-            }
-            if isInstalled, let folder = model.gameRecord(game.id)?.installPath {
-                Button("Show in Finder", systemImage: "folder") {
-                    NSWorkspace.shared.activateFileViewerSelecting([folder])
+        GlassEffectContainer(spacing: 8) {
+            HStack(spacing: 8) {
+                if case .recoveryNeeded = model.launchState(for: game.id) {
+                    icon("Try Restoring Again", "arrow.clockwise") { model.retryRecovery(game.id) }
                 }
-            }
-            if let definition = GameDefinition.find(game.id) {
-                if isInstalled, let folder = model.gameRecord(game.id)?.installPath {
+                if isInstalled, !waitingForApproval, !model.isGameOperationRunning, !isLive {
+                    icon("Check for Updates", "arrow.triangle.2.circlepath") { model.checkForGameUpdate(game.id) }
+                        .disabled(model.gameUpdateCheck[game.id] == .checking)
+                    icon("Verify Files", "checkmark.shield") { model.verifyGame(game.id) }
+                    icon("Voice Packs…", "waveform") { gameSheet = .voices(game.id) }
+                }
+                if isInstalled, let folder = model.gameRecord(game.id)?.installPath, let definition = GameDefinition.find(game.id) {
                     let shots = folder.appendingPathComponent(GameLinks.screenshotFolder(definition))
-                    Button("Open Screenshots", systemImage: "photo.on.rectangle") {
+                    icon("Open Screenshots", "photo.on.rectangle") {
                         if FileManager.default.fileExists(atPath: shots.path) { NSWorkspace.shared.open(shots) }
                         else { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
                     }
+                    icon("Show in Finder", "folder") { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
                 }
-                if let url = GameLinks.checkIn(definition) {
-                    Button("Daily Check-In", systemImage: "calendar.badge.checkmark") { NSWorkspace.shared.open(url) }
+                icon("Show Logs", "doc.text.magnifyingglass") {
+                    NSWorkspace.shared.activateFileViewerSelecting([model.paths.logs])
                 }
-                if let url = GameLinks.redeem(definition, code: NSPasteboard.general.string(forType: .string)) {
-                    Button("Redeem Code", systemImage: "gift") { NSWorkspace.shared.open(url) }
+                Menu {
+                    if model.preDownloadState(for: game.id).canDelete {
+                        Button("Delete Pre-download…", systemImage: "xmark.bin") { confirmingPreDownloadDeletion = true }
+                            .disabled(model.isGameOperationRunning || isLive)
+                    }
+                    Button("Uninstall…", systemImage: "trash", role: .destructive) { confirmingUninstall = true }
+                        .disabled(model.isGameOperationRunning || isLive)
+                } label: {
+                    Image(systemName: "ellipsis").frame(width: 36, height: 36)
                 }
+                .menuStyle(.button)
+                .menuIndicator(.hidden)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .help("More for \(game.name)")
+                .accessibilityLabel("More for \(game.name)")
             }
-            Button("Show Logs", systemImage: "doc.text.magnifyingglass") {
-                NSWorkspace.shared.activateFileViewerSelecting([model.paths.logs])
-            }
-            Divider()
-            if model.preDownloadState(for: game.id).canDelete {
-                Button("Delete Pre-download…", systemImage: "xmark.bin") { confirmingPreDownloadDeletion = true }
-                .disabled(model.isGameOperationRunning || isLive)
-            }
-            Button("Uninstall…", systemImage: "trash", role: .destructive) { confirmingUninstall = true }
-                .disabled(model.isGameOperationRunning || isLive)
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.title3)
-                .frame(width: 44, height: 44)
+            .foregroundStyle(.white)
         }
-        .menuStyle(.button)
-        .menuIndicator(.hidden)
+    }
+
+    private func icon(_ title: LocalizedStringKey, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).frame(width: 36, height: 36)
+        }
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
-        .foregroundStyle(.white)
-        .help("More for \(game.name)")
-        .accessibilityLabel("More for \(game.name)")
+        .help(title)
+        .accessibilityLabel(title)
     }
 
     /// The game is launching, running or still being restored; its files must stay put.
