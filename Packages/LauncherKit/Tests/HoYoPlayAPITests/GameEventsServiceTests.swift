@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Synchronization
 import Testing
@@ -133,9 +133,9 @@ import TestSupport
         let service = GameEventsService(cacheDirectory: temp.url.appendingPathComponent("Events"), region: region, http: http, now: { clock.now })
         let first = await service.refresh()
         #expect(Set(first.keys) == Set(games.map(\.id)))
-        #expect(http.requests.count == 4)
+        #expect(http.requests.count == games.count + 1)
         let remoteIDs = Set(http.requests.compactMap { URLComponents(url: $0, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "game_id" }?.value })
-        #expect(remoteIDs == ["remote-0", "remote-1", "remote-2"])
+        #expect(remoteIDs == Set(games.indices.map { "remote-\($0)" }))
         clock.advance(60)
         http.failedID = "remote-1"
         http.content = content([])

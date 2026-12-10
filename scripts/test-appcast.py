@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+# Gachapon — see LICENSE and NOTICE.
 """Offline tests for release metadata; all signatures and keys are synthetic."""
 import base64
 import datetime
@@ -35,20 +35,20 @@ class AppcastTests(unittest.TestCase):
         self.assertEqual(root.tag, "rss")
         self.assertEqual(len(root.findall("./channel/item")), 1)
         item = root.find("./channel/item")
-        self.assertEqual(item.findtext("title"), "MacGacha 0.1.1-beta")
+        self.assertEqual(item.findtext("title"), "Gachapon 0.1.1-beta")
         self.assertEqual(item.findtext("sparkle:version", namespaces=ns), "42")
         self.assertEqual(item.findtext("sparkle:shortVersionString", namespaces=ns), "0.1.1")
         self.assertEqual(item.findtext("sparkle:minimumSystemVersion", namespaces=ns), "27.0")
         self.assertEqual(item.findtext("pubDate"), "Sun, 25 Oct 2026 12:00:00 GMT")
         self.assertEqual(item.findtext("sparkle:fullReleaseNotesLink", namespaces=ns),
-                         "https://github.com/silent9669/MacGacha4Life/releases")
+                         "https://github.com/silent9669/Gachapon/releases")
         self.assertIsNone(item.find("sparkle:releaseNotesLink", namespaces=ns))
         description = item.find("description")
         self.assertEqual(description.text, SAMPLE_NOTES)
         self.assertEqual(description.get(f"{{{ns['sparkle']}}}format"), "markdown")
         enclosure = item.find("enclosure")
         self.assertEqual(enclosure.get("url"),
-                         "https://github.com/silent9669/MacGacha4Life/releases/download/v0.1.1-beta/MacGacha4Life-0.1.1-beta.dmg")
+                         "https://github.com/silent9669/Gachapon/releases/download/v0.1.1-beta/Gachapon-0.1.1-beta.dmg")
         self.assertEqual(enclosure.get("length"), "12345")
         self.assertEqual(enclosure.get("type"), "application/octet-stream")
         self.assertEqual(len(base64.b64decode(enclosure.get(f"{{{ns['sparkle']}}}edSignature"))), 64)
@@ -154,7 +154,7 @@ class PackageBuildNumberTests(unittest.TestCase):
             tools = {
                 "xcodegen": "exit 0",
                 "xcodebuild": 'printf "%s\\n" "$@" > "$RECORDED_BUILD_ARGS"; '
-                              'mkdir -p "$MACGACHA_DERIVED_DATA_PATH/Build/Products/Release/MacGacha.app"',
+                              'mkdir -p "$MACGACHA_DERIVED_DATA_PATH/Build/Products/Release/Gachapon.app"',
                 "codesign": "exit 0",
                 "ditto": 'mkdir -p "$2"',
                 "hdiutil": 'if [[ "$1" == create ]]; then touch "${@: -1}"; fi',

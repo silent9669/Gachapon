@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import SwiftUI
 
-/// MacGacha4Life uses the system's own look: native sidebar, Liquid Glass controls and system colors.
+/// Gachapon uses the system's own look: native sidebar, Liquid Glass controls and system colors.
 /// This file only holds the app's name and project links.
 enum Brand {
-    static let appName = "MG4L"
-    static let sourceURL = URL(string: "https://github.com/silent9669/MacGacha4Life")!
+    static let appName = "Gachapon"
+    static let sourceURL = URL(string: "https://github.com/silent9669/Gachapon")!
+    /// Required by the GPL section 7(b) term in NOTICE: the About screen keeps this link.
+    static let originURL = URL(string: "https://github.com/deruta74/MacGacha")!
 }
 
 extension View {

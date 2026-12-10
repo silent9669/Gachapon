@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import AppKit
 import Launch
 import LauncherCore
@@ -7,7 +7,7 @@ import SwiftUI
 
 /// The app's own pages, listed under the games in the sidebar.
 enum Tool: String, Hashable {
-    case dependencies, support, diagnostics
+    case play, dependencies, support, diagnostics
 }
 
 /// What the sidebar selects.
@@ -22,7 +22,6 @@ enum Page: Hashable {
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayTimeStore.self) private var playTime
-    @Environment(\.appTheme) private var theme
     @Environment(GamepadInput.self) private var gamepad
     @Environment(\.gamepadFocus) private var gamepadFocus
     @SceneStorage("selectedGame") private var selectedID = LauncherGame.all[0].id
@@ -45,32 +44,8 @@ struct RootView: View {
     /// The slide on screen: it follows the selection only once its image has loaded,
     /// so the background and its highlights button always change together.
     @State private var shownSlide: GameBackground?
-    /// Narrow windows drop the events card and the quick facts, so the art and the action card stay clear.
-    @State private var pageWidth: CGFloat = 1000
-    @State private var pageHeight: CGFloat = 700
-    private var compact: Bool { pageWidth < 900 }
-    /// Three strip columns fit while the content width (window minus the rail's
-    /// reserve and the 24 pt margins) is at least 860; below that the strip stacks
-    /// in two columns, which need a little more height.
-    private var stripWide: Bool { pageWidth - Rail.reserved - 48 >= 860 }
-    /// The details strip gets a fixed budget — 340 pt on tall windows, 272 below —
-    /// instead of measuring itself, so no measured height can feed back into the
-    /// hero's layout. Two-column strips need about 400 pt at any height.
-    private var stripHeight: CGFloat {
-        stripWide ? (pageHeight >= 800 ? 340 : 272) : 400
-    }
-    /// 16 pt spacing plus a 12 pt margin keeps the strip off the window's bottom edge.
-    /// At 1100x700 the hero keeps 400 pt; at 1440x900 it keeps 59% of the window.
-    private var heroHeight: CGFloat { max(200, pageHeight - stripHeight - 28) }
-    /// The page fits while the fixed hero + strip leave the hero at least 200 pt;
-    /// below that it scrolls instead of clipping (760x480's minimum, narrow windows).
-    private var stripFits: Bool { pageHeight - stripHeight - 28 >= 200 }
-
-    /// The opaque colour under the strip and the rail gutter on the game page; the
-    /// same base `pageBackground()` paints elsewhere so every page matches.
-    private var pageBase: Color {
-        theme.palette?.base ?? Color(nsColor: .windowBackgroundColor)
-    }
+    /// Room the floating navigation bar takes at the bottom of every page but the game's.
+    static let barClearance: CGFloat = 84
 
     /// Games playing right now, for playtime.
     private var liveGames: Set<String> {
@@ -135,40 +110,10 @@ struct RootView: View {
             .id(game.id)
     }
 
-    /// The selected game's art fills the top of its page, with the action bar over it; a fixed-height
-    /// details strip follows over the opaque page background. Below the fit contract
-    /// the page scrolls instead of clipping.
+    /// The selected game's art fills the whole window; the actions and the navigation bar float over it.
     private var gamePage: some View {
-        Group {
-            if stripFits {
-                VStack(spacing: 16) {
-                    hero.frame(height: heroHeight).clipped()
-                    GameDetails(game: game, images: images, roomy: pageHeight >= 800, wide: stripWide)
-                        .frame(height: stripHeight, alignment: .top)
-                        .clipped()
-                        .padding(.leading, Rail.reserved + 24)
-                        .padding(.trailing, 24)
-                }
-                .frame(maxHeight: .infinity, alignment: .top)
-                // One opaque page colour under the strip, full width including the rail
-                // gutter: nothing of the art shows below the hero's bottom edge.
-                .background(pageBase)
-            } else {
-                ScrollView {
-                    VStack(spacing: 16) {
-                        hero.frame(height: 300).clipped()
-                        GameDetails(game: game, images: images, roomy: false, wide: stripWide)
-                            .padding(.leading, Rail.reserved + 24)
-                            .padding(.trailing, 24)
-                    }
-                    .padding(.bottom, 16)
-                }
-                .background(pageBase)
-            }
-        }
-        // The art runs full-bleed under the title bar; without this the title-bar
-        // safe area pushes the whole page down and the strip loses ~28 pt at the bottom.
-        .ignoresSafeArea(.container, edges: .top)
+        hero
+            .ignoresSafeArea(.container, edges: [.top, .bottom])
         .navigationTitle(game.name)
         .toolbar(removing: .title)
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
@@ -177,6 +122,7 @@ struct RootView: View {
             ToolbarItem(placement: .primaryAction) {
                 StatChips(game: game)
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 
@@ -193,15 +139,14 @@ struct RootView: View {
                     onHover: { id, inside in if inside { selection.hoverDot(id) } else { selection.leaveDot(id) } },
                     onSelect: { selection.clickDot($0) })
                     .frame(maxHeight: .infinity, alignment: .top)
-                    .padding(.leading, Rail.reserved)
             }
             HStack(alignment: .bottom, spacing: 16) {
                 footer(.highlights)
                 Spacer(minLength: 24)
                 footer(.actions)
-                    .frame(width: compact ? min(440, max(300, pageWidth - 200)) : 440)
+                    .fixedSize(horizontal: true, vertical: false)
             }
-            .padding(EdgeInsets(top: 20, leading: 20 + Rail.reserved, bottom: 20, trailing: 20))
+            .padding(EdgeInsets(top: 20, leading: 24, bottom: 96, trailing: 24))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
     }
@@ -223,8 +168,8 @@ struct RootView: View {
                 applied = true
                 let defaults = UserDefaults.standard
                 guard defaults.object(forKey: "NSWindow Frame launcher") == nil,
-                    defaults.string(forKey: "MacGachaDebugWindowSize") == nil,
-                    !defaults.bool(forKey: "MacGachaDebugResizeSweep"),
+                    defaults.string(forKey: "GachaponDebugWindowSize") == nil,
+                    !defaults.bool(forKey: "GachaponDebugResizeSweep"),
                     let visible = window.screen?.visibleFrame else { return }
                 window.setContentSize(NSSize(
                     width: min(1440, visible.width * 0.92),
@@ -239,17 +184,17 @@ struct RootView: View {
         switch page {
         case .home:
             HomeView(page: $page, images: images)
-                .safeAreaPadding(.leading, Rail.reserved)
+                .safeAreaPadding(.bottom, Self.barClearance)
         case .game:
             gamePage
         case .tool(let tool):
-            NavigationStack { toolPage(tool) }
-                .safeAreaPadding(.leading, Rail.reserved)
+            NavigationStack { toolPage(tool).safeAreaPadding(.bottom, Self.barClearance) }
         }
     }
 
     @ViewBuilder private func toolPage(_ tool: Tool) -> some View {
         switch tool {
+        case .play: PlaySettingsView()
         case .dependencies: DependenciesView { gameSheet = .setup($0) }
         case .support: SupportView(game: game) { page = .game(game.id) }
         case .diagnostics: DiagnosticsView()
@@ -258,17 +203,21 @@ struct RootView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            // The frame clamps the reported size to the window, so a page taller
-            // than the window can never shift the rail's capsules off it.
             detail
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .id(page)
                 .transition(.opacity)
-            GameSidebar(page: $page, windowHeight: pageHeight)
             DefaultWindowSize()
                 .frame(width: 1, height: 1)
                 .opacity(0)
                 .allowsHitTesting(false)
+        }
+        // One page colour under the whole window, including the strip behind the bar.
+        .pageBackground()
+        // The navigation bar floats over every page like a console's home row.
+        .overlay(alignment: .bottom) {
+            TopBar(page: $page)
+                .padding(.bottom, 14)
         }
         .environment(playTime)
         .motionAnimation(.smooth(duration: 0.25), value: page)
@@ -322,18 +271,7 @@ struct RootView: View {
         .onChange(of: activeState, initial: true) { updateWindowState() }
         .onChange(of: scenePhase) { updateWindowState() }
         // The floor is the rail's two capsules plus their insets, so they never overlap.
-        .frame(minWidth: 760, minHeight: Rail.minWindowHeight(games: model.visibleGames.count))
-        // The strip budget comes from the root's laid-out size: SwiftUI reports it
-        // safe-area-trimmed, so the insets are added back — for the root view
-        // size + insets is always the full window content size, which is the only
-        // height the game page's fixed hero/strip frames can never feed back into.
-        .onGeometryChange(for: CGSize.self) {
-            CGSize(
-                width: $0.size.width + $0.safeAreaInsets.leading + $0.safeAreaInsets.trailing,
-                height: $0.size.height + $0.safeAreaInsets.top)
-        } action: { size in
-            pageWidth = size.width; pageHeight = size.height
-        }
+        .frame(minWidth: 760, minHeight: 520)
         .sheet(item: $gameSheet) { sheet in
             switch sheet {
             case .install(let id):
@@ -376,9 +314,9 @@ struct RootView: View {
     private func restorePage() {
         #if DEBUG
         let debug = UserDefaults.standard
-        if debug.string(forKey: "MacGachaDebugGame") != nil
-            || debug.string(forKey: "MacGachaDebugPanel") != nil
-            || debug.string(forKey: "MacGachaDebugPage") != nil { return }
+        if debug.string(forKey: "GachaponDebugGame") != nil
+            || debug.string(forKey: "GachaponDebugPanel") != nil
+            || debug.string(forKey: "GachaponDebugPage") != nil { return }
         #endif
         switch savedPage {
         case "game": page = .game(selectedID)
@@ -416,23 +354,23 @@ struct RootView: View {
     }
 
     #if DEBUG
-    /// Debug builds only: `-MacGachaDebugPage home -MacGachaDebugGame starrail -MacGachaDebugPanel dependencies` (or `-MacGachaDebugSheet install`,
-    /// or `-MacGachaDebugSettings YES`) opens a state directly, for screenshots without clicking through the UI.
-    /// `-MacGachaDebugWindowSize 1100x700` resizes the window content after it appears.
-    /// `-MacGachaDebugResizeSweep YES` walks it through 760x480 -> 1100x700 -> 1440x900 -> 900x600 -> 1000x640,
+    /// Debug builds only: `-GachaponDebugPage home -GachaponDebugGame starrail -GachaponDebugPanel dependencies` (or `-GachaponDebugSheet install`,
+    /// or `-GachaponDebugSettings YES`) opens a state directly, for screenshots without clicking through the UI.
+    /// `-GachaponDebugWindowSize 1100x700` resizes the window content after it appears.
+    /// `-GachaponDebugResizeSweep YES` walks it through 760x480 -> 1100x700 -> 1440x900 -> 900x600 -> 1000x640,
     /// about a second apart, so layout loops that depend on width or height thresholds show up.
     private func applyDebugLaunchArguments() {
         let defaults = UserDefaults.standard
-        if let id = defaults.string(forKey: "MacGachaDebugGame"), LauncherGame.all.contains(where: { $0.id == id }) {
+        if let id = defaults.string(forKey: "GachaponDebugGame"), LauncherGame.all.contains(where: { $0.id == id }) {
             selectedID = id
             page = .game(id)
         }
-        if let name = defaults.string(forKey: "MacGachaDebugPanel"), let tool = Tool(rawValue: name) {
+        if let name = defaults.string(forKey: "GachaponDebugPanel"), let tool = Tool(rawValue: name) {
             page = .tool(tool)
         }
-        if defaults.string(forKey: "MacGachaDebugPage") == "home" { page = .home }
-        if defaults.bool(forKey: "MacGachaDebugSettings") { openSettings() }
-        if let spec = defaults.string(forKey: "MacGachaDebugWindowSize"), let size = Self.windowSize(spec) {
+        if defaults.string(forKey: "GachaponDebugPage") == "home" { page = .home }
+        if defaults.bool(forKey: "GachaponDebugSettings") { openSettings() }
+        if let spec = defaults.string(forKey: "GachaponDebugWindowSize"), let size = Self.windowSize(spec) {
             // onAppear can run before the window joins NSApp.windows; retry briefly,
             // then keep re-asserting — a stale restored frame can land seconds later.
             Task { @MainActor in
@@ -448,7 +386,7 @@ struct RootView: View {
                 }
             }
         }
-        if defaults.bool(forKey: "MacGachaDebugResizeSweep") {
+        if defaults.bool(forKey: "GachaponDebugResizeSweep") {
             Task { @MainActor in
                 for size in Self.resizeSweep {
                     try? await Task.sleep(for: .seconds(1))
@@ -456,8 +394,8 @@ struct RootView: View {
                 }
             }
         }
-        if let path = defaults.string(forKey: "MacGachaDebugSnapshot") { Self.snapshotWindows(to: path) }
-        switch defaults.string(forKey: "MacGachaDebugSheet") {
+        if let path = defaults.string(forKey: "GachaponDebugSnapshot") { Self.snapshotWindows(to: path) }
+        switch defaults.string(forKey: "GachaponDebugSheet") {
         case "install": gameSheet = .install(selectedID)
         case "voices": gameSheet = .voices(selectedID)
         case "setup": gameSheet = .setup(selectedID)
@@ -496,11 +434,11 @@ struct RootView: View {
         return resized
     }
 
-    /// `-MacGachaDebugSnapshot /tmp/shot` writes each visible window (sheets included) to
+    /// `-GachaponDebugSnapshot /tmp/shot` writes each visible window (sheets included) to
     /// `/tmp/shot-<n>.png` after the UI settles, without screen-recording permission.
-    /// `-MacGachaDebugSnapshotDelay 10` extends the settle wait for hero art and video stills.
+    /// `-GachaponDebugSnapshotDelay 10` extends the settle wait for hero art and video stills.
     static func snapshotWindows(to path: String) {
-        let delay = max(UserDefaults.standard.double(forKey: "MacGachaDebugSnapshotDelay"), 1)
+        let delay = max(UserDefaults.standard.double(forKey: "GachaponDebugSnapshotDelay"), 1)
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(delay))
             for (index, window) in NSApp.windows.filter(\.isVisible).enumerated() {
@@ -524,7 +462,7 @@ struct RootView: View {
 
     private func recoveryMessage(_ notice: RecoveryNotice) -> String {
         String(localized: """
-            While \(Self.game(notice.game).name) was running, it made a new copy of a file MacGacha4Life had set aside. \
+            While \(Self.game(notice.game).name) was running, it made a new copy of a file Gachapon had set aside. \
             The game folder keeps the new file. The older copy is in a recovery folder, so nothing was lost.
             """, comment: "The argument is the game's name")
     }
@@ -567,12 +505,12 @@ struct RuntimeFlowSheets: ViewModifier {
         .frame(width: 1100, height: 620)
 }
 
-/// Asks before quitting while a game runs: the game's connection goes through MacGacha.
+/// Asks before quitting while a game runs: the game's connection goes through Gachapon.
 enum QuitConfirmation {
     @MainActor static func present(gameName: String, completion: @escaping @MainActor (NSApplication.TerminateReply) -> Void) {
         let alert = NSAlert()
         alert.messageText = String(localized: "\(gameName) is running", comment: "Quit confirmation title; the argument is the game's name")
-        alert.informativeText = String(localized: "If you quit MacGacha4Life, the game loses its connection and will need to be restarted.")
+        alert.informativeText = String(localized: "If you quit Gachapon, the game loses its connection and will need to be restarted.")
         alert.alertStyle = .warning
         alert.addButton(withTitle: String(localized: "Quit"))
         alert.addButton(withTitle: String(localized: "Cancel"))

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Darwin
 import Foundation
 import Testing
@@ -69,14 +69,15 @@ import TestSupport
         try await f.assertOriginalRestored()
         eventGate.release(); sessionGate.release()
         await manager.flushLogs()
-        #expect(try await sessionText(log.url).contains("Session ended while MacGacha was closed"))
+        #expect(try await sessionText(log.url).contains("Session ended while Gachapon was closed"))
     }
     @Test func verifiedBuildsUseSophonTags() throws {
         #expect(Recipes.recipe(for: "genshin")?.verifiedBuilds == ["7.1.0"])
         #expect(Recipes.recipe(for: "zzz")?.verifiedBuilds == ["3.3.0"])
         for game in Recipes.games {
             let recipe = try #require(Recipes.recipe(for: game))
-            #expect(recipe.verifiedBuilds.isEmpty == (GameDefinition.find(game)?.region == .mainlandChina))
+            let definition = GameDefinition.find(game)
+            #expect(recipe.verifiedBuilds.isEmpty == (definition?.region == .mainlandChina || definition?.family == .petitPlanet))
             for build in recipe.verifiedBuilds {
                 let parts = build.split(separator: ".", omittingEmptySubsequences: false)
                 #expect(parts.count >= 2)
@@ -267,9 +268,9 @@ import TestSupport
         #expect(try await f.journal() == nil)
         let records = try await readEvents(f).filter { $0.message == "Session ended" }
         #expect(records.count == 1)
-        #expect(records.first?.metadata["outcome"] == "while MacGacha was closed")
+        #expect(records.first?.metadata["outcome"] == "while Gachapon was closed")
         let text = try await sessionText(log.url)
-        #expect(text.components(separatedBy: "Session ended while MacGacha was closed").count == 2)
+        #expect(text.components(separatedBy: "Session ended while Gachapon was closed").count == 2)
         try await f.assertOriginalRestored()
     }
 
@@ -287,8 +288,8 @@ import TestSupport
         await manager.flushLogs()
         let ends = try await readEvents(f).filter { $0.message == "Session ended" }
         #expect(ends.count == 1)
-        #expect(ends.first?.metadata["outcome"] == "while MacGacha was closed")
-        #expect(try await sessionText(log.url).contains("Session ended while MacGacha was closed"))
+        #expect(ends.first?.metadata["outcome"] == "while Gachapon was closed")
+        #expect(try await sessionText(log.url).contains("Session ended while Gachapon was closed"))
     }
 
     private struct Record: Codable, Sendable {

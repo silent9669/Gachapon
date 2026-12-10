@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import AppKit
 import Launch
 import Foundation
@@ -227,6 +227,8 @@ final class AppModel {
     var runtimeConsentAccepted: [String: Bool] = [:]
     @ObservationIgnored var runtimeConsentRevision = UUID()
     @ObservationIgnored var runtimeSetupChains: [String: RuntimeSetupChain] = [:]
+    /// Games whose Set Up & Play continues into Play once their setup chain finishes.
+    @ObservationIgnored var playAfterSetup: Set<String> = []
     @ObservationIgnored var runtimeSetupOwnedItems: Set<String> = []
     @ObservationIgnored var runtimeSetupUpdateScheduled = false
     @ObservationIgnored private var importRuntimeBundle: RuntimeBundle?
@@ -244,6 +246,10 @@ final class AppModel {
     #endif
     var launchSettingsRevisions: [String: UUID] = [:]
     var launchStates: [String: LaunchUIState] = [:]
+    /// Keep-awake, hide-apps and Shortcut actions while a game runs.
+    let playBoost: PlayBoost
+    /// Active redemption codes from Prydwen, with the ones the user hasn't opened yet.
+    let redeemCodes: RedeemCodeFeed
     var launchNotes: [String: LaunchNote] = [:]
     @ObservationIgnored var launchFailures: [String: LaunchFailureInfo] = [:]
     var recoveryNotices: [RecoveryNotice] = []
@@ -322,6 +328,8 @@ final class AppModel {
         self.paths = paths; self.manifest = manifest; self.gameServices = gameServices; self.purgeableSpace = purgeable
         self.services = services ?? LiveRuntimeServices(paths: paths)
         self.defaults = defaults; self.now = now
+        self.playBoost = PlayBoost(defaults: defaults ?? UserDefaults(suiteName: "gachapon.ephemeral") ?? .standard)
+        self.redeemCodes = RedeemCodeFeed(defaults: defaults ?? UserDefaults(suiteName: "gachapon.ephemeral") ?? .standard)
         let preferred = Self.persistedRegion(defaults: defaults, locale: locale)
         defaults?.set(preferred.rawValue, forKey: "region")
         self.region = Self.initialRegion(defaults: defaults, locale: locale)
@@ -333,7 +341,7 @@ final class AppModel {
         }
         let stored = defaults?.string(forKey: "installRoot")
         self.installRoot = stored.flatMap { $0.hasPrefix("/") ? URL(fileURLWithPath: $0, isDirectory: true) : nil }
-            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Games/MG4L", isDirectory: true)
+            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Games/Gachapon", isDirectory: true)
         rebuildRows()
         revalidateGameEvents()
         observeGameActivation()
@@ -440,7 +448,7 @@ final class AppModel {
         isRunningUnderXCTest ? inert() : live()
     }
 
-    private static var isRunningUnderXCTest: Bool {
+    static var isRunningUnderXCTest: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 
@@ -449,7 +457,7 @@ final class AppModel {
     }
 
     static func gameArtCacheDirectory(in caches: URL, bundleIdentifier: String?) -> URL {
-        let identifier = bundleIdentifier.flatMap { $0.isEmpty ? nil : $0 } ?? "MacGacha"
+        let identifier = bundleIdentifier.flatMap { $0.isEmpty ? nil : $0 } ?? "Gachapon"
         return caches.appendingPathComponent(identifier, isDirectory: true)
             .appendingPathComponent("GameArt", isDirectory: true)
     }
@@ -948,7 +956,7 @@ extension AppModel {
             let status: GameStatus = switch game.family {
             case .genshin: .installed(tag: "7.1.0")
             case .starrail: .paused(.update)
-            case .zzz: .notInstalled
+            case .zzz, .petitPlanet: .notInstalled
             }
             return (game.id, GameState(status: status))
         })
@@ -966,7 +974,7 @@ extension AppModel {
         importState: ImportState? = nil, lastError: String? = nil,
         logLines: [String] = ["Runtime manager ready", "D3DMetal requires acceptance of Apple's license terms"],
         games: [String: GameState] = sampleGameStates, region: Region = .global) -> AppModel {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("MacGacha-Preview-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("Gachapon-Preview-\(UUID().uuidString)")
         let model = AppModel(paths: AppPaths(root: root), manifest: try? RuntimeManifest(components: []),
             services: PreviewRuntimeServices(), defaults: nil, gameServices: PreviewGameServices(states: games))
         model.regionLoadingEnabled = false; model.region = region; model.games = [:]

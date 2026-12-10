@@ -12,9 +12,9 @@
         </dict>
     </array>
     <key>NSAudioCaptureUsageDescription</key>
-    <string>MG4L listens to the game's sound to vibrate your DualSense.</string>
+    <string>Gachapon listens to the game's sound to vibrate your DualSense.</string>
     <key>SUFeedURL</key>
-    <string>https://github.com/silent9669/MacGacha4Life/releases/latest/download/appcast.xml</string>
+    <string>https://github.com/silent9669/Gachapon/releases/latest/download/appcast.xml</string>
     <key>SUPublicEDKey</key>
     <string>$(SPARKLE_PUBLIC_ED_KEY)</string>
     <key>SUAutomaticallyUpdate</key>

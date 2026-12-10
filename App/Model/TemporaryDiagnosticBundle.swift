@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import LauncherCore
 
@@ -9,7 +9,7 @@ enum TemporaryDiagnosticBundle {
 
     @concurrent static func make(export: @escaping @Sendable (URL) async throws -> Void) async throws -> URL {
         let directory = FileManager.default.temporaryDirectory
-        let name = try SafeRelativePath("MacGacha-Diagnostics-\(UUID().uuidString).zip")
+        let name = try SafeRelativePath("Gachapon-Diagnostics-\(UUID().uuidString).zip")
         let url = name.resolved(against: directory)
         let fs = try ContainedFileSystem(root: directory)
         do {

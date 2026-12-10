@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Synchronization
 import Testing
@@ -172,7 +172,7 @@ func gameModeTestBundle(_ fixture: BundleFixture) async throws -> InstalledRunti
         #expect(try fs.readFile(at: SafeRelativePath("\(mirror)/policy.json"), maxBytes: 1024) == Data("policy".utf8))
         let plist = try #require(PropertyListSerialization.propertyList(from: fs.readFile(at: SafeRelativePath("\(mirror)/Info.plist"), maxBytes: 16384), format: nil) as? [String: Any])
         #expect(plist["CFBundleExecutable"] as? String == "wine")
-        #expect(plist["CFBundleIdentifier"] as? String == "com.lo7ted.macgacha.game.genshin")
+        #expect(plist["CFBundleIdentifier"] as? String == "com.silent9669.gachapon.game.genshin")
         #expect(plist["LSApplicationCategoryType"] as? String == "public.app-category.games")
         #expect(plist["LSSupportsGameMode"] as? Bool == true)
         #expect(plist["LSUIElement"] as? Bool == true)

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import AudioToolbox
 import CoreAudio
 import CoreHaptics
@@ -79,7 +79,7 @@ import os
         let tapStatus = AudioHardwareCreateProcessTap(description, &tap)
         guard tapStatus == noErr else { return "tap refused (\(tapStatus))" }
         let settings: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "MG4L Haptics",
+            kAudioAggregateDeviceNameKey: "Gachapon Haptics",
             kAudioAggregateDeviceUIDKey: UUID().uuidString,
             kAudioAggregateDeviceIsPrivateKey: true,
             kAudioAggregateDeviceTapAutoStartKey: true,

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-only
-# MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+# Gachapon — see LICENSE and NOTICE.
 # Builds the Release app and wraps it in a drag-to-Applications disk image.
 # Usage: scripts/package-dmg.sh <release-name> [output-dir]   e.g. scripts/package-dmg.sh 0.1.0-beta
 set -euo pipefail
@@ -28,27 +28,27 @@ fi
 
 scripts/bootstrap.sh
 xcodebuild \
-  -project MacGacha.xcodeproj \
-  -scheme MacGacha \
+  -project Gachapon.xcodeproj \
+  -scheme Gachapon \
   -configuration Release \
   -destination 'platform=macOS,arch=arm64' \
   -derivedDataPath "$derived_data_path" \
   CURRENT_PROJECT_VERSION="$build_number" \
   build
 
-app="$derived_data_path/Build/Products/Release/MacGacha.app"
+app="$derived_data_path/Build/Products/Release/Gachapon.app"
 codesign --verify --strict "$app"
 scripts/check-app-loads.sh "$app"
 
 staging=$(mktemp -d)
 trap 'rm -rf "$staging"' EXIT
-ditto "$app" "$staging/MG4L.app"
+ditto "$app" "$staging/Gachapon.app"
 ln -s /Applications "$staging/Applications"
 
 mkdir -p "$output_dir"
-dmg="$output_dir/MacGacha4Life-$name.dmg"
+dmg="$output_dir/Gachapon-$name.dmg"
 rm -f "$dmg"
-hdiutil create -volname "MacGacha4Life $name" -srcfolder "$staging" -fs APFS -format ULFO -quiet "$dmg"
+hdiutil create -volname "Gachapon $name" -srcfolder "$staging" -fs APFS -format ULFO -quiet "$dmg"
 hdiutil verify -quiet "$dmg"
-(cd "$output_dir" && shasum -a 256 "MacGacha4Life-$name.dmg" > "MacGacha4Life-$name.dmg.sha256")
+(cd "$output_dir" && shasum -a 256 "Gachapon-$name.dmg" > "Gachapon-$name.dmg.sha256")
 printf '%s\n' "$dmg"

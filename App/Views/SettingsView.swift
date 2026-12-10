@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import AppKit
 import Launch
 import LauncherCore
@@ -16,10 +16,10 @@ struct SettingsView: View {
     @State private var language = InterfaceLanguageSettings()
     @AppStorage("appTheme") private var appTheme = AppTheme.system.rawValue
     @State private var importError = false
-    /// `-MacGachaDebugSettingsTab games` opens a tab directly, for screenshots.
+    /// `-GachaponDebugSettingsTab games` opens a tab directly, for screenshots.
     @State private var tab: String = {
         #if DEBUG
-        return UserDefaults.standard.string(forKey: "MacGachaDebugSettingsTab") ?? "general"
+        return UserDefaults.standard.string(forKey: "GachaponDebugSettingsTab") ?? "general"
         #else
         return "general"
         #endif
@@ -40,7 +40,7 @@ struct SettingsView: View {
         .alert("Couldn't Import Settings", isPresented: $importError) {
             Button("OK") {}
         } message: {
-            Text("The file isn't a MacGacha4Life settings backup, or it was written by a newer version.")
+            Text("The file isn't a Gachapon settings backup, or it was written by a newer version.")
         }
     }
 
@@ -60,7 +60,7 @@ struct SettingsView: View {
     private func exportSettings() {
         guard let data = try? backup().encode() else { return }
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = "MacGacha4Life Settings.json"
+        panel.nameFieldStringValue = "Gachapon Settings.json"
         panel.allowedContentTypes = [.json]
         if panel.runModal() == .OK, let url = panel.url {
             try? data.write(to: url, options: .atomic)
@@ -84,7 +84,7 @@ struct SettingsView: View {
 
     private func exportStats() {
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = "MacGacha4Life Stats.csv"
+        panel.nameFieldStringValue = "Gachapon Stats.csv"
         panel.allowedContentTypes = [.commaSeparatedText]
         if panel.runModal() == .OK, let url = panel.url {
             try? StatsCSV.document(playTime.sessions).write(to: url, atomically: true, encoding: .utf8)
@@ -140,31 +140,12 @@ struct SettingsView: View {
                 note("Shows the games for this region's servers. A download or game in the other region keeps going when you switch. Mainland China is in beta: signing in hasn't been tested yet.")
             }
             Section {
-                Toggle("Game Mode for games", isOn: Binding(
-                    get: { model.gameModeEnabled },
-                    set: { model.gameModeEnabled = $0 }
-                ))
-            } footer: {
-                note("macOS gives a full-screen game priority on the CPU and GPU and lowers latency for AirPods and controllers. Takes effect the next time you play.")
-            }
-            Section {
-                Picker(selection: Binding(
-                    get: { model.controllerMode },
-                    set: { model.controllerMode = $0 }
-                )) {
-                    Text(verbatim: ControllerMode.playStation.optionTitle).tag(ControllerMode.playStation)
-                    Text(verbatim: ControllerMode.xbox.optionTitle).tag(ControllerMode.xbox)
-                } label: {
-                    Text("Controller")
-                }
-            }
-            Section {
                 Toggle("Save session logs", isOn: Binding(
                     get: { model.sessionLogsEnabled },
                     set: { model.sessionLogsEnabled = $0 }
                 ))
             } footer: {
-                note("Logs of what the game and Wine print while you play. They stay on this Mac and help with bug reports. When off, MacGacha4Life keeps only what it needs to put game files back.")
+                note("Logs of what the game and Wine print while you play. They stay on this Mac and help with bug reports. When off, Gachapon keeps only what it needs to put game files back.")
             }
             Section {
                 LabeledContent("Install games in") {
@@ -237,7 +218,7 @@ struct SettingsView: View {
                         .disabled(!model.canCheckForUpdates)
                 }
             } footer: {
-                note("MacGacha4Life asks before it downloads an update and waits until no game or download is running to install it.")
+                note("Gachapon asks before it downloads an update and waits until no game or download is running to install it.")
             }
         }
         .formStyle(.grouped)
@@ -265,8 +246,11 @@ private struct AboutCard: View {
             Text(version)
                 .font(.callout.monospacedDigit())
                 .foregroundStyle(.secondary)
-            Link(destination: Brand.sourceURL) { Label(String("silent9669/MacGacha4Life"), systemImage: "chevron.left.forwardslash.chevron.right") }
+            Link(destination: Brand.sourceURL) { Label(String("silent9669/Gachapon"), systemImage: "chevron.left.forwardslash.chevron.right") }
                 .font(.callout)
+            Link(String(localized: "Based on MacGacha", comment: "License-required origin notice in About; keep the project name"), destination: Brand.originURL)
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 24)
@@ -280,7 +264,7 @@ private struct LanguageRestartRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Restart MacGacha4Life to use the new language.")
+                Text("Restart Gachapon to use the new language.")
                 if model.languageRestart != nil {
                     Text("Getting ready to restart…")
                         .font(.caption)
@@ -305,7 +289,7 @@ private struct LanguageRestartRow: View {
 }
 
 /// Proper nouns stay untranslated.
-private extension ControllerMode {
+extension ControllerMode {
     var optionTitle: String {
         switch self {
         case .playStation: "PlayStation"
@@ -319,3 +303,4 @@ private extension ControllerMode {
         .environment(AppModel.preview())
         .environment(PlayTimeStore())
 }
+

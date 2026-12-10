@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Darwin
 import Foundation
 import Synchronization
@@ -28,20 +28,20 @@ import TestSupport
         }
         let reopened = GameRecordStore(directory: paths.games)
         #expect(try await reopened.records() == expected)
-        #expect(Set(expected.values.map(\.installPath)).count == 6)
-        #expect(try await reopened.gameDirectories().count == 6)
+        #expect(Set(expected.values.map(\.installPath)).count == 8)
+        #expect(try await reopened.gameDirectories().count == 8)
     }
 
     @Test func globalDefinitionsCarryRegionAndHYPIdentifiers() {
-        #expect(GameDefinition.inRegion(.global).map(\.region) == [.global, .global, .global])
-        #expect(GameDefinition.inRegion(.global).map(\.gameID) == ["gopR6Cufr3", "4ziysqXOQ8", "U5hbdsT9W7"])
+        #expect(GameDefinition.inRegion(.global).map(\.region) == [.global, .global, .global, .global])
+        #expect(GameDefinition.inRegion(.global).map(\.gameID) == ["gopR6Cufr3", "4ziysqXOQ8", "U5hbdsT9W7", "viiywh5G2H"])
         let cn = GameDefinition(id: "genshin-cn", biz: "hk4e_cn", region: .mainlandChina, gameID: "1Z8W5NHUQb", voices: [])
         #expect(cn.region == .mainlandChina && cn.gameID == "1Z8W5NHUQb")
         #expect(GameDefinition.find(cn.id)?.biz == cn.biz)
     }
     @Test func gameDefinitionsCoverGlobalGamesAndVoices() {
-        #expect(GameDefinition.inRegion(.global).map(\.id) == ["genshin", "starrail", "zzz"])
-        #expect(GameDefinition.inRegion(.global).map(\.biz) == ["hk4e_global", "hkrpg_global", "nap_global"])
+        #expect(GameDefinition.inRegion(.global).map(\.id) == ["genshin", "starrail", "zzz", "petitplanet"])
+        #expect(GameDefinition.inRegion(.global).map(\.biz) == ["hk4e_global", "hkrpg_global", "nap_global", "hyg_global"])
         for game in GameDefinition.all {
             #expect(game.voices.map(\.code) == ["zh-cn", "en-us", "ja-jp", "ko-kr"])
             #expect(game.voices.allSatisfy { !$0.name.isEmpty })
@@ -243,7 +243,7 @@ import TestSupport
         var originalInfo = stat(); var aliasInfo = stat()
         guard stat(home.path, &originalInfo) == 0, stat(alias.path, &aliasInfo) == 0,
             originalInfo.st_dev == aliasInfo.st_dev, originalInfo.st_ino == aliasInfo.st_ino else { return }
-        for folder in [alias, alias.appendingPathComponent("Library/Application Support/MacGacha/NewGame")] {
+        for folder in [alias, alias.appendingPathComponent("Library/Application Support/Gachapon/NewGame")] {
             #expect(throws: LauncherError.unsafePath("install location")) {
                 try GameRecordRules.checkLocation(folder, others: [], reserved: [])
             }
@@ -430,7 +430,7 @@ import TestSupport
     @Test func firstSaveSyncsParentsOfNewStoreAncestors() async throws {
         let temp = try TempDir(); let ops = RecordFileOps()
         let support = temp.url.appendingPathComponent("Support")
-        let app = support.appendingPathComponent("MacGacha")
+        let app = support.appendingPathComponent("Gachapon")
         let store = GameRecordStore(directory: app.appendingPathComponent("Games"), fileOps: ops)
         try await store.save(sampleRecord(), for: "genshin")
         let synced = ops.syncedDirectories.withLock { $0 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import AppKit
 import DownloadEngine
 import GameLibrary
@@ -154,14 +154,13 @@ struct GameFooter: View {
         animated ? Text("Show a still background") : Text("Show the animated background")
     }
 
-    /// HoYoPlay's art already carries the game's logo and event title, so the name
+    /// HoYoPlay's art already carries the game's logo and event title, so the avatar
     /// is drawn only over the fallback tint.
     @ViewBuilder private var title: some View {
         if art?.background == nil {
-            Text(game.name)
-                .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.45), radius: 6)
+            GameAvatarTile(game: game, art: art, size: 88) {}
+                .allowsHitTesting(false)
+                .accessibilityLabel(game.name)
         }
     }
 
@@ -193,7 +192,7 @@ struct GameFooter: View {
         if case .working(let phase, _, _, _, _) = state.activity {
             switch phase {
             case .committing, .deleting, .cleaningUp: return String(localized: "Finishing up — this can't be paused")
-            default: return String(localized: "Keep MacGacha4Life open — you can pause and resume any time")
+            default: return String(localized: "Keep Gachapon open — you can pause and resume any time")
             }
         }
         if let launchLine { return launchLine }
@@ -257,11 +256,11 @@ struct GameFooter: View {
             }
         case .running, .ready:
             if let note { return note }
-            return String(localized: "Keep MacGacha4Life open while you play — it restores the game's files when you quit")
+            return String(localized: "Keep Gachapon open while you play — it restores the game's files when you quit")
         case .failed(let failure):
             let line = failureLine(failure)
             return failure.unverifiedBuild
-                ? StatusText.joined(line, String(localized: "This game version hasn't been tested with MacGacha4Life yet"))
+                ? StatusText.joined(line, String(localized: "This game version hasn't been tested with Gachapon yet"))
                 : line
         case .recoveryNeeded(let reason): return reason
         case nil:
@@ -315,7 +314,7 @@ struct GameFooter: View {
         guard case .needsApproval(let required, let available) = state.activity else { return "" }
         return String(localized: """
             This needs \(ByteSize.text(required)) at once, but only \(ByteSize.text(available)) is free. \
-            MacGacha4Life can finish it in parts instead. \(game.name) can't be played until it's done.
+            Gachapon can finish it in parts instead. \(game.name) can't be played until it's done.
             """, comment: "Sizes needed and free, then the game's name")
     }
 
@@ -324,7 +323,7 @@ struct GameFooter: View {
         var path = record?.installPath.path(percentEncoded: false) ?? String(localized: "its folder", comment: "Stands in for a folder path")
         if path.count > 1, path.hasSuffix("/") { path.removeLast() }
         let removal = record?.ownership == .adopted
-            ? String(localized: "MacGacha4Life removes the game files it manages from \(path). Other files in that folder are kept.",
+            ? String(localized: "Gachapon removes the game files it manages from \(path). Other files in that folder are kept.",
                 comment: "The argument is the game's folder")
             : String(localized: "The folder \(path) and everything in it will be removed.", comment: "The argument is the game's folder")
         switch state.status {
@@ -368,7 +367,7 @@ struct PrimaryActionButton: View {
         case .preparing:
             waiting("Preparing…", spinner: true)
         case .install:
-            prominent("Install") { gameSheet = .install(game.id) }
+            prominent("Install", symbol: "arrow.down.circle") { gameSheet = .install(game.id) }
         case .resume:
             prominent("Resume") { model.resumeGame(game.id) }
         case .continueInParts:
@@ -382,9 +381,9 @@ struct PrimaryActionButton: View {
             if case .installing(let item, let step, let total, let fraction) = model.runtimeSetupProgress[game.id] {
                 setupProgress(item: item, step: step, total: total, fraction: fraction)
             } else {
-                prominent("Set Up…", alwaysEnabled: true) {
+                prominent("Set Up & Play", symbol: "play.circle", alwaysEnabled: true) {
                     model.dismissRuntimeSetupFailure(for: game.id)
-                    gameSheet = .setup(game.id)
+                    model.setUpAndPlay(game.id)
                 }
             }
         case .needsRosetta:
@@ -397,7 +396,7 @@ struct PrimaryActionButton: View {
                     Task { await model.relocateGame(game.id, to: folder) }
                 }
         case .play:
-            prominent("Play", alwaysEnabled: true) { model.play(game.id) }
+            prominent("Play", symbol: "play.fill", alwaysEnabled: true) { model.play(game.id) }
                 .disabled(playingElsewhere)
                 // ⌘↩ starts the game without reaching for the pointer; it exists only in this state.
                 .keyboardShortcut(.return, modifiers: .command)
@@ -414,14 +413,19 @@ struct PrimaryActionButton: View {
     /// gives every footer control one height.
     private let labelHeight: CGFloat = 44
 
-    private func prominent(_ title: LocalizedStringKey, alwaysEnabled: Bool = false, perform: @escaping () -> Void) -> some View {
+    private func prominent(_ title: LocalizedStringKey, symbol: String? = nil, alwaysEnabled: Bool = false,
+        perform: @escaping () -> Void) -> some View {
         Button(action: perform) {
-            Text(title)
-                .frame(maxWidth: .infinity, minHeight: labelHeight)
+            HStack(spacing: 8) {
+                if let symbol { Image(systemName: symbol) }
+                Text(title).fontWeight(.semibold)
+            }
+            .padding(.horizontal, 10)
+            .frame(minWidth: 132, minHeight: 36)
         }
         .buttonStyle(.glassProminent)
         .buttonBorderShape(.capsule)
-        .font(.title3)
+        .font(.headline)
         .keyboardShortcut(.defaultAction)
         .disabled(blocked && !alwaysEnabled)
         .gamepadTarget("primary") { if !blocked || alwaysEnabled { perform() } }
@@ -601,6 +605,8 @@ struct GameMenu: View {
     @Binding var gameSheet: GameSheet?
     @Binding var confirmingUninstall: Bool
     @Binding var confirmingPreDownloadDeletion: Bool
+    @State private var hovered: String?
+    @State private var showsSettings = false
 
     /// While waiting for approval only folder actions make sense; verify and voices would start new work.
     private var waitingForApproval: Bool {
@@ -608,44 +614,68 @@ struct GameMenu: View {
         return false
     }
 
+    /// Everyday actions as visible glass buttons; only the destructive ones stay in a menu.
     var body: some View {
-        Menu {
-            if case .recoveryNeeded = model.launchState(for: game.id) {
-                Button("Try Restoring Again", systemImage: "arrow.clockwise") { model.retryRecovery(game.id) }
-            }
-            if isInstalled, !waitingForApproval, !model.isGameOperationRunning, !isLive {
-                Button("Check for Updates", systemImage: "arrow.triangle.2.circlepath") { model.checkForGameUpdate(game.id) }
-                    .disabled(model.gameUpdateCheck[game.id] == .checking)
-                Button("Verify Files", systemImage: "checkmark.shield") { model.verifyGame(game.id) }
-                Button("Voice Packs…", systemImage: "waveform") { gameSheet = .voices(game.id) }
-            }
-            if isInstalled, let folder = model.gameRecord(game.id)?.installPath {
-                Button("Show in Finder", systemImage: "folder") {
-                    NSWorkspace.shared.activateFileViewerSelecting([folder])
+        GlassEffectContainer(spacing: 8) {
+            HStack(spacing: 8) {
+                if case .recoveryNeeded = model.launchState(for: game.id) {
+                    icon("Try Restoring Again", "arrow.clockwise") { model.retryRecovery(game.id) }
                 }
+                if isInstalled, !waitingForApproval, !model.isGameOperationRunning, !isLive {
+                    icon("Check for Updates", "arrow.triangle.2.circlepath") { model.checkForGameUpdate(game.id) }
+                        .disabled(model.gameUpdateCheck[game.id] == .checking)
+                    icon("Verify Files", "checkmark.shield") { model.verifyGame(game.id) }
+                    icon("Voice Packs…", "waveform") { gameSheet = .voices(game.id) }
+                }
+                if isInstalled, let folder = model.gameRecord(game.id)?.installPath, let definition = GameDefinition.find(game.id) {
+                    let shots = folder.appendingPathComponent(GameLinks.screenshotFolder(definition))
+                    icon("Open Screenshots", "photo.on.rectangle") {
+                        if FileManager.default.fileExists(atPath: shots.path) { NSWorkspace.shared.open(shots) }
+                        else { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
+                    }
+                    icon("Show in Finder", "folder") { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
+                }
+                if let definition = GameDefinition.find(game.id), let url = GameLinks.records(definition) {
+                    icon("HoYoLAB Records", "chart.bar.doc.horizontal") { NSWorkspace.shared.open(url) }
+                }
+                if isInstalled {
+                    icon("Game Settings", "slider.horizontal.3") { showsSettings = true }
+                        .popover(isPresented: $showsSettings, arrowEdge: .top) {
+                            GameSettingsSections(game: game).padding(16).frame(width: 440)
+                        }
+                }
+                icon("Show Logs", "doc.text.magnifyingglass") {
+                    NSWorkspace.shared.activateFileViewerSelecting([model.paths.logs])
+                }
+                Menu {
+                    if model.preDownloadState(for: game.id).canDelete {
+                        Button("Delete Pre-download…", systemImage: "xmark.bin") { confirmingPreDownloadDeletion = true }
+                            .disabled(model.isGameOperationRunning || isLive)
+                    }
+                    Button("Uninstall…", systemImage: "trash", role: .destructive) { confirmingUninstall = true }
+                        .disabled(model.isGameOperationRunning || isLive)
+                } label: {
+                    Image(systemName: "ellipsis").frame(width: 36, height: 36)
+                }
+                .menuStyle(.button)
+                .menuIndicator(.hidden)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .help("More for \(game.name)")
+                .accessibilityLabel("More for \(game.name)")
             }
-            Button("Show Logs", systemImage: "doc.text.magnifyingglass") {
-                NSWorkspace.shared.activateFileViewerSelecting([model.paths.logs])
-            }
-            Divider()
-            if model.preDownloadState(for: game.id).canDelete {
-                Button("Delete Pre-download…", systemImage: "xmark.bin") { confirmingPreDownloadDeletion = true }
-                .disabled(model.isGameOperationRunning || isLive)
-            }
-            Button("Uninstall…", systemImage: "trash", role: .destructive) { confirmingUninstall = true }
-                .disabled(model.isGameOperationRunning || isLive)
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.title3)
-                .frame(width: 44, height: 44)
+            .foregroundStyle(.white)
         }
-        .menuStyle(.button)
-        .menuIndicator(.hidden)
+    }
+
+    private func icon(_ title: LocalizedStringKey, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).frame(width: 36, height: 36)
+        }
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
-        .foregroundStyle(.white)
-        .help("More for \(game.name)")
-        .accessibilityLabel("More for \(game.name)")
+        .accessibilityLabel(title)
+        .modifier(HoverName(id: symbol, label: Text(title), hovered: $hovered))
     }
 
     /// The game is launching, running or still being restored; its files must stay put.

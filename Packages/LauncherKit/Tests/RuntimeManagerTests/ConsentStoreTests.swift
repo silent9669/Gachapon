@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Testing
 import LauncherCore
@@ -65,7 +65,7 @@ func consentFailsClosedForMalformedAndLegacyRecords() async throws {
 }
 
 @Test
-func appleNoticeUsesMacGachaAndHashesExactBody() {
+func appleNoticeUsesGachaponAndHashesExactBody() {
     #expect(AppleNotice.title == "Apple Game Porting Toolkit License")
     #expect(AppleNotice.body.contains("SOFTWARE LICENSE AGREEMENT FOR GAME PORTING TOOLKIT"))
     #expect(AppleNotice.termsURL.absoluteString == "https://developer.apple.com/games/game-porting-toolkit/")

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Testing
 import LauncherCore
@@ -24,7 +24,7 @@ import TestSupport
 
     @Test(arguments: GameDefinition.all, [RuntimeBackend.dxmt, .d3dmetal])
     func eligibilityAndRequirementsShareOneRule(game: GameDefinition, backend: RuntimeBackend) throws {
-        let eligible = game.family != .starrail && backend == .d3dmetal
+        let eligible = game.family == .genshin && backend == .d3dmetal
         #expect(LaunchResolver.offersSurroundSound(game.id, backend: backend, runtimeBundleID: SurroundAudio.bundleID) == eligible)
         #expect(!LaunchResolver.offersSurroundSound(game.id, backend: backend, runtimeBundleID: "other"))
         let recipe = try #require(Recipes.recipe(for: game.id))

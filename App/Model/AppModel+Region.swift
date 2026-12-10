@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import HoYoPlayAPI
 import LauncherCore
@@ -38,7 +38,7 @@ enum OtherRegionActivity: Sendable, Equatable {
 
     static func initialRegion(defaults: UserDefaults?, locale: Locale) -> Region {
         #if DEBUG
-        switch defaults?.string(forKey: "MacGachaDebugRegion") {
+        switch defaults?.string(forKey: "GachaponDebugRegion") {
         case "cn": return .mainlandChina
         case "global": return .global
         default: break

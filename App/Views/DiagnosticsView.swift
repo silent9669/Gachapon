@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -10,14 +10,31 @@ struct DiagnosticsView: View {
     @State private var bundle: DiagnosticZip?
     @State private var exportTask: Task<Void, Never>?
 
+    /// The newest "Game crashed" event (module names only), written when a session ends.
+    static func latestCrash(in lines: [String]) -> (game: String, category: String, module: String)? {
+        for line in lines.reversed() where line.contains("Game crashed") {
+            guard let object = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any],
+                  let metadata = object["metadata"] as? [String: String] else { continue }
+            return (metadata["game"] ?? "?", metadata["category"] ?? "unknown", metadata["module"] ?? "unknown")
+        }
+        return nil
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Recent MacGacha4Life events. Tokens and account details are removed before anything is written here.")
+            if let crash = Self.latestCrash(in: model.logLines) {
+                Label {
+                    Text("Last game crash: \(crash.game), \(crash.category) (\(crash.module))",
+                        comment: "Diagnostics banner; arguments are the game ID, the crash category and the crashing module")
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                }
                 .font(.callout)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 24)
+                .padding(12)
+                .glassEffect(.regular, in: .capsule)
+                .padding(.horizontal, 20)
                 .padding(.vertical, 12)
-            Divider()
+            }
             if model.logLines.isEmpty {
                 ContentUnavailableView(
                     "No events yet",
@@ -43,6 +60,7 @@ struct DiagnosticsView: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .pageBackground()
         .navigationTitle("Diagnostics")
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
@@ -97,11 +115,11 @@ struct DiagnosticsView: View {
 
     static func defaultFilename(now: Date = .now) -> String {
         // The user's local date, not UTC, so a late-evening export isn't named for tomorrow or yesterday.
-        "MacGacha-Diagnostics-\(now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day()))"
+        "Gachapon-Diagnostics-\(now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day()))"
     }
 }
 
-/// One MacGacha JSONL event, formatted for reading. Lines that aren't valid JSON are
+/// One Gachapon JSONL event, formatted for reading. Lines that aren't valid JSON are
 /// shown as they are, so nothing is hidden from the user.
 struct LogEntry {
     var time = ""
