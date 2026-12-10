@@ -52,7 +52,7 @@ struct RootView: View {
     /// Three strip columns fit while the content width (window minus the rail's
     /// reserve and the 24 pt margins) is at least 860; below that the strip stacks
     /// in two columns, which need a little more height.
-    private var stripWide: Bool { pageWidth - Rail.reserved - 48 >= 860 }
+    private var stripWide: Bool { pageWidth - 48 >= 860 }
     /// The details strip gets a fixed budget — 340 pt on tall windows, 272 below —
     /// instead of measuring itself, so no measured height can feed back into the
     /// hero's layout. Two-column strips need about 400 pt at any height.
@@ -146,7 +146,7 @@ struct RootView: View {
                     GameDetails(game: game, images: images, roomy: pageHeight >= 800, wide: stripWide)
                         .frame(height: stripHeight, alignment: .top)
                         .clipped()
-                        .padding(.leading, Rail.reserved + 24)
+                        .padding(.leading, 24)
                         .padding(.trailing, 24)
                 }
                 .frame(maxHeight: .infinity, alignment: .top)
@@ -158,7 +158,7 @@ struct RootView: View {
                     VStack(spacing: 16) {
                         hero.frame(height: 300).clipped()
                         GameDetails(game: game, images: images, roomy: false, wide: stripWide)
-                            .padding(.leading, Rail.reserved + 24)
+                            .padding(.leading, 24)
                             .padding(.trailing, 24)
                     }
                     .padding(.bottom, 16)
@@ -188,12 +188,13 @@ struct RootView: View {
                 images: images, crossfade: selection.allowsCrossfade) { selection.setPlaybackState($0, for: $1) }
                 .id(game.id)
                 .transition(.opacity)
+                // The art continues under the Liquid Glass sidebar.
+                .backgroundExtensionEffect()
             if let slides = selection.slides, !slides.dotIDs.isEmpty, let shown = shownSlide {
                 BackgroundDots(ids: slides.dotIDs, current: shown.id,
                     onHover: { id, inside in if inside { selection.hoverDot(id) } else { selection.leaveDot(id) } },
                     onSelect: { selection.clickDot($0) })
                     .frame(maxHeight: .infinity, alignment: .top)
-                    .padding(.leading, Rail.reserved)
             }
             HStack(alignment: .bottom, spacing: 16) {
                 footer(.highlights)
@@ -201,7 +202,7 @@ struct RootView: View {
                 footer(.actions)
                     .frame(width: compact ? min(440, max(300, pageWidth - 200)) : 440)
             }
-            .padding(EdgeInsets(top: 20, leading: 20 + Rail.reserved, bottom: 20, trailing: 20))
+            .padding(EdgeInsets(top: 20, leading: 20, bottom: 20, trailing: 20))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
     }
@@ -239,12 +240,10 @@ struct RootView: View {
         switch page {
         case .home:
             HomeView(page: $page, images: images)
-                .safeAreaPadding(.leading, Rail.reserved)
         case .game:
             gamePage
         case .tool(let tool):
             NavigationStack { toolPage(tool) }
-                .safeAreaPadding(.leading, Rail.reserved)
         }
     }
 
@@ -257,18 +256,20 @@ struct RootView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            // The frame clamps the reported size to the window, so a page taller
-            // than the window can never shift the rail's capsules off it.
-            detail
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .id(page)
-                .transition(.opacity)
-            GameSidebar(page: $page, windowHeight: pageHeight)
-            DefaultWindowSize()
-                .frame(width: 1, height: 1)
-                .opacity(0)
-                .allowsHitTesting(false)
+        NavigationSplitView {
+            GameSidebar(page: $page)
+                .navigationSplitViewColumnWidth(min: 200, ideal: 230, max: 320)
+        } detail: {
+            ZStack(alignment: .topLeading) {
+                detail
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .id(page)
+                    .transition(.opacity)
+                DefaultWindowSize()
+                    .frame(width: 1, height: 1)
+                    .opacity(0)
+                    .allowsHitTesting(false)
+            }
         }
         .environment(playTime)
         .motionAnimation(.smooth(duration: 0.25), value: page)
@@ -322,7 +323,7 @@ struct RootView: View {
         .onChange(of: activeState, initial: true) { updateWindowState() }
         .onChange(of: scenePhase) { updateWindowState() }
         // The floor is the rail's two capsules plus their insets, so they never overlap.
-        .frame(minWidth: 760, minHeight: Rail.minWindowHeight(games: model.visibleGames.count))
+        .frame(minWidth: 760, minHeight: 520)
         // The strip budget comes from the root's laid-out size: SwiftUI reports it
         // safe-area-trimmed, so the insets are added back — for the root view
         // size + insets is always the full window content size, which is the only
