@@ -35,63 +35,76 @@ struct LocalImage: View {
 
 // MARK: - Sidebar
 
-/// The native sidebar: Home and the region's games, then the app's own pages.
-/// ⌘0 opens Home and ⌘1–⌘9 pick a game; Settings stays in the app menu (⌘,).
-struct GameSidebar: View {
+/// Horizontal navigation on one floating Liquid Glass capsule in the toolbar: Home, the region's
+/// game avatars, then the app's pages and Settings. The accent-tinted selection morphs between
+/// items (one `glassEffectID`). ⌘0 opens Home and ⌘1–⌘9 pick a game.
+struct TopBar: View {
     @Environment(AppModel.self) private var model
     @Binding var page: Page
+    @Namespace private var namespace
 
     var body: some View {
-        List(selection: Binding<Page?>(get: { page }, set: { if let new = $0 { page = new } })) {
-            Section("Library") {
-                row(.home, id: "rail-home") {
-                    Label {
-                        Text("Home")
-                    } icon: {
-                        Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 20, height: 20)
+        GlassEffectContainer(spacing: 8) {
+            HStack(spacing: 2) {
+                item(.home, id: "rail-home", label: "Home") { symbol("house") }
+                separator
+                ForEach(model.visibleGames) { game in
+                    item(.game(game.id), id: "rail-\(game.id)", label: LocalizedStringKey(game.name)) {
+                        GameAvatar(game: game, art: model.gameArt[game.id], size: 26)
+                            .overlay(alignment: .bottomTrailing) { RailBadgeView(badge: badge(for: game)).offset(x: 3, y: 3) }
                     }
+                    .help(Text(verbatim: help(for: game)))
                 }
+                separator
+                item(.tool(.dependencies), id: "rail-tool-shippingbox", label: "Dependencies") { symbol("shippingbox") }
+                item(.tool(.support), id: "rail-tool-lifepreserver", label: "Help & Performance") { symbol("lifepreserver") }
+                item(.tool(.diagnostics), id: "rail-tool-stethoscope", label: "Diagnostics") { symbol("stethoscope") }
+                SettingsLink { symbol("gearshape").frame(width: 38, height: 34).contentShape(.rect) }
+                    .buttonStyle(.plain)
+                    .help("Settings")
             }
-            Section("Games") {
-                // Avatars only: a glass tile per game, the name and status live in the tooltip.
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 42), spacing: 8)], spacing: 10) {
-                    ForEach(model.visibleGames) { game in
-                        GameAvatarTile(game: game, art: model.gameArt[game.id], badge: badge(for: game),
-                            selected: page == .game(game.id)) { page = .game(game.id) }
-                            .gamepadTarget("rail-\(game.id)") { page = .game(game.id) }
-                            .help(Text(verbatim: help(for: game)))
-                            .accessibilityLabel(game.name)
-                    }
-                }
-                .padding(.vertical, 4)
-            }
-            Section("Tools") {
-                toolRow("Dependencies", symbol: "shippingbox", tool: .dependencies)
-                toolRow("Help & Performance", symbol: "lifepreserver", tool: .support)
-                toolRow("Diagnostics", symbol: "stethoscope", tool: .diagnostics)
-            }
+            .padding(4)
+            .glassEffect(.regular, in: .capsule)
         }
-        .listStyle(.sidebar)
+        .motionAnimation(.spring(duration: 0.4, bounce: 0.2), value: page)
         .background { shortcuts }
     }
 
-    private func row<Content: View>(_ target: Page, id: String, @ViewBuilder content: () -> Content) -> some View {
-        content()
-            .tag(target)
-            .gamepadTarget(id) { page = target }
+    private var separator: some View {
+        Capsule().fill(.primary.opacity(0.15)).frame(width: 1, height: 18).padding(.horizontal, 4)
     }
 
-    private func toolRow(_ title: LocalizedStringKey, symbol: String, tool: Tool) -> some View {
-        row(.tool(tool), id: "rail-tool-\(symbol)") { Label(title, systemImage: symbol) }
+    private func symbol(_ name: String) -> some View {
+        Image(systemName: name).font(.system(size: 15, weight: .medium)).symbolRenderingMode(.hierarchical)
     }
 
-    /// The tooltip carries the full status line.
+    private func item<Icon: View>(_ target: Page, id: String, label: LocalizedStringKey, @ViewBuilder icon: () -> Icon) -> some View {
+        let selected = page == target
+        return Button { page = target } label: {
+            icon()
+                .symbolVariant(selected ? .fill : .none)
+                .frame(width: 38, height: 34)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .background {
+            if selected {
+                Capsule().fill(.clear)
+                    .glassEffect(.regular.tint(.accentColor.opacity(0.4)).interactive(), in: .capsule)
+                    .glassEffectID("selection", in: namespace)
+            }
+        }
+        .gamepadTarget(id) { page = target }
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .help(label)
+    }
+
     private func help(for game: LauncherGame) -> String {
         let subtitle = model.statusSubtitle(for: game)
         return subtitle.map { "\(game.name) — \($0)" } ?? game.name
     }
 
-    /// ⌘0 opens Home; ⌘1…⌘9 pick a game without the pointer.
     private var shortcuts: some View {
         Group {
             Button("Home") { page = .home }
@@ -117,6 +130,22 @@ struct GameSidebar: View {
         if state?.activity != nil { return .busy(nil) }
         if case .updateAvailable = state?.status { return .update }
         return .none
+    }
+}
+
+/// A game's HoYoPlay icon as a continuous-corner squircle, tinted while the icon loads.
+struct GameAvatar: View {
+    let game: LauncherGame
+    let art: GameArt?
+    var size: CGFloat = 26
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.24, style: .continuous).fill(game.tint.opacity(0.3))
+            if let url = art?.icon { LocalImage(url: url) }
+        }
+        .frame(width: size, height: size)
+        .clipShape(.rect(cornerRadius: size * 0.24, style: .continuous))
     }
 }
 

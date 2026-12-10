@@ -188,8 +188,6 @@ struct RootView: View {
                 images: images, crossfade: selection.allowsCrossfade) { selection.setPlaybackState($0, for: $1) }
                 .id(game.id)
                 .transition(.opacity)
-                // The art continues under the Liquid Glass sidebar.
-                .backgroundExtensionEffect()
             if let slides = selection.slides, !slides.dotIDs.isEmpty, let shown = shownSlide {
                 BackgroundDots(ids: slides.dotIDs, current: shown.id,
                     onHover: { id, inside in if inside { selection.hoverDot(id) } else { selection.leaveDot(id) } },
@@ -256,20 +254,19 @@ struct RootView: View {
     }
 
     var body: some View {
-        NavigationSplitView {
-            GameSidebar(page: $page)
-                .navigationSplitViewColumnWidth(min: 200, ideal: 230, max: 320)
-        } detail: {
-            ZStack(alignment: .topLeading) {
-                detail
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .id(page)
-                    .transition(.opacity)
-                DefaultWindowSize()
-                    .frame(width: 1, height: 1)
-                    .opacity(0)
-                    .allowsHitTesting(false)
-            }
+        ZStack(alignment: .topLeading) {
+            detail
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .id(page)
+                .transition(.opacity)
+            DefaultWindowSize()
+                .frame(width: 1, height: 1)
+                .opacity(0)
+                .allowsHitTesting(false)
+        }
+        .toolbar {
+            ToolbarItem(placement: .principal) { TopBar(page: $page) }
+                .sharedBackgroundVisibility(.hidden)
         }
         .environment(playTime)
         .motionAnimation(.smooth(duration: 0.25), value: page)
