@@ -22,11 +22,6 @@ struct DiagnosticsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Recent Gachapon events. Tokens and account details are removed before anything is written here.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 12)
             if let crash = Self.latestCrash(in: model.logLines) {
                 Label {
                     Text("Last game crash: \(crash.game), \(crash.category) (\(crash.module))",
@@ -35,10 +30,11 @@ struct DiagnosticsView: View {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 }
                 .font(.callout)
-                .padding(.horizontal, 24)
-                .padding(.bottom, 12)
+                .padding(12)
+                .glassEffect(.regular, in: .capsule)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
             }
-            Divider()
             if model.logLines.isEmpty {
                 ContentUnavailableView(
                     "No events yet",
@@ -64,6 +60,7 @@ struct DiagnosticsView: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .pageBackground()
         .navigationTitle("Diagnostics")
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
