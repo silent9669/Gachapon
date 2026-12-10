@@ -9,7 +9,8 @@ public enum SurroundAudio {
     public static let componentID = "surround-audio-wine-11.20-2"
     public static func applies(game: String, backend: RuntimeBackend, bundleID: String?) -> Bool {
         guard backend == .d3dmetal, bundleID == Self.bundleID, let family = GameDefinition.find(game)?.family else { return false }
-        return family == .genshin || family == .zzz
+        // ZZZ 3.4 (Wwise + XAudio2) crashes in xaudio2_9 when this module rejects a stream's Initialize.
+        return family == .genshin
     }
     public static let version = String(componentID.dropFirst(ComponentKind.surroundAudio.idPrefix.count + 1))
     /// Accept historical revisions only at the exact contained module location.
