@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import AppKit
 import Launch
 import LauncherCore
@@ -223,8 +223,8 @@ struct RootView: View {
                 applied = true
                 let defaults = UserDefaults.standard
                 guard defaults.object(forKey: "NSWindow Frame launcher") == nil,
-                    defaults.string(forKey: "MacGachaDebugWindowSize") == nil,
-                    !defaults.bool(forKey: "MacGachaDebugResizeSweep"),
+                    defaults.string(forKey: "GachaponDebugWindowSize") == nil,
+                    !defaults.bool(forKey: "GachaponDebugResizeSweep"),
                     let visible = window.screen?.visibleFrame else { return }
                 window.setContentSize(NSSize(
                     width: min(1440, visible.width * 0.92),
@@ -376,9 +376,9 @@ struct RootView: View {
     private func restorePage() {
         #if DEBUG
         let debug = UserDefaults.standard
-        if debug.string(forKey: "MacGachaDebugGame") != nil
-            || debug.string(forKey: "MacGachaDebugPanel") != nil
-            || debug.string(forKey: "MacGachaDebugPage") != nil { return }
+        if debug.string(forKey: "GachaponDebugGame") != nil
+            || debug.string(forKey: "GachaponDebugPanel") != nil
+            || debug.string(forKey: "GachaponDebugPage") != nil { return }
         #endif
         switch savedPage {
         case "game": page = .game(selectedID)
@@ -416,23 +416,23 @@ struct RootView: View {
     }
 
     #if DEBUG
-    /// Debug builds only: `-MacGachaDebugPage home -MacGachaDebugGame starrail -MacGachaDebugPanel dependencies` (or `-MacGachaDebugSheet install`,
-    /// or `-MacGachaDebugSettings YES`) opens a state directly, for screenshots without clicking through the UI.
-    /// `-MacGachaDebugWindowSize 1100x700` resizes the window content after it appears.
-    /// `-MacGachaDebugResizeSweep YES` walks it through 760x480 -> 1100x700 -> 1440x900 -> 900x600 -> 1000x640,
+    /// Debug builds only: `-GachaponDebugPage home -GachaponDebugGame starrail -GachaponDebugPanel dependencies` (or `-GachaponDebugSheet install`,
+    /// or `-GachaponDebugSettings YES`) opens a state directly, for screenshots without clicking through the UI.
+    /// `-GachaponDebugWindowSize 1100x700` resizes the window content after it appears.
+    /// `-GachaponDebugResizeSweep YES` walks it through 760x480 -> 1100x700 -> 1440x900 -> 900x600 -> 1000x640,
     /// about a second apart, so layout loops that depend on width or height thresholds show up.
     private func applyDebugLaunchArguments() {
         let defaults = UserDefaults.standard
-        if let id = defaults.string(forKey: "MacGachaDebugGame"), LauncherGame.all.contains(where: { $0.id == id }) {
+        if let id = defaults.string(forKey: "GachaponDebugGame"), LauncherGame.all.contains(where: { $0.id == id }) {
             selectedID = id
             page = .game(id)
         }
-        if let name = defaults.string(forKey: "MacGachaDebugPanel"), let tool = Tool(rawValue: name) {
+        if let name = defaults.string(forKey: "GachaponDebugPanel"), let tool = Tool(rawValue: name) {
             page = .tool(tool)
         }
-        if defaults.string(forKey: "MacGachaDebugPage") == "home" { page = .home }
-        if defaults.bool(forKey: "MacGachaDebugSettings") { openSettings() }
-        if let spec = defaults.string(forKey: "MacGachaDebugWindowSize"), let size = Self.windowSize(spec) {
+        if defaults.string(forKey: "GachaponDebugPage") == "home" { page = .home }
+        if defaults.bool(forKey: "GachaponDebugSettings") { openSettings() }
+        if let spec = defaults.string(forKey: "GachaponDebugWindowSize"), let size = Self.windowSize(spec) {
             // onAppear can run before the window joins NSApp.windows; retry briefly,
             // then keep re-asserting — a stale restored frame can land seconds later.
             Task { @MainActor in
@@ -448,7 +448,7 @@ struct RootView: View {
                 }
             }
         }
-        if defaults.bool(forKey: "MacGachaDebugResizeSweep") {
+        if defaults.bool(forKey: "GachaponDebugResizeSweep") {
             Task { @MainActor in
                 for size in Self.resizeSweep {
                     try? await Task.sleep(for: .seconds(1))
@@ -456,8 +456,8 @@ struct RootView: View {
                 }
             }
         }
-        if let path = defaults.string(forKey: "MacGachaDebugSnapshot") { Self.snapshotWindows(to: path) }
-        switch defaults.string(forKey: "MacGachaDebugSheet") {
+        if let path = defaults.string(forKey: "GachaponDebugSnapshot") { Self.snapshotWindows(to: path) }
+        switch defaults.string(forKey: "GachaponDebugSheet") {
         case "install": gameSheet = .install(selectedID)
         case "voices": gameSheet = .voices(selectedID)
         case "setup": gameSheet = .setup(selectedID)
@@ -496,11 +496,11 @@ struct RootView: View {
         return resized
     }
 
-    /// `-MacGachaDebugSnapshot /tmp/shot` writes each visible window (sheets included) to
+    /// `-GachaponDebugSnapshot /tmp/shot` writes each visible window (sheets included) to
     /// `/tmp/shot-<n>.png` after the UI settles, without screen-recording permission.
-    /// `-MacGachaDebugSnapshotDelay 10` extends the settle wait for hero art and video stills.
+    /// `-GachaponDebugSnapshotDelay 10` extends the settle wait for hero art and video stills.
     static func snapshotWindows(to path: String) {
-        let delay = max(UserDefaults.standard.double(forKey: "MacGachaDebugSnapshotDelay"), 1)
+        let delay = max(UserDefaults.standard.double(forKey: "GachaponDebugSnapshotDelay"), 1)
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(delay))
             for (index, window) in NSApp.windows.filter(\.isVisible).enumerated() {
@@ -524,7 +524,7 @@ struct RootView: View {
 
     private func recoveryMessage(_ notice: RecoveryNotice) -> String {
         String(localized: """
-            While \(Self.game(notice.game).name) was running, it made a new copy of a file MacGacha4Life had set aside. \
+            While \(Self.game(notice.game).name) was running, it made a new copy of a file Gachapon had set aside. \
             The game folder keeps the new file. The older copy is in a recovery folder, so nothing was lost.
             """, comment: "The argument is the game's name")
     }
@@ -567,12 +567,12 @@ struct RuntimeFlowSheets: ViewModifier {
         .frame(width: 1100, height: 620)
 }
 
-/// Asks before quitting while a game runs: the game's connection goes through MacGacha.
+/// Asks before quitting while a game runs: the game's connection goes through Gachapon.
 enum QuitConfirmation {
     @MainActor static func present(gameName: String, completion: @escaping @MainActor (NSApplication.TerminateReply) -> Void) {
         let alert = NSAlert()
         alert.messageText = String(localized: "\(gameName) is running", comment: "Quit confirmation title; the argument is the game's name")
-        alert.informativeText = String(localized: "If you quit MacGacha4Life, the game loses its connection and will need to be restarted.")
+        alert.informativeText = String(localized: "If you quit Gachapon, the game loses its connection and will need to be restarted.")
         alert.alertStyle = .warning
         alert.addButton(withTitle: String(localized: "Quit"))
         alert.addButton(withTitle: String(localized: "Cancel"))

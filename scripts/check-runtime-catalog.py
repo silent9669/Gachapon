@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+# Gachapon — see LICENSE and NOTICE.
 """Validate a dependency-only catalog promotion and verify new archive assets."""
 import argparse
 import hashlib
@@ -157,7 +157,7 @@ def verify_assets(catalog, baseline, previous):
             print("Verified release descriptor", component["id"])
             continue
         digest, count, deadline = hashlib.sha256(), 0, time.monotonic() + 1200
-        request = urllib.request.Request(component["url"], headers={"User-Agent": "MacGacha-Catalog-Validator", "Accept-Encoding": "identity"})
+        request = urllib.request.Request(component["url"], headers={"User-Agent": "Gachapon-Catalog-Validator", "Accept-Encoding": "identity"})
         with opener.open(request, timeout=30) as response:
             require(response.status == 200, "Asset request failed")
             while data := response.read(1 << 20):

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import LauncherCore
 import os
@@ -54,7 +54,7 @@ enum PrefixShellFolders {
 
     /// Caller holds prefix/session exclusion and has checked that Wine is absent.
     static func repair(in fs: ContainedFileSystem,
-        log: @Sendable (String) -> Void = { Logger(subsystem: "com.lo7ted.macgacha", category: "Prefix").notice("\($0, privacy: .public)") }) throws {
+        log: @Sendable (String) -> Void = { Logger(subsystem: "com.silent9669.gachapon", category: "Prefix").notice("\($0, privacy: .public)") }) throws {
         for profile in try profiles(in: fs) {
             for name in names {
                 switch try profile.replaceDirectoryLink(at: SafeRelativePath(name)) {

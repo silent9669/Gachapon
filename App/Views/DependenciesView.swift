@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import AppKit
 import DownloadEngine
 import GameLibrary
@@ -8,7 +8,7 @@ import LauncherCore
 import RuntimeManager
 import SwiftUI
 
-/// Every runtime MacGacha4Life manages, as native grouped-Form sections: what each game needs,
+/// Every runtime Gachapon manages, as native grouped-Form sections: what each game needs,
 /// the runtime families it can pick from, and the disk space installed versions hold.
 struct DependenciesView: View {
     @Environment(AppModel.self) private var model
@@ -523,7 +523,7 @@ private struct ActiveVersionLine: View {
         }
         .labelStyle(TintedIconLabelStyle(tint: pinned ? .orange : .green))
         .help(pinned
-            ? Text(verbatim: String(localized: "Pinned. MacGacha4Life keeps this version even when a newer one is recommended.") + " " + DependencyText.source(row))
+            ? Text(verbatim: String(localized: "Pinned. Gachapon keeps this version even when a newer one is recommended.") + " " + DependencyText.source(row))
             : Text(verbatim: DependencyText.source(row)))
         .detailStyle()
     }

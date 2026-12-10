@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import SwiftUI
 import LauncherCore
 
-/// The games MacGacha knows. Art is never bundled: it comes from the official
+/// The games Gachapon knows. Art is never bundled: it comes from the official
 /// HoYoPlay API at run time and is cached locally (see `AppModel.gameArt`).
 struct LauncherGame: Identifiable, Hashable {
     let id: String

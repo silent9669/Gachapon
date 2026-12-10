@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import AppKit
 import SwiftUI
 
@@ -83,22 +83,22 @@ struct LaunchIntro: View {
     @State private var start: Date?
     @State private var keyMonitor: Any?
 
-    /// `-MacGachaDebugIntro <seconds>` renders the intro frozen at that time:
+    /// `-GachaponDebugIntro <seconds>` renders the intro frozen at that time:
     /// no timer, never finishes, for deterministic captures.
     private static var frozenTime: Double? {
         #if DEBUG
-        guard UserDefaults.standard.object(forKey: "MacGachaDebugIntro") != nil else { return nil }
-        return UserDefaults.standard.double(forKey: "MacGachaDebugIntro")
+        guard UserDefaults.standard.object(forKey: "GachaponDebugIntro") != nil else { return nil }
+        return UserDefaults.standard.double(forKey: "GachaponDebugIntro")
         #else
         return nil
         #endif
     }
 
     /// Reduce Motion and debug capture runs skip the intro; an explicit
-    /// `-MacGachaDebugIntro` is the one debug argument that opts back in.
+    /// `-GachaponDebugIntro` is the one debug argument that opts back in.
     nonisolated static func shouldPlay(arguments: [String], userReduceMotion: Bool, systemReduceMotion: Bool) -> Bool {
         if userReduceMotion || systemReduceMotion { return false }
-        return !arguments.contains { $0.hasPrefix("-MacGachaDebug") && !$0.hasPrefix("-MacGachaDebugIntro") }
+        return !arguments.contains { $0.hasPrefix("-GachaponDebug") && !$0.hasPrefix("-GachaponDebugIntro") }
     }
 
     var body: some View {
@@ -271,12 +271,12 @@ struct LaunchIntro: View {
     /// otherwise run when RootView first appears.
     private func applyDebugCaptureArguments() async {
         let defaults = UserDefaults.standard
-        if let spec = defaults.string(forKey: "MacGachaDebugWindowSize"), let size = RootView.windowSize(spec) {
+        if let spec = defaults.string(forKey: "GachaponDebugWindowSize"), let size = RootView.windowSize(spec) {
             for _ in 0 ..< 20 where !RootView.resizeMainWindow(to: size) {
                 try? await Task.sleep(for: .milliseconds(100))
             }
         }
-        if let path = defaults.string(forKey: "MacGachaDebugSnapshot") { RootView.snapshotWindows(to: path) }
+        if let path = defaults.string(forKey: "GachaponDebugSnapshot") { RootView.snapshotWindows(to: path) }
     }
     #endif
 }

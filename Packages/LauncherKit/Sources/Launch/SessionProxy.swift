@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Network
 import LauncherCore
@@ -89,7 +89,7 @@ private final class ProxyDeadlineTimer: @unchecked Sendable {
 // All mutable transport/session state is confined to this serial queue. The
 // unchecked annotations express that ownership, not concurrent mutable access.
 private final class ProxyCore: @unchecked Sendable {
-    let queue = DispatchQueue(label: "MacGacha.SessionProxy")
+    let queue = DispatchQueue(label: "Gachapon.SessionProxy")
     let blocked: Set<String>
     let log: @Sendable (String) -> Void
     let options: SessionProxyOptions

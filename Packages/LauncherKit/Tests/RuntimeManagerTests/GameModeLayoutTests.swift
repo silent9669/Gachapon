@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Testing
 import LauncherCore
@@ -37,7 +37,7 @@ private struct LayoutRegistration: GameModeRegistering { func register(_ app: UR
         #expect(links["Contents/MacOS/x86_64-unix"] == ".")
         for name in ["bin", "lib", "share"] { #expect(links[name] == "Contents/\(name)") }
         let plist = try #require(try PropertyListSerialization.propertyList(from: fs.readFile(at: SafeRelativePath("\(root)/Info.plist"), maxBytes: 16384), format: nil) as? [String: Any])
-        #expect(plist["CFBundleIdentifier"] as? String == "com.lo7ted.macgacha.game.\(game.id)")
+        #expect(plist["CFBundleIdentifier"] as? String == "com.silent9669.gachapon.game.\(game.id)")
         #expect(plist["CFBundleName"] as? String == game.gameApplicationName)
         #expect(plist["CFBundleDisplayName"] as? String == game.gameApplicationName)
         for key in ["CFBundleShortVersionString", "CFBundleVersion", "CFBundleInfoDictionaryVersion", "CFBundleIconName", "CFBundleIconFile"] { #expect(plist[key] as? String != nil) }
@@ -56,7 +56,7 @@ private struct LayoutRegistration: GameModeRegistering { func register(_ app: UR
         let fs = try ContainedFileSystem(root: f.store.paths.root)
         let root = try RuntimeJSONFile.relativePath(helper.root, root: f.store.paths.root)
         let plist = try #require(try PropertyListSerialization.propertyList(from: fs.readFile(at: SafeRelativePath("\(root)/Info.plist"), maxBytes: 16384), format: nil) as? [String: Any])
-        let english = "The game connects to a helper on this Mac that MacGacha starts for the session."
+        let english = "The game connects to a helper on this Mac that Gachapon starts for the session."
         #expect(plist["NSLocalNetworkUsageDescription"] as? String == english)
         #expect(plist["CFBundleDevelopmentRegion"] as? String == "en")
         let locales = ["en", "zh-Hans", "zh-Hant", "ja", "ko", "ru", "uk", "de", "fr", "es", "pt", "id", "th", "vi"]

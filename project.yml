@@ -1,4 +1,4 @@
-name: MacGacha
+name: Gachapon
 options:
   developmentLanguage: en
   deploymentTarget:
@@ -14,7 +14,7 @@ settings:
     # Neither app exposes App Intents; no metadata extraction is needed.
     LM_SKIP_METADATA_EXTRACTION: YES
 targets:
-  MacGacha:
+  Gachapon:
     type: application
     platform: macOS
     deploymentTarget: "27.0"
@@ -54,18 +54,18 @@ targets:
         product: Launch
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.lo7ted.macgacha
+        PRODUCT_BUNDLE_IDENTIFIER: com.silent9669.gachapon
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ARCHS: arm64
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_IDENTITY: "-"
-        CODE_SIGN_ENTITLEMENTS: App/MacGacha.entitlements
+        CODE_SIGN_ENTITLEMENTS: App/Gachapon.entitlements
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: App/Info.plist
         # Sparkle Ed25519 public key. The private key is the SPARKLE_ED_PRIVATE_KEY secret.
         SPARKLE_PUBLIC_ED_KEY: "jG8tYhqA775oO1rKILanOBEs/YdQMcvr8Kx6VN4euyo="
-        INFOPLIST_KEY_CFBundleDisplayName: MG4L
-        INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 silent9669. Based on MacGacha by deruta74. GPL-3.0."
+        INFOPLIST_KEY_CFBundleDisplayName: Gachapon
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 silent9669. GPL-3.0."
         MARKETING_VERSION: 0.7.0
         CURRENT_PROJECT_VERSION: 1
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
@@ -84,7 +84,7 @@ targets:
       - path: RosettaPrompt
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.lo7ted.macgacha.rosetta-prompt
+        PRODUCT_BUNDLE_IDENTIFIER: com.silent9669.gachapon.rosetta-prompt
         PRODUCT_NAME: Rosetta Prompt
         ARCHS: x86_64
         ONLY_ACTIVE_ARCH: NO
@@ -97,14 +97,14 @@ targets:
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: complete
         SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
-  MacGachaTests:
+  GachaponTests:
     type: bundle.unit-test
     platform: macOS
     deploymentTarget: "27.0"
     sources:
-      - path: MacGachaTests
+      - path: GachaponTests
     dependencies:
-      - target: MacGacha
+      - target: Gachapon
       - package: LauncherKit
         product: LauncherCore
       - package: LauncherKit
@@ -121,7 +121,7 @@ targets:
         product: Launch
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.lo7ted.macgacha.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.silent9669.gachapon.tests
         ARCHS: arm64
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_IDENTITY: "-"
@@ -129,10 +129,10 @@ targets:
         SWIFT_STRICT_CONCURRENCY: complete
         SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
 schemes:
-  MacGacha:
+  Gachapon:
     build:
       targets:
-        MacGacha: all
+        Gachapon: all
     test:
       targets:
-        - MacGachaTests
+        - GachaponTests

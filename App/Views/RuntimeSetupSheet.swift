@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import SwiftUI
 
 /// What one game still needs before Play, and one button that installs all of it.
@@ -19,7 +19,7 @@ struct RuntimeSetupSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Set Up \(game.name)", comment: "Runtime setup sheet title; the argument is the game's name")
                     .font(.title2.weight(.semibold))
-                Text("\(game.name) is a Windows game. MacGacha4Life runs it with these compatibility components, matched to the game's settings.",
+                Text("\(game.name) is a Windows game. Gachapon runs it with these compatibility components, matched to the game's settings.",
                      comment: "Runtime setup sheet explanation; the argument is the game's name")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -54,7 +54,7 @@ struct RuntimeSetupSheet: View {
                     }
                 } else {
                     Section {
-                        Label("MacGacha4Life can't tell yet what \(game.name) needs. Choose the runtimes manually, or try again in a moment.",
+                        Label("Gachapon can't tell yet what \(game.name) needs. Choose the runtimes manually, or try again in a moment.",
                               systemImage: "exclamationmark.triangle.fill")
                     }
                 }

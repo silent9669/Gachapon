@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import LauncherCore
 import GameLibrary
@@ -10,8 +10,8 @@ import RuntimeManager
 extension AppModel {
     static func debugPreview(defaults: UserDefaults) -> AppModel? {
         let region = initialRegion(defaults: defaults, locale: .current)
-        let name = defaults.string(forKey: "MacGachaDebugGameState")
-        let notice = defaults.bool(forKey: "MacGachaDebugRecoveryNotice")
+        let name = defaults.string(forKey: "GachaponDebugGameState")
+        let notice = defaults.bool(forKey: "GachaponDebugRecoveryNotice")
         let games = LauncherGame.games(in: region)
         let model: AppModel?
         if let name, ["predownloadAvailable", "predownloading", "predownloadPaused", "predownloadReady"].contains(name) {
@@ -92,7 +92,7 @@ extension AppModel {
         case "resume": GameState(status: .paused(.update))
         case "uninstall": GameState(status: .uninstallPaused)
         case "update": GameState(status: .updateAvailable(from: "7.1.0", to: "7.2.0"))
-        case "location": GameState(status: .locationUnavailable(URL(fileURLWithPath: "/Volumes/Games SSD/MacGacha/Genshin Impact")))
+        case "location": GameState(status: .locationUnavailable(URL(fileURLWithPath: "/Volumes/Games SSD/Gachapon/Genshin Impact")))
         case "installed": GameState(status: .installed(tag: "7.1.0"))
         default: nil
         }
@@ -106,7 +106,7 @@ extension AppModel {
         case "launching": state = .starting(.prepare)
         case "launchFailed": state = .failed(LaunchFailureInfo(stage: .watch,
             message: String(localized: "The game closed during startup."), hasLog: true, unverifiedBuild: false))
-        case "recoveryNeeded": state = .recoveryNeeded(String(localized: "MacGacha4Life is putting the game's files back. You can play when it's done."))
+        case "recoveryNeeded": state = .recoveryNeeded(String(localized: "Gachapon is putting the game's files back. You can play when it's done."))
         default: state = nil
         }
         // `ready` is an idle installed game with every runtime present, so the footer shows Play.
@@ -128,7 +128,7 @@ extension AppModel {
         let game = LauncherGame.games(in: region)[1].id
         let json = """
         {"id":"C2579465-61CA-4445-8C35-F00FF1395516","game":"\(game)",\
-        "movedTo":["file:///Volumes/Games/MacGacha/.macgacha-recovery/example/crashreport.exe"]}
+        "movedTo":["file:///Volumes/Games/Gachapon/.macgacha-recovery/example/crashreport.exe"]}
         """
         return try? JSONDecoder().decode(RecoveryNotice.self, from: Data(json.utf8))
     }

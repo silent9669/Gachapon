@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import LauncherCore
 import GameLibrary
@@ -61,7 +61,7 @@ public actor LaunchManager {
         var hasEnded = false
         var ready = false
         var runningAnnounced = false
-        var endOutcome = "while MacGacha was closed"
+        var endOutcome = "while Gachapon was closed"
         var restoreEntryCount = 0
         var ownedWrapper: ProcessIdentity?
         var fpsInjector: ResolvedFpsInjector?
@@ -642,8 +642,8 @@ public actor LaunchManager {
         try await persist(snapshot)
         context.session.endLogged = true
         let outcome = context.endOutcome
-        note(context, outcome == "while MacGacha was closed"
-            ? "Session ended while MacGacha was closed" : "session ended: \(outcome)")
+        note(context, outcome == "while Gachapon was closed"
+            ? "Session ended while Gachapon was closed" : "session ended: \(outcome)")
         event("Session ended", game: context.session.game, metadata: ["outcome": outcome])
         await reportCrashes(context)
     }

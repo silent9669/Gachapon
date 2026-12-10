@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)). -->
+<!-- Gachapon — see LICENSE and NOTICE. -->
 Synthetic WebM fixtures only, with VP9 Profile 0 and silent Opus audio.
 `vp9-tiny.webm` is the supplied 64x48, 10 fps, two-second parser fixture.
 `vp9-decode.webm` is generated locally at 128x128 because this Mac's decoder refuses 64x48 session creation.

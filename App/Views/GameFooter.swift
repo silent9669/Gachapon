@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import AppKit
 import DownloadEngine
 import GameLibrary
@@ -193,7 +193,7 @@ struct GameFooter: View {
         if case .working(let phase, _, _, _, _) = state.activity {
             switch phase {
             case .committing, .deleting, .cleaningUp: return String(localized: "Finishing up — this can't be paused")
-            default: return String(localized: "Keep MacGacha4Life open — you can pause and resume any time")
+            default: return String(localized: "Keep Gachapon open — you can pause and resume any time")
             }
         }
         if let launchLine { return launchLine }
@@ -257,11 +257,11 @@ struct GameFooter: View {
             }
         case .running, .ready:
             if let note { return note }
-            return String(localized: "Keep MacGacha4Life open while you play — it restores the game's files when you quit")
+            return String(localized: "Keep Gachapon open while you play — it restores the game's files when you quit")
         case .failed(let failure):
             let line = failureLine(failure)
             return failure.unverifiedBuild
-                ? StatusText.joined(line, String(localized: "This game version hasn't been tested with MacGacha4Life yet"))
+                ? StatusText.joined(line, String(localized: "This game version hasn't been tested with Gachapon yet"))
                 : line
         case .recoveryNeeded(let reason): return reason
         case nil:
@@ -315,7 +315,7 @@ struct GameFooter: View {
         guard case .needsApproval(let required, let available) = state.activity else { return "" }
         return String(localized: """
             This needs \(ByteSize.text(required)) at once, but only \(ByteSize.text(available)) is free. \
-            MacGacha4Life can finish it in parts instead. \(game.name) can't be played until it's done.
+            Gachapon can finish it in parts instead. \(game.name) can't be played until it's done.
             """, comment: "Sizes needed and free, then the game's name")
     }
 
@@ -324,7 +324,7 @@ struct GameFooter: View {
         var path = record?.installPath.path(percentEncoded: false) ?? String(localized: "its folder", comment: "Stands in for a folder path")
         if path.count > 1, path.hasSuffix("/") { path.removeLast() }
         let removal = record?.ownership == .adopted
-            ? String(localized: "MacGacha4Life removes the game files it manages from \(path). Other files in that folder are kept.",
+            ? String(localized: "Gachapon removes the game files it manages from \(path). Other files in that folder are kept.",
                 comment: "The argument is the game's folder")
             : String(localized: "The folder \(path) and everything in it will be removed.", comment: "The argument is the game's folder")
         switch state.status {

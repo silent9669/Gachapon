@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Darwin
 import Foundation
 import Synchronization
@@ -243,7 +243,7 @@ import TestSupport
         var originalInfo = stat(); var aliasInfo = stat()
         guard stat(home.path, &originalInfo) == 0, stat(alias.path, &aliasInfo) == 0,
             originalInfo.st_dev == aliasInfo.st_dev, originalInfo.st_ino == aliasInfo.st_ino else { return }
-        for folder in [alias, alias.appendingPathComponent("Library/Application Support/MacGacha/NewGame")] {
+        for folder in [alias, alias.appendingPathComponent("Library/Application Support/Gachapon/NewGame")] {
             #expect(throws: LauncherError.unsafePath("install location")) {
                 try GameRecordRules.checkLocation(folder, others: [], reserved: [])
             }
@@ -430,7 +430,7 @@ import TestSupport
     @Test func firstSaveSyncsParentsOfNewStoreAncestors() async throws {
         let temp = try TempDir(); let ops = RecordFileOps()
         let support = temp.url.appendingPathComponent("Support")
-        let app = support.appendingPathComponent("MacGacha")
+        let app = support.appendingPathComponent("Gachapon")
         let store = GameRecordStore(directory: app.appendingPathComponent("Games"), fileOps: ops)
         try await store.save(sampleRecord(), for: "genshin")
         let synced = ops.syncedDirectories.withLock { $0 }

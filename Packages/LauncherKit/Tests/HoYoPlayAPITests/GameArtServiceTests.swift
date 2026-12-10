@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Synchronization
 import Testing
@@ -181,7 +181,7 @@ func cacheTTLAndOfflineFallbackSurviveReinitialization() async throws {
 func pruningKeepsPagesExactlyWithTheirVideos() async throws {
     let temp = try TempDir(); let cdn = MockCDN(); try artFixtures(cdn, video: true)
     let time = Mutex(Date(timeIntervalSince1970: 1_800_000_000))
-    let directory = temp.url.appendingPathComponent("com.lo7ted.macgacha/GameArt")
+    let directory = temp.url.appendingPathComponent("com.silent9669.gachapon/GameArt")
     let outside = temp.url.appendingPathComponent("another-app.webp")
     try webp.write(to: outside)
     let service = GameArtService(cacheDirectory: directory, http: cdn, now: { time.withLock { $0 } })

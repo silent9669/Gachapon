@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -12,7 +12,7 @@ struct DiagnosticsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Recent MacGacha4Life events. Tokens and account details are removed before anything is written here.")
+            Text("Recent Gachapon events. Tokens and account details are removed before anything is written here.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 24)
@@ -97,11 +97,11 @@ struct DiagnosticsView: View {
 
     static func defaultFilename(now: Date = .now) -> String {
         // The user's local date, not UTC, so a late-evening export isn't named for tomorrow or yesterday.
-        "MacGacha-Diagnostics-\(now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day()))"
+        "Gachapon-Diagnostics-\(now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day()))"
     }
 }
 
-/// One MacGacha JSONL event, formatted for reading. Lines that aren't valid JSON are
+/// One Gachapon JSONL event, formatted for reading. Lines that aren't valid JSON are
 /// shown as they are, so nothing is hidden from the user.
 struct LogEntry {
     var time = ""

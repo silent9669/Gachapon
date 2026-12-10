@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import LauncherCore
 import GameLibrary
@@ -10,7 +10,7 @@ enum LanguageRestartBlocker: Equatable {
         switch self {
         case .game: String(localized: "Available after the game closes.")
         case .runtimeWork: String(localized: "Available after the current runtime setup finishes.")
-        case .startup: String(localized: "Available after MacGacha4Life finishes starting.")
+        case .startup: String(localized: "Available after Gachapon finishes starting.")
         case .updating: String(localized: "Available after the app update finishes.")
         case .unresumableOperation: String(localized: "Available after the current game operation finishes.")
         }
@@ -20,7 +20,7 @@ enum LanguageRestartBlocker: Equatable {
 struct LanguageRestartContinuation: Codable, Equatable, Sendable {
     enum Action: String, Codable, Sendable { case resume, verify, preDownload }
     static let defaultsKey = "languageRestartContinuation"
-    static let argument = "-MacGachaLanguageRestart"
+    static let argument = "-GachaponLanguageRestart"
     let restartID: UUID
     let gameID: String
     let action: Action

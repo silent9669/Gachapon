@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import AppKit
 import Launch
 import Foundation
@@ -333,7 +333,7 @@ final class AppModel {
         }
         let stored = defaults?.string(forKey: "installRoot")
         self.installRoot = stored.flatMap { $0.hasPrefix("/") ? URL(fileURLWithPath: $0, isDirectory: true) : nil }
-            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Games/MG4L", isDirectory: true)
+            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Games/Gachapon", isDirectory: true)
         rebuildRows()
         revalidateGameEvents()
         observeGameActivation()
@@ -440,7 +440,7 @@ final class AppModel {
         isRunningUnderXCTest ? inert() : live()
     }
 
-    private static var isRunningUnderXCTest: Bool {
+    static var isRunningUnderXCTest: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 
@@ -449,7 +449,7 @@ final class AppModel {
     }
 
     static func gameArtCacheDirectory(in caches: URL, bundleIdentifier: String?) -> URL {
-        let identifier = bundleIdentifier.flatMap { $0.isEmpty ? nil : $0 } ?? "MacGacha"
+        let identifier = bundleIdentifier.flatMap { $0.isEmpty ? nil : $0 } ?? "Gachapon"
         return caches.appendingPathComponent(identifier, isDirectory: true)
             .appendingPathComponent("GameArt", isDirectory: true)
     }
@@ -966,7 +966,7 @@ extension AppModel {
         importState: ImportState? = nil, lastError: String? = nil,
         logLines: [String] = ["Runtime manager ready", "D3DMetal requires acceptance of Apple's license terms"],
         games: [String: GameState] = sampleGameStates, region: Region = .global) -> AppModel {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("MacGacha-Preview-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("Gachapon-Preview-\(UUID().uuidString)")
         let model = AppModel(paths: AppPaths(root: root), manifest: try? RuntimeManifest(components: []),
             services: PreviewRuntimeServices(), defaults: nil, gameServices: PreviewGameServices(states: games))
         model.regionLoadingEnabled = false; model.region = region; model.games = [:]

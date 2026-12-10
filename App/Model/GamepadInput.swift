@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import GameController
 import Observation
 
@@ -18,7 +18,7 @@ struct GamepadGlyphs: Equatable, Sendable {
 }
 
 /// Finds game controllers (DualSense, Xbox and other pads macOS supports) as they connect and
-/// forwards their presses to `handler`. GameController delivers input only while MG4L is the
+/// forwards their presses to `handler`. GameController delivers input only while Gachapon is the
 /// frontmost app, so a running game keeps its pad to itself.
 @MainActor @Observable final class GamepadInput {
     /// The connected controller's name, nil when none is connected.

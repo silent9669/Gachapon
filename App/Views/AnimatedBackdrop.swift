@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import AVFoundation
 import AppKit
 import BackdropVideo
 import SwiftUI
 
-/// Plays HoYoPlay's animated background with MacGacha's own VP9 player on a GPU display layer.
+/// Plays HoYoPlay's animated background with Gachapon's own VP9 player on a GPU display layer.
 /// It reports its state so the still image stays until the first frame is really on screen.
 struct AnimatedBackdrop: NSViewRepresentable {
     let video: URL
