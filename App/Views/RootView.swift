@@ -143,7 +143,7 @@ struct RootView: View {
             if stripFits {
                 VStack(spacing: 16) {
                     hero.frame(height: heroHeight).clipped()
-                    GameDetails(game: game, images: images, roomy: pageHeight >= 800, wide: stripWide)
+                    GameDetails(game: game, images: images, wide: stripWide)
                         .frame(height: stripHeight, alignment: .top)
                         .clipped()
                         .padding(.leading, 24)
@@ -157,7 +157,7 @@ struct RootView: View {
                 ScrollView {
                     VStack(spacing: 16) {
                         hero.frame(height: 300).clipped()
-                        GameDetails(game: game, images: images, roomy: false, wide: stripWide)
+                        GameDetails(game: game, images: images, wide: stripWide)
                             .padding(.leading, 24)
                             .padding(.trailing, 24)
                     }
@@ -257,6 +257,8 @@ struct RootView: View {
         ZStack(alignment: .topLeading) {
             detail
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // The page's own height, above the bottom navigation bar.
+                .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top } action: { pageHeight = $0 }
                 .id(page)
                 .transition(.opacity)
             DefaultWindowSize()
@@ -264,9 +266,11 @@ struct RootView: View {
                 .opacity(0)
                 .allowsHitTesting(false)
         }
-        .toolbar {
-            ToolbarItem(placement: .principal) { TopBar(page: $page) }
-                .sharedBackgroundVisibility(.hidden)
+        // The navigation bar floats at the bottom like a console's home row.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            TopBar(page: $page)
+                .padding(.bottom, 14)
+                .padding(.top, 8)
         }
         .environment(playTime)
         .motionAnimation(.smooth(duration: 0.25), value: page)
@@ -330,7 +334,7 @@ struct RootView: View {
                 width: $0.size.width + $0.safeAreaInsets.leading + $0.safeAreaInsets.trailing,
                 height: $0.size.height + $0.safeAreaInsets.top)
         } action: { size in
-            pageWidth = size.width; pageHeight = size.height
+            pageWidth = size.width
         }
         .sheet(item: $gameSheet) { sheet in
             switch sheet {

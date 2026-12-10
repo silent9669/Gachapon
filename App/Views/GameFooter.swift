@@ -367,7 +367,7 @@ struct PrimaryActionButton: View {
         case .preparing:
             waiting("Preparing…", spinner: true)
         case .install:
-            prominent("Install") { gameSheet = .install(game.id) }
+            prominent("Install", symbol: "arrow.down.circle") { gameSheet = .install(game.id) }
         case .resume:
             prominent("Resume") { model.resumeGame(game.id) }
         case .continueInParts:
@@ -381,7 +381,7 @@ struct PrimaryActionButton: View {
             if case .installing(let item, let step, let total, let fraction) = model.runtimeSetupProgress[game.id] {
                 setupProgress(item: item, step: step, total: total, fraction: fraction)
             } else {
-                prominent("Set Up & Play", alwaysEnabled: true) {
+                prominent("Set Up & Play", symbol: "play.circle", alwaysEnabled: true) {
                     model.dismissRuntimeSetupFailure(for: game.id)
                     model.setUpAndPlay(game.id)
                 }
@@ -396,7 +396,7 @@ struct PrimaryActionButton: View {
                     Task { await model.relocateGame(game.id, to: folder) }
                 }
         case .play:
-            prominent("Play", alwaysEnabled: true) { model.play(game.id) }
+            prominent("Play", symbol: "play.fill", alwaysEnabled: true) { model.play(game.id) }
                 .disabled(playingElsewhere)
                 // ⌘↩ starts the game without reaching for the pointer; it exists only in this state.
                 .keyboardShortcut(.return, modifiers: .command)
@@ -413,10 +413,14 @@ struct PrimaryActionButton: View {
     /// gives every footer control one height.
     private let labelHeight: CGFloat = 44
 
-    private func prominent(_ title: LocalizedStringKey, alwaysEnabled: Bool = false, perform: @escaping () -> Void) -> some View {
+    private func prominent(_ title: LocalizedStringKey, symbol: String? = nil, alwaysEnabled: Bool = false,
+        perform: @escaping () -> Void) -> some View {
         Button(action: perform) {
-            Text(title)
-                .frame(maxWidth: .infinity, minHeight: labelHeight)
+            HStack(spacing: 10) {
+                if let symbol { Image(systemName: symbol) }
+                Text(title).fontWeight(.semibold)
+            }
+            .frame(maxWidth: .infinity, minHeight: labelHeight)
         }
         .buttonStyle(.glassProminent)
         .buttonBorderShape(.capsule)

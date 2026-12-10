@@ -35,7 +35,7 @@ struct LocalImage: View {
 
 // MARK: - Sidebar
 
-/// Horizontal navigation on one floating Liquid Glass capsule in the toolbar: Home, the region's
+/// Horizontal navigation on one floating Liquid Glass capsule at the bottom of the window: Home, the region's
 /// game avatars, then the app's pages and Settings. The accent-tinted selection morphs between
 /// items (one `glassEffectID`). ⌘0 opens Home and ⌘1–⌘9 pick a game.
 struct TopBar: View {
@@ -50,7 +50,7 @@ struct TopBar: View {
                 separator
                 ForEach(model.visibleGames) { game in
                     item(.game(game.id), id: "rail-\(game.id)", label: LocalizedStringKey(game.name)) {
-                        GameAvatar(game: game, art: model.gameArt[game.id], size: 26)
+                        GameAvatar(game: game, art: model.gameArt[game.id], size: 34)
                             .overlay(alignment: .bottomTrailing) { RailBadgeView(badge: badge(for: game)).offset(x: 3, y: 3) }
                     }
                     .help(Text(verbatim: help(for: game)))
@@ -59,11 +59,11 @@ struct TopBar: View {
                 item(.tool(.dependencies), id: "rail-tool-shippingbox", label: "Dependencies") { symbol("shippingbox") }
                 item(.tool(.support), id: "rail-tool-lifepreserver", label: "Help & Performance") { symbol("lifepreserver") }
                 item(.tool(.diagnostics), id: "rail-tool-stethoscope", label: "Diagnostics") { symbol("stethoscope") }
-                SettingsLink { symbol("gearshape").frame(width: 38, height: 34).contentShape(.rect) }
+                SettingsLink { symbol("gearshape").frame(width: 50, height: 46).contentShape(.rect) }
                     .buttonStyle(.plain)
                     .help("Settings")
             }
-            .padding(4)
+            .padding(6)
             .glassEffect(.regular, in: .capsule)
         }
         .motionAnimation(.spring(duration: 0.4, bounce: 0.2), value: page)
@@ -75,7 +75,7 @@ struct TopBar: View {
     }
 
     private func symbol(_ name: String) -> some View {
-        Image(systemName: name).font(.system(size: 15, weight: .medium)).symbolRenderingMode(.hierarchical)
+        Image(systemName: name).font(.system(size: 19, weight: .medium)).symbolRenderingMode(.hierarchical)
     }
 
     private func item<Icon: View>(_ target: Page, id: String, label: LocalizedStringKey, @ViewBuilder icon: () -> Icon) -> some View {
@@ -83,7 +83,7 @@ struct TopBar: View {
         return Button { page = target } label: {
             icon()
                 .symbolVariant(selected ? .fill : .none)
-                .frame(width: 38, height: 34)
+                .frame(width: 50, height: 46)
                 .contentShape(.capsule)
         }
         .buttonStyle(.plain)

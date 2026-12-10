@@ -91,9 +91,6 @@ struct GameDetails: View {
     /// The shared art cache — the version card's key art comes from the same
     /// preloaded slide set as the hero.
     let images: ArtImageCache
-    /// Short windows pick the tight strip: two playtime facts instead of three,
-    /// so the settings and the calendar always stay whole.
-    let roomy: Bool
     /// At least 860 pt of content width: three columns. Below: two, with the
     /// version card dropped before anything clips.
     let wide: Bool
@@ -140,34 +137,21 @@ struct GameDetails: View {
         .frame(maxWidth: .infinity, alignment: .top)
     }
 
-    private var playtimeColumn: some View {
-        Group {
-            if installed { PlaytimeSection(game: game, facts: roomy ? 3 : 2, compact: !roomy) }
-        }
-        .frame(maxWidth: .infinity, alignment: .top)
-    }
-
-    /// Three equal columns down to 860 pt of content width; below that two columns,
-    /// with the version card dropped before anything clips.
+    /// Settings take two thirds; the version card the rest. Narrow windows stack them.
     var body: some View {
         Group {
             if wide {
                 HStack(alignment: .top, spacing: 16) {
-                    settingsColumn
-                    playtimeColumn
-                    versionColumn
+                    settingsColumn.frame(maxWidth: .infinity).layoutPriority(2)
+                    versionColumn.frame(maxWidth: 360)
                 }
             } else {
                 VStack(alignment: .leading, spacing: 16) {
-                    HStack(alignment: .top, spacing: 16) {
-                        settingsColumn
-                        playtimeColumn
-                    }
+                    settingsColumn
                     versionPanel(showPost: false)
                 }
             }
         }
-        .controlSize(.small)
     }
 
     /// The version panel: the installed tag with Check for Updates, the version's
@@ -211,10 +195,9 @@ struct GameDetails: View {
             }
             if showPost, cardLink != nil {
                 PanelContent(height: 56, hairline: false) {
-                    // The date is the card's second trailing item — shown only
-                    // when the roomy strip leaves room for it.
+                    // The date is the card's second trailing item.
                     LatestCard(art: highlightSlide?.image, title: String(localized: "Version highlights"),
-                        subtitle: newestPost?.title, date: roomy ? newestPost?.date : nil,
+                        subtitle: newestPost?.title, date: newestPost?.date,
                         link: cardLink, images: images)
                 }
             }
@@ -231,81 +214,3 @@ struct GameDetails: View {
     }
 }
 
-/// One game's playtime on this Mac, over the picked Week or Month. Reads only the play
-/// log, so a running download's progress ticks never make it redraw.
-private struct PlaytimeSection: View {
-    @Environment(PlayTimeStore.self) private var playTime
-    @Environment(\.calendar) private var calendar
-    @AppStorage("gameStatsRange") private var range = "week"
-    let game: LauncherGame
-    /// Fact rows under the calendar: Last played and Streak always, Average when there is room.
-    var facts = 2
-    /// Tight strips get the 18 pt calendar cells; roomy ones get 20.
-    var compact = false
-
-    private var days: Int { range == "month" ? 30 : 7 }
-
-    /// The total matches the period the calendar shows: this calendar week or this month.
-    private func periodTotal(_ stats: PlayStats) -> TimeInterval {
-        if range == "month" {
-            return stats.monthTotals(month: .now, game: game.id).compactMap { $0?.seconds }.reduce(0, +)
-        }
-        return stats.weekTotals(game: game.id).reduce(0) { $0 + $1.seconds }
-    }
-
-    var body: some View {
-        let stats = playTime.stats(calendar: calendar)
-        StripPanel(title: "Playtime") {
-            // The picker and the period total share one compact row.
-            PanelRow(height: 28) {
-                Picker("Playtime range", selection: $range) {
-                    Text("Week").tag("week")
-                    Text("Month").tag("month")
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-            } control: {
-                CountUpDuration(seconds: periodTotal(stats))
-                    .font(.callout.weight(.semibold))
-            }
-            PanelContent {
-                DailyBars(stats: stats, games: [game], days: days)
-                    .frame(height: compact ? 118 : 136)
-            }
-            PanelRow {
-                Text("Last played")
-            } control: {
-                if playTime.isPlaying(game.id) {
-                    Text("Playing")
-                } else if let date = playTime.lastPlayed(for: game.id) {
-                    Text(date, format: .relative(presentation: .named))
-                } else {
-                    Text("Never played")
-                }
-            }
-            PanelRow(hairline: facts > 2) {
-                Text("Streak")
-            } control: {
-                Text(Duration.seconds(Double(stats.currentStreak(game: game.id)) * 86_400)
-                    .formatted(.units(allowed: [.days], width: .abbreviated)))
-                    .monospacedDigit()
-            }
-            if facts > 2 {
-                PanelRow(hairline: false) {
-                    Text("Average")
-                } control: {
-                    duration(stats.averageSession(days: days, game: game.id))
-                }
-            }
-        }
-    }
-
-    @ViewBuilder private func duration(_ seconds: TimeInterval?) -> some View {
-        if let seconds {
-            Text(Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)))
-        } else {
-            Text(verbatim: "—")
-        }
-    }
-}
