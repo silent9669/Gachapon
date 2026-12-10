@@ -10,6 +10,16 @@ struct DiagnosticsView: View {
     @State private var bundle: DiagnosticZip?
     @State private var exportTask: Task<Void, Never>?
 
+    /// The newest "Game crashed" event (module names only), written when a session ends.
+    static func latestCrash(in lines: [String]) -> (game: String, category: String, module: String)? {
+        for line in lines.reversed() where line.contains("Game crashed") {
+            guard let object = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any],
+                  let metadata = object["metadata"] as? [String: String] else { continue }
+            return (metadata["game"] ?? "?", metadata["category"] ?? "unknown", metadata["module"] ?? "unknown")
+        }
+        return nil
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Recent Gachapon events. Tokens and account details are removed before anything is written here.")
@@ -17,6 +27,17 @@ struct DiagnosticsView: View {
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
+            if let crash = Self.latestCrash(in: model.logLines) {
+                Label {
+                    Text("Last game crash: \(crash.game), \(crash.category) (\(crash.module))",
+                        comment: "Diagnostics banner; arguments are the game ID, the crash category and the crashing module")
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                }
+                .font(.callout)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 12)
+            }
             Divider()
             if model.logLines.isEmpty {
                 ContentUnavailableView(

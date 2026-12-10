@@ -14921,6 +14921,89 @@
         }
       }
     },
+    "Last game crash: %@, %@ (%@)" : {
+      "comment" : "Diagnostics banner; arguments are the game ID, the crash category and the crashing module",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Spielabsturz: %1$@, %2$@ (%3$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último cierre inesperado: %1$@, %2$@ (%3$@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernier plantage : %1$@, %2$@ (%3$@)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crash game terakhir: %1$@, %2$@ (%3$@)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後のゲームクラッシュ: %1$@、%2$@（%3$@）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 게임 충돌: %1$@, %2$@(%3$@)"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última falha do jogo: %1$@, %2$@ (%3$@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последний сбой игры: %1$@, %2$@ (%3$@)"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เกมแครชล่าสุด: %1$@, %2$@ (%3$@)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Останній збій гри: %1$@, %2$@ (%3$@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần game bị lỗi gần nhất: %1$@, %2$@ (%3$@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近一次游戏崩溃：%1$@，%2$@（%3$@）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近一次遊戲當機：%1$@，%2$@（%3$@）"
+          }
+        }
+      }
+    },
     "Last played" : {
       "localizations" : {
         "de" : {
