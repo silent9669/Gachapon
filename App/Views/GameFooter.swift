@@ -623,6 +623,21 @@ struct GameMenu: View {
                     NSWorkspace.shared.activateFileViewerSelecting([folder])
                 }
             }
+            if let definition = GameDefinition.find(game.id) {
+                if isInstalled, let folder = model.gameRecord(game.id)?.installPath {
+                    let shots = folder.appendingPathComponent(GameLinks.screenshotFolder(definition))
+                    Button("Open Screenshots", systemImage: "photo.on.rectangle") {
+                        if FileManager.default.fileExists(atPath: shots.path) { NSWorkspace.shared.open(shots) }
+                        else { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
+                    }
+                }
+                if let url = GameLinks.checkIn(definition) {
+                    Button("Daily Check-In", systemImage: "calendar.badge.checkmark") { NSWorkspace.shared.open(url) }
+                }
+                if let url = GameLinks.redeem(definition, code: NSPasteboard.general.string(forType: .string)) {
+                    Button("Redeem Code", systemImage: "gift") { NSWorkspace.shared.open(url) }
+                }
+            }
             Button("Show Logs", systemImage: "doc.text.magnifyingglass") {
                 NSWorkspace.shared.activateFileViewerSelecting([model.paths.logs])
             }
