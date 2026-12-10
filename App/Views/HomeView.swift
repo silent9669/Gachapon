@@ -1,339 +1,185 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Gachapon — see LICENSE and NOTICE.
 import AppKit
-import HoYoPlayAPI
-import RuntimeManager
+import LauncherCore
 import SwiftUI
 
-/// The home page reads like a System Settings pane: a main column of things to act on —
-/// attention items, the games and each game's latest content — beside a narrower column
-/// of play statistics, all native grouped form rows that fit one window without scrolling.
+/// Home on one screen: the console-style spotlight on top, then three glass cards —
+/// today's play, the daily check-in and codes, and what needs attention with the streak.
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Binding var page: Page
-    /// The shared art cache: the Latest rows' highlight thumbnails load through it.
+    /// The shared art cache: the spotlight's key art loads through it.
     let images: ArtImageCache
-    @State private var disk: [DiskShare] = []
-    @State private var width: CGFloat = 1000
-    @State private var height: CGFloat = 800
-
-    /// How much fits without a scroller, dropping in spec order: the post line in the
-    /// Latest rows, then session facts beyond two, then heatmap weeks (24 → 16).
-    private var showPostLine: Bool { height >= 640 }
-    private var factsLimit: Int { height >= 500 ? 4 : 2 }
-    private var heatmapWeeks: Int { height >= 520 ? 24 : 16 }
-
-    /// One installed game's share of the space games take on this volume.
-    struct DiskShare: Identifiable {
-        let game: LauncherGame
-        let bytes: Int64
-        var id: String { game.id }
-    }
-
-    private var freeBytes: Int64? {
-        var url = model.installRoot
-        while !FileManager.default.fileExists(atPath: url.path), url.path != "/" { url.deleteLastPathComponent() }
-        return try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage
-    }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                HomeSpotlight(page: $page, images: images)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 8)
-                    .frame(maxWidth: 1160)
-                columns
+        VStack(spacing: 16) {
+            HomeSpotlight(page: $page, images: images)
+            HStack(alignment: .top, spacing: 16) {
+                HomeCard("Today") { TodayCard() }
+                HomeCard("Redeem Code") { CodesCard() } accessory: {
+                    Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.redeemCodes.refresh(force: true) } }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.borderless)
+                }
+                HomeCard("Streak") { StreakCard(page: $page) }
             }
-            .frame(maxWidth: .infinity)
+            .frame(height: 230)
         }
-        .scrollIndicators(.never)
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .frame(maxWidth: 1240, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity)
         .pageBackground()
         .themedSurface()
         .navigationTitle("Home")
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { width = $0.width; height = $0.height }
-        .task(id: diskKey) { await measureDisk() }
         .task(id: keyArtURLs) { images.warm(keyArtURLs) }
+        .task { await model.redeemCodes.refresh() }
     }
 
-    @ViewBuilder private var columns: some View {
-        Group {
-            if width >= 960 {
-                HStack(alignment: .top, spacing: 0) {
-                    Form { MainColumn(page: $page, freeBytes: freeBytes, disk: disk, images: images, showPost: showPostLine) }
-                        .formStyle(.grouped)
-                    Form { StatsColumn(games: model.visibleGames, facts: factsLimit, weeks: heatmapWeeks) }
-                        .formStyle(.grouped)
-                        .frame(width: 400)
-                }
-                // Grouped forms cap their own content width; capping and centering the pair
-                // keeps the whitespace symmetric instead of piling up between the columns.
-                .frame(maxWidth: 1120)
-                .frame(maxWidth: .infinity)
-            } else {
-                Form {
-                    MainColumn(page: $page, freeBytes: freeBytes, disk: disk, images: images, showPost: showPostLine)
-                    StatsColumn(games: model.visibleGames, facts: factsLimit, weeks: heatmapWeeks)
-                }
-                .formStyle(.grouped)
-            }
-        }
-        .scrollDisabled(true)
-    }
-
-    /// Every visible game's key art — the first background slide with an image, in
-    /// server order — so the Latest thumbnails share the cache with the hero slides.
+    /// Every visible game's key art: the first background slide with an image, in server order.
     private var keyArtURLs: [URL] {
         model.visibleGames.compactMap { game in
             model.gameArt[game.id]?.backgrounds.first { $0.image != nil }?.image
         }
     }
+}
 
-    /// Measured again when an install changes, never while an operation is writing to a folder.
-    private var diskKey: String {
-        model.visibleGames.map { "\(model.gameRecord($0.id)?.installPath.path ?? "")|\(model.games[$0.id]?.activity == nil)" }.joined(separator: ";")
+/// A titled Liquid Glass card that fills its share of the row.
+private struct HomeCard<Content: View, Accessory: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let content: Content
+    @ViewBuilder let accessory: Accessory
+
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content, @ViewBuilder accessory: () -> Accessory = { EmptyView() }) {
+        self.title = title; self.content = content(); self.accessory = accessory()
     }
 
-    private func measureDisk() async {
-        var shares: [DiskShare] = []
-        for game in model.visibleGames {
-            guard model.games[game.id]?.activity == nil, let root = model.gameRecord(game.id)?.installPath else { continue }
-            let bytes = await FolderSize.measure(root)
-            if bytes > 0 { shares.append(.init(game: game, bytes: bytes)) }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(title).font(.headline)
+                Spacer()
+                accessory
+            }
+            content
+            Spacer(minLength: 0)
         }
-        disk = shares
+        .padding(18)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
     }
 }
 
-/// The main column: what needs doing first, then every game, then the newest HoYoPlay posts.
-private struct MainColumn: View {
+/// Today's total and timeline, then this week's bars.
+private struct TodayCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(PlayTimeStore.self) private var playTime
+    @Environment(\.calendar) private var calendar
+
+    var body: some View {
+        let stats = playTime.stats(calendar: calendar)
+        VStack(alignment: .leading, spacing: 10) {
+            CountUpDuration(seconds: stats.dailyTotals(days: 1).first?.seconds ?? 0)
+                .font(.title.weight(.bold))
+            DayTimeline(segments: stats.daySegments(), games: model.visibleGames)
+            DailyBars(stats: stats, games: model.visibleGames, days: 7)
+                .frame(height: 70)
+        }
+    }
+}
+
+/// Each Global game's check-in and its active codes; new codes carry a dot.
+private struct CodesCard: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(model.visibleGames) { game in
+                    if let definition = GameDefinition.find(game.id), let checkIn = GameLinks.checkIn(definition) {
+                        let codes = model.redeemCodes.codes[definition.family] ?? []
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 8) {
+                                GameAvatar(game: game, art: model.gameArt[game.id], size: 24)
+                                    .help(game.name)
+                                    .accessibilityLabel(game.name)
+                                Spacer()
+                                Button("Daily Check-In", systemImage: "calendar.badge.checkmark") { NSWorkspace.shared.open(checkIn) }
+                                    .buttonStyle(.glass)
+                                    .controlSize(.small)
+                            }
+                            if !codes.isEmpty {
+                                CodeChips(codes: codes, isNew: model.redeemCodes.isNew) { code in
+                                    model.redeemCodes.markSeen(code)
+                                    if let url = GameLinks.redeem(definition, code: code) { NSWorkspace.shared.open(url) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .scrollIndicators(.never)
+    }
+}
+
+/// The current streak, then anything that needs doing — or a calm "All set".
+private struct StreakCard: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayTimeStore.self) private var playTime
     @Environment(\.calendar) private var calendar
     @Binding var page: Page
-    let freeBytes: Int64?
-    let disk: [HomeView.DiskShare]
-    /// The shared art cache for the Latest cards' key-art thumbnails.
-    let images: ArtImageCache
-    /// Under height pressure the post line and date leave first.
-    let showPost: Bool
 
-    struct AttentionItem: Identifiable {
+    private struct Item: Identifiable {
         let id: String
         let symbol: String
         let tint: Color
         let title: Text
-        let detail: Text
         let target: Page
     }
 
-    /// An update, a pre-download, missing dependencies or low space — each opening the page
-    /// where it's handled. The column hides the section when nothing needs doing.
-    private var attentionItems: [AttentionItem] {
-        var items: [AttentionItem] = []
+    private var items: [Item] {
+        var items: [Item] = []
         for game in model.visibleGames {
             if case .updateAvailable(_, let to) = model.games[game.id]?.status {
-                items.append(AttentionItem(id: "update-\(game.id)", symbol: "arrow.down.circle", tint: .blue,
-                    title: Text(game.name), detail: Text("Update to \(to)"), target: .game(game.id)))
-            }
-            if case .available(let version, let bytes) = model.preDownloadState(for: game.id).state {
-                items.append(AttentionItem(id: "pre-\(game.id)", symbol: "arrow.down.to.line", tint: .indigo,
-                    title: Text(game.name), detail: Text("Pre-download \(version) · \(ByteSize.text(bytes))"),
-                    target: .game(game.id)))
+                items.append(Item(id: "update-\(game.id)", symbol: "arrow.down.circle.fill", tint: .blue,
+                    title: Text("\(game.name): Update to \(to)"), target: .game(game.id)))
             }
         }
         if !model.runtimesReady {
-            items.append(AttentionItem(id: "deps", symbol: "shippingbox", tint: .orange,
-                title: Text("Dependencies"), detail: Text("Not installed"), target: .tool(.dependencies)))
-        }
-        if let freeBytes, freeBytes < 20_000_000_000 {
-            items.append(AttentionItem(id: "space", symbol: "internaldrive", tint: .gray,
-                title: Text("Free on this volume"), detail: Text(ByteSize.text(freeBytes)), target: .tool(.support)))
+            items.append(Item(id: "deps", symbol: "shippingbox.fill", tint: .orange, title: Text("Dependencies"), target: .tool(.dependencies)))
         }
         return items
     }
 
-    /// One Latest row per visible game that has key art or a post.
-    private var latestRows: [(game: LauncherGame, art: URL?, link: URL?, version: String?, post: GameEvent?)] {
-        model.visibleGames.compactMap { game in
-            let art = model.gameArt[game.id]?.backgrounds
-            // Key art is the first slide with an image, in server order.
-            let artURL = art?.first { $0.image != nil }?.image
-            // HoYoPlay returns posts newest-first, so the first is the newest.
-            let post = model.gameEvents[game.id]?.first
-            let link = art?.first { $0.highlights?.link != nil }?.highlights?.link ?? post?.link
-            let version: String? = switch model.games[game.id]?.status {
-            case .installed(let tag): tag
-            case .updateAvailable(_, let target): target
-            default: nil
-            }
-            return artURL == nil && post == nil ? nil : (game, artURL, link, version, post)
-        }
-    }
-
-    var body: some View {
-        let items = attentionItems
-        if !items.isEmpty {
-            Section {
-                ForEach(items) { item in
-                    AttentionRow(item: item, page: $page)
-                }
-            }
-        }
-        CodesSection()
-        GamesSection(disk: disk)
-        if !latestRows.isEmpty {
-            Section {
-                ForEach(latestRows, id: \.game.id) { row in
-                    LatestCard(art: row.art, title: row.game.name,
-                        subtitle: [row.version, showPost ? row.post?.title : nil]
-                            .compactMap { $0 }.joined(separator: "  ·  "),
-                        date: showPost ? row.post?.date : nil, link: row.link, images: images)
-                }
-            }
-        }
-    }
-}
-
-/// One attention item: its symbol on a colored tile, the game or area, what it is,
-/// and a chevron marking the page it opens.
-private struct AttentionRow: View {
-    let item: MainColumn.AttentionItem
-    @Binding var page: Page
-
-    var body: some View {
-        Button { page = item.target } label: {
-            HStack(spacing: 12) {
-                Image(systemName: item.symbol)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 22, height: 22)
-                    .background(item.tint, in: .rect(cornerRadius: 6, style: .continuous))
-                    .accessibilityHidden(true)
-                item.title
-                Spacer(minLength: 8)
-                item.detail
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
-            }
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-/// The games: one thin bar splitting their installed sizes between them, then a row
-/// each, playable ones first. Sizes come from the folder walk, so a missing bar
-/// means nothing has been measured yet.
-private struct GamesSection: View {
-    let disk: [HomeView.DiskShare]
-
-    var body: some View {
-        let total = disk.reduce(0) { $0 + $1.bytes }
-        if total > 0 { Section {
-            ShareBar(segments: disk.map { ShareBar.Segment(id: $0.id, tint: $0.game.tint, value: Double($0.bytes)) })
-        } header: {
-            HStack {
-                Text("Games")
-                Spacer()
-                Text(verbatim: ByteSize.text(total))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-            }
-        } }
-    }
-}
-
-private struct StatsColumn: View {
-    @AppStorage("statsRange") private var statsRange = "month"
-    @Environment(PlayTimeStore.self) private var playTime
-    @Environment(\.calendar) private var calendar
-    let games: [LauncherGame]
-    /// Session-fact rows that fit; heatmap week columns that fit.
-    var facts = 4
-    var weeks = 24
-
     var body: some View {
         let stats = playTime.stats(calendar: calendar)
-        Section("Today") {
-            CountUpDuration(seconds: stats.dailyTotals(days: 1).first?.seconds ?? 0)
-                .font(.title2.weight(.semibold))
-            DayTimeline(segments: stats.daySegments(), games: games)
-        }
-        Section("This week") {
-            LabeledContent {
-                if let trend = stats.weekTrend() {
-                    HStack(spacing: 3) {
-                        Image(systemName: trend >= 0 ? "arrow.up.right" : "arrow.down.right")
-                        Text(abs(trend), format: .percent.precision(.fractionLength(0)))
-                    }
-                    .font(.callout.weight(.medium))
-                    .foregroundStyle(trend >= 0 ? .green : .red)
-                }
-            } label: {
-                CountUpDuration(seconds: stats.dailyTotals(days: 7).reduce(0) { $0 + $1.seconds })
-                    .font(.title2.weight(.semibold))
-            }
-            DailyBars(stats: stats, games: games, days: 7)
-                .frame(height: 80)
-        }
-        Section {
-            Text(Duration.seconds(Double(stats.currentStreak()) * 86_400)
-                .formatted(.units(allowed: [.days], width: .abbreviated)))
-                .font(.title2.weight(.semibold))
+        VStack(alignment: .leading, spacing: 10) {
+            Text(Duration.seconds(Double(stats.currentStreak()) * 86_400).formatted(.units(allowed: [.days], width: .abbreviated)))
+                .font(.title.weight(.bold))
                 .monospacedDigit()
-            if statsRange == "month" {
-                MonthCalendar(stats: stats)
+            if items.isEmpty {
+                Label("All set", systemImage: "checkmark.seal.fill")
+                    .foregroundStyle(.green)
             } else {
-                ActivityHeatmap(stats: stats, weeks: weeks)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        } header: {
-            HStack {
-                Text("Streak")
-                Spacer()
-                Picker("Streak range", selection: $statsRange) {
-                    Text("Weeks").tag("weeks")
-                    Text("Month").tag("month")
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-            }
-        }
-        Section {
-            LabeledContent("Longest") { duration(stats.longestSession()) }
-            LabeledContent("Average") { duration(stats.averageSession()) }
-            if facts > 2 {
-                LabeledContent("Peak hour") {
-                    if let hour = stats.peakHour(),
-                        let date = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: .now) {
-                        Text(date, format: .dateTime.hour())
-                    } else {
-                        Text(verbatim: "—")
+                ForEach(items) { item in
+                    Button { page = item.target } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: item.symbol).foregroundStyle(item.tint)
+                            item.title.lineLimit(1)
+                            Spacer(minLength: 4)
+                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                        }
+                        .contentShape(.rect)
                     }
+                    .buttonStyle(.plain)
                 }
-                LabeledContent("Launches") { Text(stats.launchCount(), format: .number) }
             }
-        }
-        .monospacedDigit()
-    }
-
-    @ViewBuilder private func duration(_ seconds: TimeInterval?) -> some View {
-        if let seconds {
-            Text(Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)))
-        } else {
-            Text(verbatim: "—")
         }
     }
 }
 
-/// Today's sessions on a 24-hour track, each coloured by its game; hour marks every six hours.
 private struct DayTimeline: View {
     let segments: [PlayStats.DaySegment]
     let games: [LauncherGame]

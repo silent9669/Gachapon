@@ -52,7 +52,7 @@ struct HomeSpotlight: View {
             }
             .padding(24)
         }
-        .frame(height: 340)
+        .frame(minHeight: 220, maxHeight: .infinity)
         .clipShape(.rect(cornerRadius: 28, style: .continuous))
         .animation(.smooth(duration: 0.35), value: focused.id)
     }
