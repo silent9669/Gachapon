@@ -30,12 +30,14 @@ struct DependenciesView: View {
                             .formStyle(.grouped)
                             .scrollContentBackground(.hidden)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .clipShape(.rect(cornerRadius: 24, style: .continuous))
                             .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
                         Form { StorageSection() }
                             .formStyle(.grouped)
                             .scrollContentBackground(.hidden)
                             .frame(width: 340)
                             .frame(maxHeight: .infinity)
+                            .clipShape(.rect(cornerRadius: 24, style: .continuous))
                             .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
                     }
                 }
