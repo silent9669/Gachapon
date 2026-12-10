@@ -37,6 +37,26 @@ struct HomeView: View {
     }
 
     var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                HomeSpotlight(page: $page, images: images)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .frame(maxWidth: 1160)
+                columns
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .scrollIndicators(.never)
+        .pageBackground()
+        .themedSurface()
+        .navigationTitle("Home")
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { width = $0.width; height = $0.height }
+        .task(id: diskKey) { await measureDisk() }
+        .task(id: keyArtURLs) { images.warm(keyArtURLs) }
+    }
+
+    @ViewBuilder private var columns: some View {
         Group {
             if width >= 960 {
                 HStack(alignment: .top, spacing: 0) {
@@ -58,12 +78,7 @@ struct HomeView: View {
                 .formStyle(.grouped)
             }
         }
-        .pageBackground()
-        .themedSurface()
-        .navigationTitle("Home")
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { width = $0.width; height = $0.height }
-        .task(id: diskKey) { await measureDisk() }
-        .task(id: keyArtURLs) { images.warm(keyArtURLs) }
+        .scrollDisabled(true)
     }
 
     /// Every visible game's key art — the first background slide with an image, in
@@ -138,20 +153,6 @@ private struct MainColumn: View {
         return items
     }
 
-    /// Playing games come first, then the ones played most recently, then registry order.
-    private var orderedGames: [LauncherGame] {
-        model.visibleGames.enumerated().sorted { lhs, rhs in
-            let playing = playTime.isPlaying(lhs.element.id)
-            if playing != playTime.isPlaying(rhs.element.id) { return playing }
-            switch (playTime.lastPlayed(for: lhs.element.id), playTime.lastPlayed(for: rhs.element.id)) {
-            case let (first?, second?) where first != second: return first > second
-            case (.some, nil): return true
-            case (nil, .some): return false
-            default: return lhs.offset < rhs.offset
-            }
-        }.map(\.element)
-    }
-
     /// One Latest row per visible game that has key art or a post.
     private var latestRows: [(game: LauncherGame, art: URL?, link: URL?, version: String?, post: GameEvent?)] {
         model.visibleGames.compactMap { game in
@@ -179,7 +180,7 @@ private struct MainColumn: View {
                 }
             }
         }
-        GamesSection(page: $page, orderedGames: orderedGames, disk: disk)
+        GamesSection(disk: disk)
         if !latestRows.isEmpty {
             Section {
                 ForEach(latestRows, id: \.game.id) { row in
@@ -228,40 +229,22 @@ private struct AttentionRow: View {
 /// each, playable ones first. Sizes come from the folder walk, so a missing bar
 /// means nothing has been measured yet.
 private struct GamesSection: View {
-    @Environment(AppModel.self) private var model
-    @Binding var page: Page
-    let orderedGames: [LauncherGame]
     let disk: [HomeView.DiskShare]
 
     var body: some View {
         let total = disk.reduce(0) { $0 + $1.bytes }
-        Section {
-            if total > 0 {
-                ShareBar(segments: disk.map { ShareBar.Segment(id: $0.id, tint: $0.game.tint, value: Double($0.bytes)) })
-            }
-            // Avatars only; the name, status and size are in each tile's tooltip.
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 72), spacing: 14)], spacing: 14) {
-                ForEach(orderedGames) { game in
-                    GameAvatarTile(game: game, art: model.gameArt[game.id], size: 72) { page = .game(game.id) }
-                        .gamepadTarget("home-\(game.id)") { page = .game(game.id) }
-                        .help(Text(verbatim: [game.name, model.statusSubtitle(for: game),
-                            disk.first { $0.id == game.id }.map { ByteSize.text($0.bytes) }].compactMap { $0 }.joined(separator: " — ")))
-                        .accessibilityLabel(game.name)
-                }
-            }
-            .padding(.vertical, 6)
+        if total > 0 { Section {
+            ShareBar(segments: disk.map { ShareBar.Segment(id: $0.id, tint: $0.game.tint, value: Double($0.bytes)) })
         } header: {
             HStack {
                 Text("Games")
                 Spacer()
-                if total > 0 {
-                    Text(verbatim: ByteSize.text(total))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                }
+                Text(verbatim: ByteSize.text(total))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
             }
-        }
+        } }
     }
 }
 
