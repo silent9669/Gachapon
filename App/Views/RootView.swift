@@ -45,7 +45,7 @@ struct RootView: View {
     /// so the background and its highlights button always change together.
     @State private var shownSlide: GameBackground?
     /// Room the floating navigation bar takes at the bottom of every page but the game's.
-    static let barClearance: CGFloat = 84
+    static let barClearance: CGFloat = 92
 
     /// Games playing right now, for playtime.
     private var liveGames: Set<String> {
