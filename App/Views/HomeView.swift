@@ -180,6 +180,7 @@ private struct MainColumn: View {
                 }
             }
         }
+        CodesSection()
         GamesSection(disk: disk)
         if !latestRows.isEmpty {
             Section {

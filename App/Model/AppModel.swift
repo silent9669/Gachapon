@@ -248,6 +248,8 @@ final class AppModel {
     var launchStates: [String: LaunchUIState] = [:]
     /// Keep-awake, hide-apps and Shortcut actions while a game runs.
     let playBoost: PlayBoost
+    /// Active redemption codes from Prydwen, with the ones the user hasn't opened yet.
+    let redeemCodes: RedeemCodeFeed
     var launchNotes: [String: LaunchNote] = [:]
     @ObservationIgnored var launchFailures: [String: LaunchFailureInfo] = [:]
     var recoveryNotices: [RecoveryNotice] = []
@@ -327,6 +329,7 @@ final class AppModel {
         self.services = services ?? LiveRuntimeServices(paths: paths)
         self.defaults = defaults; self.now = now
         self.playBoost = PlayBoost(defaults: defaults ?? UserDefaults(suiteName: "gachapon.ephemeral") ?? .standard)
+        self.redeemCodes = RedeemCodeFeed(defaults: defaults ?? UserDefaults(suiteName: "gachapon.ephemeral") ?? .standard)
         let preferred = Self.persistedRegion(defaults: defaults, locale: locale)
         defaults?.set(preferred.rawValue, forKey: "region")
         self.region = Self.initialRegion(defaults: defaults, locale: locale)
