@@ -24,17 +24,24 @@ struct DependenciesView: View {
             } else {
                 VStack(alignment: .leading, spacing: 16) {
                     gamesSection
-                    Form {
-                        categorySections(in: RuntimeCategory.allCases)
-                        StorageSection()
+                    // Dependencies and storage as two glass panels that fill the page.
+                    HStack(alignment: .top, spacing: 16) {
+                        Form { categorySections(in: RuntimeCategory.allCases) }
+                            .formStyle(.grouped)
+                            .scrollContentBackground(.hidden)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
+                        Form { StorageSection() }
+                            .formStyle(.grouped)
+                            .scrollContentBackground(.hidden)
+                            .frame(width: 340)
+                            .frame(maxHeight: .infinity)
+                            .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
                     }
-                    .formStyle(.grouped)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
                 .themedSurface()
-                .frame(maxWidth: 1200)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
