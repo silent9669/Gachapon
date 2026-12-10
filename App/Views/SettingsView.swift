@@ -147,6 +147,7 @@ struct SettingsView: View {
             } footer: {
                 note("macOS gives a full-screen game priority on the CPU and GPU and lowers latency for AirPods and controllers. Takes effect the next time you play.")
             }
+            WhilePlayingSection(boost: model.playBoost)
             Section {
                 Picker(selection: Binding(
                     get: { model.controllerMode },
@@ -321,4 +322,35 @@ private extension ControllerMode {
     SettingsView()
         .environment(AppModel.preview())
         .environment(PlayTimeStore())
+}
+
+/// Mac-side boosts while any game runs: keep awake, hide other apps, and the user's own Shortcuts (such as a Focus).
+private struct WhilePlayingSection: View {
+    @Bindable var boost: PlayBoost
+
+    var body: some View {
+        Section {
+            Toggle("Keep Mac awake", isOn: $boost.settings.keepAwake)
+            Toggle("Hide other apps", isOn: $boost.settings.hideOtherApps)
+            shortcutPicker("When a game starts", selection: $boost.settings.startShortcut)
+            shortcutPicker("When the game quits", selection: $boost.settings.endShortcut)
+        } header: {
+            Text("While Playing")
+        } footer: {
+            Text("Run a Shortcut such as Set Focus to turn on Do Not Disturb. Turn on the performance overlay in a game's settings to see its frame rate.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .task { await boost.refreshShortcuts() }
+    }
+
+    private func shortcutPicker(_ title: LocalizedStringKey, selection: Binding<String?>) -> some View {
+        Picker(title, selection: selection) {
+            Text("None").tag(String?.none)
+            ForEach(boost.availableShortcuts, id: \.self) { Text(verbatim: $0).tag(String?.some($0)) }
+            if let chosen = selection.wrappedValue, !boost.availableShortcuts.contains(chosen) {
+                Text(verbatim: chosen).tag(String?.some(chosen))
+            }
+        }
+    }
 }

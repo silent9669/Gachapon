@@ -174,8 +174,9 @@ import RuntimeManager
             if launchStates[id] != .ready { launchStates[id] = .running }
             await captureLog(id)
             observeGameWindow(id)
+            await playBoost.gameStarted(id)
         case .ready: launchStates[id] = .ready; launchWindows.ready(gameID: id)
-        case .ended: recordVerifiedEnd(id)
+        case .ended: recordVerifiedEnd(id); await playBoost.gameEnded(id)
         case .restored(let outcome):
             switch outcome {
             case .pending:
@@ -194,6 +195,7 @@ import RuntimeManager
         case .failed(let failure):
             if sessionLogsEnabled { launchLogURLs[id] = failure.logURL ?? launchLogURLs[id] }
             else { launchLogURLs[id] = nil }
+            await playBoost.gameEnded(id)
             recordLaunchFailure(LaunchFailureInfo(stage: failure.stage,
                 message: LauncherError.io(failure.message).userMessage,
                 hasLog: sessionLogsEnabled && launchLogURLs[id] != nil, unverifiedBuild: failure.unverifiedBuild), id: id)

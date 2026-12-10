@@ -244,6 +244,8 @@ final class AppModel {
     #endif
     var launchSettingsRevisions: [String: UUID] = [:]
     var launchStates: [String: LaunchUIState] = [:]
+    /// Keep-awake, hide-apps and Shortcut actions while a game runs.
+    let playBoost: PlayBoost
     var launchNotes: [String: LaunchNote] = [:]
     @ObservationIgnored var launchFailures: [String: LaunchFailureInfo] = [:]
     var recoveryNotices: [RecoveryNotice] = []
@@ -322,6 +324,7 @@ final class AppModel {
         self.paths = paths; self.manifest = manifest; self.gameServices = gameServices; self.purgeableSpace = purgeable
         self.services = services ?? LiveRuntimeServices(paths: paths)
         self.defaults = defaults; self.now = now
+        self.playBoost = PlayBoost(defaults: defaults ?? UserDefaults(suiteName: "gachapon.ephemeral") ?? .standard)
         let preferred = Self.persistedRegion(defaults: defaults, locale: locale)
         defaults?.set(preferred.rawValue, forKey: "region")
         self.region = Self.initialRegion(defaults: defaults, locale: locale)
