@@ -634,6 +634,9 @@ struct GameMenu: View {
                     }
                     icon("Show in Finder", "folder") { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
                 }
+                if let definition = GameDefinition.find(game.id), let url = GameLinks.records(definition) {
+                    icon("HoYoLAB Records", "chart.bar.doc.horizontal") { NSWorkspace.shared.open(url) }
+                }
                 icon("Show Logs", "doc.text.magnifyingglass") {
                     NSWorkspace.shared.activateFileViewerSelecting([model.paths.logs])
                 }

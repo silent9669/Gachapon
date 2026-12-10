@@ -16,6 +16,12 @@ enum GameLinks {
         }
     }
 
+    /// HoYoLAB's Battle Chronicle, where signed-in players see their records.
+    static func records(_ game: GameDefinition) -> URL? {
+        guard game.region == .global, game.family != .petitPlanet else { return nil }
+        return URL(string: "https://act.hoyolab.com/app/community-game-records-sea/index.html")
+    }
+
     static func redeem(_ game: GameDefinition, code: String? = nil) -> URL? {
         guard game.region == .global else { return nil }
         let base: String? = switch game.family {
