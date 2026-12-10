@@ -15,7 +15,6 @@ struct DependenciesView: View {
     /// Opens a game's setup sheet, which lists what it needs and asks for Apple's terms when they apply.
     let setUp: (String) -> Void
 
-    @State private var width: CGFloat = 1200
 
     var body: some View {
         Group {
@@ -25,31 +24,12 @@ struct DependenciesView: View {
             } else {
                 VStack(alignment: .leading, spacing: 16) {
                     gamesSection
-                    if width >= 1180 {
-                        // Two balanced columns: Runtimes + Storage left (narrow;
-                        // its names are short), Compatibility + Extras right.
-                        // Below ~1180 pt a second column cannot host the trailing
-                        // columns without truncating titles, so rows go full width.
-                        HStack(alignment: .top, spacing: 0) {
-                            Form {
-                                categorySections(in: [.runtimes])
-                                StorageSection()
-                            }
-                            .formStyle(.grouped)
-                            .frame(width: 560)
-                            Form {
-                                categorySections(in: [.compatibility, .extras])
-                            }
-                            .formStyle(.grouped)
-                        }
-                    } else {
-                        Form {
-                            categorySections(in: RuntimeCategory.allCases)
-                            StorageSection()
-                        }
-                        .formStyle(.grouped)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    Form {
+                        categorySections(in: RuntimeCategory.allCases)
+                        StorageSection()
                     }
+                    .formStyle(.grouped)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
@@ -61,7 +41,6 @@ struct DependenciesView: View {
         .pageBackground()
         .navigationTitle("Dependencies")
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .toolbar {
             ToolbarItem {
                 Button("Refresh", systemImage: "arrow.clockwise") {
