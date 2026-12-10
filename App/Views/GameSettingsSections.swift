@@ -218,7 +218,7 @@ struct GameSettingsSections: View {
                     settings.frameLimit.wrappedValue = limits[(index + 1) % limits.count]
                 }
             }
-            if model.offersGenshinFps(for: game.id), genshinFpsUnlock.wrappedValue {
+            if !applyToAll, model.offersGenshinFps(for: game.id), genshinFpsUnlock.wrappedValue {
                 PanelRow(height: 28) {
                     Text("Target")
                 } control: {
@@ -261,11 +261,11 @@ struct GameSettingsSections: View {
                     .fixedSize()
                 }
             }
-            perGameToggle
+            if !applyToAll { perGameToggle }
             toggleRow("Retina resolution", settings.wrappedValue.retina ? PerformanceEstimate.retinaLevel(mac: mac) : .light,
                 isOn: settings.retina)
             toggleRow("Performance overlay", .light, isOn: settings.metalHUD)
-            if model.offersSurround(for: game.id) {
+            if !applyToAll, model.offersSurround(for: game.id) {
                 toggleRow("Surround sound", .light, isOn: settings.surroundSound)
             }
             PanelRow(hairline: false) {
@@ -281,7 +281,7 @@ struct GameSettingsSections: View {
             }
         }
         // The only note the page keeps: HoYoverse may treat the FPS helper as third-party.
-        if model.offersGenshinFps(for: game.id) {
+        if !applyToAll, model.offersGenshinFps(for: game.id) {
             Text("Loads a small helper into the game that raises its 60 FPS limit. HoYoverse may treat it as a third-party tool, so use it at your own risk.")
                 .font(.caption)
                 .foregroundStyle(.secondary)

@@ -140,31 +140,6 @@ struct SettingsView: View {
                 note("Shows the games for this region's servers. A download or game in the other region keeps going when you switch. Mainland China is in beta: signing in hasn't been tested yet.")
             }
             Section {
-                Toggle("Game Mode for games", isOn: Binding(
-                    get: { model.gameModeEnabled },
-                    set: { model.gameModeEnabled = $0 }
-                ))
-            } footer: {
-                note("macOS gives a full-screen game priority on the CPU and GPU and lowers latency for AirPods and controllers. Takes effect the next time you play.")
-            }
-            if let reference = model.visibleGames.first(where: { model.gameRecord($0.id) != nil }) ?? model.visibleGames.first {
-                Section("Graphics") {
-                    GameSettingsSections(game: reference, applyToAll: true)
-                }
-            }
-            WhilePlayingSection(boost: model.playBoost)
-            Section {
-                Picker(selection: Binding(
-                    get: { model.controllerMode },
-                    set: { model.controllerMode = $0 }
-                )) {
-                    Text(verbatim: ControllerMode.playStation.optionTitle).tag(ControllerMode.playStation)
-                    Text(verbatim: ControllerMode.xbox.optionTitle).tag(ControllerMode.xbox)
-                } label: {
-                    Text("Controller")
-                }
-            }
-            Section {
                 Toggle("Save session logs", isOn: Binding(
                     get: { model.sessionLogsEnabled },
                     set: { model.sessionLogsEnabled = $0 }
@@ -314,7 +289,7 @@ private struct LanguageRestartRow: View {
 }
 
 /// Proper nouns stay untranslated.
-private extension ControllerMode {
+extension ControllerMode {
     var optionTitle: String {
         switch self {
         case .playStation: "PlayStation"
@@ -330,7 +305,7 @@ private extension ControllerMode {
 }
 
 /// Mac-side boosts while any game runs: keep awake, hide other apps, and the user's own Shortcuts (such as a Focus).
-private struct WhilePlayingSection: View {
+struct WhilePlayingSection: View {
     @Bindable var boost: PlayBoost
 
     var body: some View {

@@ -56,6 +56,7 @@ struct TopBar: View {
                     .help(Text(verbatim: help(for: game)))
                 }
                 separator
+                item(.tool(.play), id: "rail-tool-slider", label: "Play Settings") { symbol("slider.horizontal.3") }
                 item(.tool(.dependencies), id: "rail-tool-shippingbox", label: "Dependencies") { symbol("shippingbox") }
                 item(.tool(.support), id: "rail-tool-lifepreserver", label: "Help & Performance") { symbol("lifepreserver") }
                 item(.tool(.diagnostics), id: "rail-tool-stethoscope", label: "Diagnostics") { symbol("stethoscope") }

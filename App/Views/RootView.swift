@@ -7,7 +7,7 @@ import SwiftUI
 
 /// The app's own pages, listed under the games in the sidebar.
 enum Tool: String, Hashable {
-    case dependencies, support, diagnostics
+    case play, dependencies, support, diagnostics
 }
 
 /// What the sidebar selects.
@@ -194,6 +194,7 @@ struct RootView: View {
 
     @ViewBuilder private func toolPage(_ tool: Tool) -> some View {
         switch tool {
+        case .play: PlaySettingsView()
         case .dependencies: DependenciesView { gameSheet = .setup($0) }
         case .support: SupportView(game: game) { page = .game(game.id) }
         case .diagnostics: DiagnosticsView()
