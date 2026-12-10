@@ -141,10 +141,12 @@ private struct GameSetupCard: View {
                         RoundedRectangle(cornerRadius: 7, style: .continuous).fill(game.tint.opacity(0.25))
                     }
                 }
-                .frame(width: 28, height: 28)
-                .clipShape(.rect(cornerRadius: 7, style: .continuous))
-                .accessibilityHidden(true)
-                Text(game.name).font(.callout.weight(.semibold)).lineLimit(1)
+                .frame(width: 40, height: 40)
+                .clipShape(.rect(cornerRadius: 10, style: .continuous))
+                .padding(3)
+                .glassEffect(.regular, in: .rect(cornerRadius: 13, style: .continuous))
+                .help(game.name)
+                .accessibilityLabel(game.name)
                 Spacer(minLength: 8)
                 trailing(plan: plan)
             }
