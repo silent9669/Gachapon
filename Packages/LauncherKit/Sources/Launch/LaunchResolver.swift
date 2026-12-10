@@ -63,7 +63,7 @@ public enum LaunchResolver {
     }
     public static func resolve(recipe: LaunchRecipe, settings: LaunchSettings, installRoot: URL, prefix: URL,
         wineBinary: URL, proxyPort: UInt16, componentRoots: [ComponentKind: URL], baseEnvironment: [String: String],
-        runtimeBundleID: String? = nil, displays: [String] = [],
+        runtimeBundleID: String? = nil, displays: [String] = [], refreshRates: [Double?] = [],
         gameModeRuntime: GameModeRuntime? = nil, gameModeEnabled: Bool = true,
         genshinFpsRiskAcknowledged: Bool = false, crossOverRoot: URL? = nil, dualSenseAsXInput: Bool = false) throws -> ResolvedLaunch {
         guard Recipes.recipe(for: recipe.game) != nil else { throw LauncherError.io("Unknown launch game: \(recipe.game)") }
@@ -99,12 +99,14 @@ public enum LaunchResolver {
             }
         }
         var displayFallback = false
+        var refreshRate: Double?
         if !displays.isEmpty {
             let selected = settings.display.flatMap { choice in
                 displays.firstIndex { $0.caseInsensitiveCompare(choice.id) == .orderedSame }
             }
             displayFallback = settings.display != nil && selected == nil
             arguments.append(contentsOf: ["-monitor", String((selected ?? 0) + 1)])
+            refreshRate = refreshRates.indices.contains(selected ?? 0) ? refreshRates[selected ?? 0] : nil
         }
         if recipe.supportsDirectX12 && settings.directX12 && settings.backend == .d3dmetal {
             arguments.append("-use-d3d12")
@@ -142,15 +144,16 @@ public enum LaunchResolver {
         if let crossOverRoot { environment["CX_ROOT"] = crossOverRoot.path }
 
         let dxmt = settings.backend == .dxmt, starRail = GameDefinition.find(recipe.game)?.family == .starrail
+        let frameLimit = settings.frameLimit.flatMap { FrameLimitPolicy.applies(limit: $0, refreshRate: refreshRate) ? $0 : nil }
         switch settings.backend {
         case .d3dmetal:
             environment["WINEESYNC"] = "1"
-            if let limit = settings.frameLimit { environment["D3DM_MAX_FPS"] = String(limit) }
+            if let limit = frameLimit { environment["D3DM_MAX_FPS"] = String(limit) }
         case .dxmt:
             environment["WINEMSYNC"] = "1"
             environment["GST_PLUGIN_FEATURE_RANK"] = "atdec:MAX,avdec_h264:MAX"
             var config: [String] = []
-            if let limit = settings.frameLimit { config.append("d3d11.preferredMaxFrameRate=\(limit)") }
+            if let limit = frameLimit { config.append("d3d11.preferredMaxFrameRate=\(limit)") }
             if starRail {
                 config.append(contentsOf: ["dxgi.customVendorId=10de", "dxgi.customDeviceId=2684"])
                 environment["DXMT_ENABLE_NVEXT"] = "1"

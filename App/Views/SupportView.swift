@@ -142,11 +142,11 @@ struct SupportView: View {
                 row("Frame limit", symbol: "speedometer", good: true) {
                     if let limit = settings.frameLimit { Text(limit, format: .number) } else { Text("Off") }
                 }
-                }
-                GridRow {
                 row("Retina resolution", symbol: "display", good: !settings.retina) {
                     Text(settings.retina ? "On" : "Off")
                 }
+                }
+                GridRow {
                 row("Low Power Mode", symbol: "battery.50percent", good: !ProcessInfo.processInfo.isLowPowerModeEnabled) {
                     Text(ProcessInfo.processInfo.isLowPowerModeEnabled ? "On" : "Off")
                 }
@@ -155,6 +155,14 @@ struct SupportView: View {
                 }
                 row("Memory", symbol: "memorychip", good: ProcessInfo.processInfo.physicalMemory >= 16 << 30) {
                     Text(Int64(ProcessInfo.processInfo.physicalMemory), format: .byteCount(style: .memory))
+                }
+                let refresh = (model.connectedDisplays.first { $0.id == settings.display?.id } ?? model.connectedDisplays.first { $0.isMain })?.refreshRate
+                row("Display refresh", symbol: "display.2", good: settings.frameLimit.map { FrameLimitPolicy.applies(limit: $0, refreshRate: refresh) } ?? true) {
+                    if let refresh { Text("\(Int(refresh.rounded())) Hz") } else { Text(verbatim: "–") }
+                }
+                let redirected = HostsCheck.current()
+                row("Hosts file", symbol: "network", good: redirected.isEmpty) {
+                    Text(redirected.isEmpty ? "Clean" : "\(redirected.count) blocked")
                 }
                 }
             }

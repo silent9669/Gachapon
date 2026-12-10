@@ -8,7 +8,11 @@ public struct ConnectedDisplay: Sendable, Equatable, Hashable {
     public let id: String
     public let name: String
     public let isMain: Bool
-    public init(id: String, name: String, isMain: Bool) { self.id = id; self.name = name; self.isMain = isMain }
+    /// The current mode's refresh rate in Hz; nil when the display doesn't report one.
+    public let refreshRate: Double?
+    public init(id: String, name: String, isMain: Bool, refreshRate: Double? = nil) {
+        self.id = id; self.name = name; self.isMain = isMain; self.refreshRate = refreshRate
+    }
 }
 
 public protocol DisplayProbe: Sendable {
@@ -48,7 +52,8 @@ public struct SystemDisplayProbe: DisplayProbe {
             if mirrors { continue }
             guard let uuid = CGDisplayCreateUUIDFromDisplayID(id)?.takeRetainedValue(),
                 let name = CFUUIDCreateString(nil, uuid) else { return [] }
-            candidates.append((ConnectedDisplay(id: name as String, name: "", isMain: id == main), false))
+            let refresh = CGDisplayCopyDisplayMode(id).map(\.refreshRate).flatMap { $0 > 0 ? $0 : nil }
+            candidates.append((ConnectedDisplay(id: name as String, name: "", isMain: id == main, refreshRate: refresh), false))
         }
         return candidates
     }
