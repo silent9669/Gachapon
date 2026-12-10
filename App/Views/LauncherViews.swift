@@ -134,13 +134,15 @@ struct HoverName: ViewModifier {
     let id: String
     let label: Text
     @Binding var hovered: String?
+    /// Items near the top of the window show their name below them instead.
+    var below = false
 
     func body(content: Content) -> some View {
         content
             .onHover { inside in
                 if inside { hovered = id } else if hovered == id { hovered = nil }
             }
-            .overlay(alignment: .top) {
+            .overlay(alignment: below ? .bottom : .top) {
                 if hovered == id {
                     label
                         .font(.callout.weight(.medium))
@@ -148,8 +150,8 @@ struct HoverName: ViewModifier {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .glassEffect(.regular, in: .capsule)
-                        .offset(y: -50)
-                        .transition(.opacity.combined(with: .offset(y: 6)))
+                        .offset(y: below ? 40 : -50)
+                        .transition(.opacity.combined(with: .offset(y: below ? -6 : 6)))
                         .allowsHitTesting(false)
                 }
             }

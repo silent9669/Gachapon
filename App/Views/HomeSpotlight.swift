@@ -89,7 +89,7 @@ struct HomeSpotlight: View {
                 }
                 .buttonStyle(.plain)
                 .gamepadTarget("home-\(game.id)") { focusedID = game.id }
-                .modifier(HoverName(id: game.id, label: Text(verbatim: game.name), hovered: $hovered))
+                .modifier(HoverName(id: game.id, label: Text(verbatim: game.name), hovered: $hovered, below: true))
                 .accessibilityLabel(game.name)
             }
         }
