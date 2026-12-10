@@ -14,33 +14,30 @@ struct PlaySettingsView: View {
     }
 
     var body: some View {
+        // Three equal glass columns that fill the page above the navigation bar.
         HStack(alignment: .top, spacing: 16) {
             if let reference {
                 SettingsCard("Graphics", symbol: "cpu") {
                     GameSettingsSections(game: reference, applyToAll: true)
                 }
-                .frame(maxWidth: .infinity)
             }
-            VStack(spacing: 16) {
-                SettingsCard("Game", symbol: "gamecontroller") {
-                    SettingRow("Game Mode for games", symbol: "bolt.fill") {
-                        Toggle("Game Mode for games", isOn: Binding(get: { model.gameModeEnabled }, set: { model.gameModeEnabled = $0 }))
-                    }
-                    SettingRow("Controller", symbol: "logo.playstation") {
-                        Picker("Controller", selection: Binding(get: { model.controllerMode }, set: { model.controllerMode = $0 })) {
-                            Text(verbatim: ControllerMode.playStation.optionTitle).tag(ControllerMode.playStation)
-                            Text(verbatim: ControllerMode.xbox.optionTitle).tag(ControllerMode.xbox)
-                        }
-                        .pickerStyle(.segmented)
-                    }
+            SettingsCard("Game", symbol: "gamecontroller") {
+                SettingRow("Game Mode for games", symbol: "bolt.fill") {
+                    Toggle("Game Mode for games", isOn: Binding(get: { model.gameModeEnabled }, set: { model.gameModeEnabled = $0 }))
                 }
-                WhilePlayingCard(boost: model.playBoost)
+                SettingRow("Controller", symbol: "logo.playstation") {
+                    Picker("Controller", selection: Binding(get: { model.controllerMode }, set: { model.controllerMode = $0 })) {
+                        Text(verbatim: ControllerMode.playStation.optionTitle).tag(ControllerMode.playStation)
+                        Text(verbatim: ControllerMode.xbox.optionTitle).tag(ControllerMode.xbox)
+                    }
+                    .pickerStyle(.segmented)
+                    .fixedSize()
+                }
             }
-            .frame(width: 420)
+            WhilePlayingCard(boost: model.playBoost)
         }
         .padding(20)
-        .frame(maxWidth: 1180, maxHeight: .infinity, alignment: .top)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .pageBackground()
         .themedSurface()
         .navigationTitle("Play Settings")
@@ -90,7 +87,7 @@ private struct SettingsCard<Content: View>: View {
             content
         }
         .padding(18)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
     }
 }
