@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import LauncherCore
 import RuntimeManager
@@ -117,7 +117,16 @@ enum RuntimeSetupItemState {
         runtimeSetupRosettaChecks[gameID] = (generation, task)
     }
 
+    /// One button from a fresh install to the game: installs what the game needs, then plays.
+    func setUpAndPlay(_ gameID: String) {
+        guard runtimeSetupPlan(for: gameID) != nil else { play(gameID); return }
+        playAfterSetup.insert(gameID)
+        installRecommended(for: gameID)
+        if runtimeSetupRosettaChecks[gameID] == nil && runtimeSetupChains[gameID] == nil { playAfterSetup.remove(gameID) }
+    }
+
     func cancelRuntimeSetup(for gameID: String) {
+        playAfterSetup.remove(gameID)
         // Cancelling one game stops Set Up All: it never starts work the user did not ask for.
         setUpAllQueue = []
         if catalogActivationTargets[gameID] != nil, let chain = runtimeSetupChains[gameID] {
@@ -199,6 +208,7 @@ enum RuntimeSetupItemState {
                     if chain.index == chain.plan.items.count {
                         runtimeSetupChains[gameID] = nil; setRuntimeSetupProgress(nil, for: gameID)
                         finishCatalogSetup(gameID, succeeded: true)
+                        if playAfterSetup.remove(gameID) != nil { Task { [weak self] in self?.play(gameID) } }
                     } else { runtimeSetupChains[gameID] = chain }
                     continue
                 case .busy(let fraction):
@@ -208,10 +218,12 @@ enum RuntimeSetupItemState {
                     runtimeSetupChains[gameID] = nil; runtimeSetupOwnedItems.remove(item.id)
                     setRuntimeSetupProgress(.failed(message: message), for: gameID)
                     finishCatalogSetup(gameID, succeeded: false)
+                    playAfterSetup.remove(gameID)
                 case .idle where chain.attempted:
                     runtimeSetupChains[gameID] = nil; runtimeSetupOwnedItems.remove(item.id)
                     setRuntimeSetupProgress(nil, for: gameID)
                     finishCatalogSetup(gameID, succeeded: false)
+                    playAfterSetup.remove(gameID)
                 case .idle, .failed, .blocked:
                     setRuntimeSetupProgress(progress(nil), for: gameID)
                     if canStartRuntimeSetupItem {

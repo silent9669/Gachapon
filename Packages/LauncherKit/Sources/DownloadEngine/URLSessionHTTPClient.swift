@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Synchronization
 import LauncherCore
@@ -39,7 +39,7 @@ public struct URLSessionHTTPClient: HTTPClient {
         precondition(sessionCount > 0 && highWaterMark > 0 && lowWaterMark >= 0 && lowWaterMark < highWaterMark)
         sessions = (0..<sessionCount).map { index in
             let queue = OperationQueue()
-            queue.name = "MacGacha.HTTP.\(index)"; queue.maxConcurrentOperationCount = 1
+            queue.name = "Gachapon.HTTP.\(index)"; queue.maxConcurrentOperationCount = 1
             queue.qualityOfService = .userInitiated
             return URLSession(configuration: configuration, delegate: nil, delegateQueue: queue)
         }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 
 /// Play statistics derived from `PlayTimeStore`'s session log. Pure value type:
@@ -26,6 +26,24 @@ struct PlayStats: Sendable {
             return end > session.start ? PlaySession(game: session.game, start: session.start, end: end) : nil
         }
         countedSessions = self.sessions.filter { $0.end.timeIntervalSince($0.start) >= 60 }
+    }
+
+    /// One session's slice of a day, as fractions of that day (0 = midnight, 1 = next midnight).
+    struct DaySegment: Equatable {
+        let game: String
+        let start: Double
+        let end: Double
+    }
+
+    /// Today's (or `day`'s) sessions clipped to the calendar day, in start order.
+    func daySegments(on day: Date? = nil) -> [DaySegment] {
+        let dayStart = calendar.startOfDay(for: day ?? now)
+        guard let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) else { return [] }
+        let length = dayEnd.timeIntervalSince(dayStart)
+        return sessions.filter { $0.end > dayStart && $0.start < dayEnd }.sorted { $0.start < $1.start }.map {
+            DaySegment(game: $0.game, start: max($0.start, dayStart).timeIntervalSince(dayStart) / length,
+                end: min($0.end, dayEnd).timeIntervalSince(dayStart) / length)
+        }
     }
 
     /// Play seconds per day for the last `days` days ending today, oldest first,

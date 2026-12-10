@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Testing
 import LauncherCore
 import RuntimeManager
 import Launch
 
-private let installRoot = URL(fileURLWithPath: "/Users/x/Games/MacGacha/Honkai: Star Rail", isDirectory: true)
+private let installRoot = URL(fileURLWithPath: "/Users/x/Games/Gachapon/Honkai: Star Rail", isDirectory: true)
 private let prefix = URL(fileURLWithPath: "/Prefixes/game-bundle", isDirectory: true)
 private let wine = URL(fileURLWithPath: "/Runtimes/bundle/bin/wine")
 private let roots: [ComponentKind: URL] = [.jadeite: URL(fileURLWithPath: "/Components/jadeite 4.1.0"),
@@ -23,7 +23,7 @@ private func resolve(_ game: String, settings: LaunchSettings? = nil, components
     let value = try resolve("genshin")
     #expect(value.executable == wine)
     #expect(value.currentDirectory == installRoot)
-    #expect(value.arguments == [#"C:\windows\system32\steam.exe"#, #"Z:\Users\x\Games\MacGacha\Honkai: Star Rail\GenshinImpact.exe"#])
+    #expect(value.arguments == [#"C:\windows\system32\steam.exe"#, #"Z:\Users\x\Games\Gachapon\Honkai: Star Rail\GenshinImpact.exe"#])
     #expect(value.environment == ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "WINEPREFIX": prefix.path,
         "D3DM_MAX_FPS": "60", "WINE_ENABLE_TIMEOUT_FIX": "1", "WINEESYNC": "1", "WINEDLLOVERRIDES": "", "WINEDEBUG": "fixme-all",
         "HTTP_PROXY": "http://127.0.0.1:12345", "HTTPS_PROXY": "http://127.0.0.1:12345",
@@ -50,7 +50,7 @@ private func resolve(_ game: String, settings: LaunchSettings? = nil, components
 
 @Test func starRailDefaults() throws {
     let value = try resolve("starrail")
-    #expect(value.arguments == [#"Z:\Components\jadeite 4.1.0\jadeite.exe"#, #"Z:\Users\x\Games\MacGacha\Honkai: Star Rail\StarRail.exe"#])
+    #expect(value.arguments == [#"Z:\Components\jadeite 4.1.0\jadeite.exe"#, #"Z:\Users\x\Games\Gachapon\Honkai: Star Rail\StarRail.exe"#])
     #expect(value.blockedHosts == ["globaldp-prod-os01.starrails.com"])
     #expect(value.hidden.map(\.description) == ["StarRail_Data/Plugins/x86_64/crashreport.exe", "StarRail_Data/Plugins/x86_64/vulkan-1.dll"])
     #expect(value.environment["D3DM_MAX_FPS"] == "60")
@@ -62,7 +62,7 @@ private func resolve(_ game: String, settings: LaunchSettings? = nil, components
 @Test(arguments: [RuntimeBackend.d3dmetal, .dxmt]) func zzzDirectX12(backend: RuntimeBackend) throws {
     var settings = LaunchSettings.defaults(for: "zzz"); settings.backend = backend
     let value = try resolve("zzz", settings: settings)
-    #expect(value.arguments == [#"C:\windows\system32\steam.exe"#, #"Z:\Users\x\Games\MacGacha\Honkai: Star Rail\ZenlessZoneZero.exe"#]
+    #expect(value.arguments == [#"C:\windows\system32\steam.exe"#, #"Z:\Users\x\Games\Gachapon\Honkai: Star Rail\ZenlessZoneZero.exe"#]
         + (backend == .d3dmetal ? ["-use-d3d12"] : []))
     #expect(value.environment["WINE_ENABLE_TIMEOUT_FIX"] == "1")
     #expect(value.hidden.map(\.description) == ["ZenlessZoneZero_Data/Plugins/x86_64/vulkan-1.dll"])

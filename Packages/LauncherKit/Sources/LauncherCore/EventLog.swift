@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Darwin
 import Foundation
 import os
@@ -120,7 +120,7 @@ private struct EventLogFileWriter: Sendable {
             }
         }
         data.append(10)
-        let logger = Logger(subsystem: "com.lo7ted.macgacha", category: record.category)
+        let logger = Logger(subsystem: "com.silent9669.gachapon", category: record.category)
         logger.log(level: level.osType, "\(String(decoding: data, as: UTF8.self), privacy: .public)")
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

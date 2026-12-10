@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Launch
 
@@ -39,9 +39,9 @@ import Launch
     func showRecovery(_ id: String) {
         launchSlotOwner = id
         if launchRecoveryConflicts.contains(id) {
-            launchStates[id] = .recoveryNeeded(String(localized: "Some game files aren't back yet. MacGacha4Life keeps trying — or choose Try Restoring Again in the … menu."))
+            launchStates[id] = .recoveryNeeded(String(localized: "Some game files aren't back yet. Gachapon keeps trying — or choose Try Restoring Again in the … menu."))
         } else {
-            launchStates[id] = .recoveryNeeded(String(localized: "MacGacha4Life is putting the game's files back. You can play when it's done."))
+            launchStates[id] = .recoveryNeeded(String(localized: "Gachapon is putting the game's files back. You can play when it's done."))
         }
         scheduleRecoveryRetry(id)
     }

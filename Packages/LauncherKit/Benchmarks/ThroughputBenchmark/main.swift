@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Darwin
 import Foundation
 import Synchronization
@@ -27,7 +27,7 @@ let sessionCount = Int(CommandLine.arguments.dropFirst(5).first ?? "8") ?? 8
 let fragmentDelayUS = Int(CommandLine.arguments.dropFirst(6).first ?? "100") ?? 100
 let diskMode = CommandLine.arguments.dropFirst(7).first ?? "system"
 let useURLSession = CommandLine.arguments.dropFirst(4).first == "urlsession"
-let directory = FileManager.default.temporaryDirectory.appendingPathComponent("MacGacha-throughput-\(UUID())")
+let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Gachapon-throughput-\(UUID())")
 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 defer { try? FileManager.default.removeItem(at: directory) }
 let metrics = Metrics()

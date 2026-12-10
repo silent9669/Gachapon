@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import LauncherCore
 
 public enum Recipes {
@@ -25,6 +25,10 @@ public enum Recipes {
         case .zzz:
             hidden = ["\(data)/Plugins/x86_64/vulkan-1.dll"]
             wrapper = .steamShim; hosts = []; verified = ["3.3.0"]
+        case .petitPlanet:
+            // Same engine family and protection as ZZZ; no build verified under Wine yet.
+            hidden = ["\(data)/Plugins/x86_64/vulkan-1.dll"]
+            wrapper = .steamShim; hosts = []; verified = []
         }
         return (game.id, LaunchRecipe(game: game.id, recipeVersion: 1,
             verifiedBuilds: game.region == .global ? verified : [], executable: try! SafeRelativePath(game.executableName),

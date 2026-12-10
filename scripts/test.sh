@@ -14,16 +14,16 @@ xcrun swift -warnings-as-errors scripts/verify-sparkle-signature.swift --self-ch
 swift test --package-path Packages/LauncherKit
 scripts/bootstrap.sh
 xcodebuild \
-  -project MacGacha.xcodeproj \
-  -scheme MacGacha \
+  -project Gachapon.xcodeproj \
+  -scheme Gachapon \
   -configuration Debug \
   -destination 'platform=macOS,arch=arm64' \
   -derivedDataPath "$derived_data_path" \
   test
 python3 scripts/check-strings.py "$derived_data_path"
 xcodebuild \
-  -project MacGacha.xcodeproj \
-  -scheme MacGacha \
+  -project Gachapon.xcodeproj \
+  -scheme Gachapon \
   -configuration Release \
   -destination 'platform=macOS,arch=arm64' \
   -derivedDataPath "$derived_data_path" \

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-<!-- MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)). -->
-# MacGacha: Claude Code
+<!-- Gachapon — see LICENSE and NOTICE. -->
+# Gachapon: Claude Code
 
 All project instructions live in `AGENTS.md`, so every agent reads the same rules. They are imported here:
 

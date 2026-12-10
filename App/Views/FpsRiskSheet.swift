@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import SwiftUI
 
 /// Shown once, the first time a Genshin frame-rate unlock is turned on. The confirm
@@ -25,8 +25,8 @@ struct FpsRiskSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: 10) {
-                Text("MacGacha4Life loads a small helper into the game that only raises its frame-rate limit. It doesn't change game files or anything else in the game.")
-                Text("Changing a running game goes against HoYoverse's Terms of Service and could lead to an account ban. The genshin-fps-unlock project, whose method this uses, says FPS-only use isn't banned, but MacGacha4Life can't promise that.")
+                Text("Gachapon loads a small helper into the game that only raises its frame-rate limit. It doesn't change game files or anything else in the game.")
+                Text("Changing a running game goes against HoYoverse's Terms of Service and could lead to an account ban. The genshin-fps-unlock project, whose method this uses, says FPS-only use isn't banned, but Gachapon can't promise that.")
                 Text("After you turn it on, this warning won't appear again. You can turn the unlock off at any time in the game's settings.")
                     .foregroundStyle(.secondary)
             }

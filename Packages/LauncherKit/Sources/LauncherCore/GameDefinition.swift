@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 
-public enum GameFamily: String, Sendable, Hashable, CaseIterable { case genshin, starrail, zzz }
+public enum GameFamily: String, Sendable, Hashable, CaseIterable { case genshin, starrail, zzz, petitPlanet }
 
 public struct VoiceOption: Sendable, Hashable {
     public let code: String
@@ -19,7 +19,7 @@ public struct GameDefinition: Sendable, Hashable, Identifiable {
     public let family: GameFamily
     public init(id: String, biz: String, region: Region = .global, gameID: String, voices: [VoiceOption], family: GameFamily? = nil) {
         self.id = id; self.biz = biz; self.region = region; self.gameID = gameID; self.voices = voices
-        self.family = family ?? (biz.hasPrefix("hkrpg_") ? .starrail : biz.hasPrefix("nap_") ? .zzz : .genshin)
+        self.family = family ?? (biz.hasPrefix("hkrpg_") ? .starrail : biz.hasPrefix("nap_") ? .zzz : biz.hasPrefix("hyg_") ? .petitPlanet : .genshin)
     }
 
     public static func find(_ id: String) -> Self? { all.first { $0.id == id } }
@@ -30,6 +30,7 @@ public struct GameDefinition: Sendable, Hashable, Identifiable {
         case .genshin: region == .global ? "GenshinImpact.exe" : "YuanShen.exe"
         case .starrail: "StarRail.exe"
         case .zzz: "ZenlessZoneZero.exe"
+        case .petitPlanet: "PetitPlanet.exe"
         }
     }
     public var dataDirectoryName: String { String(executableName.dropLast(4)) + "_Data" }
@@ -42,6 +43,8 @@ public struct GameDefinition: Sendable, Hashable, Identifiable {
         case (.genshin, .mainlandChina): "原神"
         case (.starrail, .mainlandChina): "崩坏星穹铁道"
         case (.zzz, .mainlandChina): "绝区零"
+        case (.petitPlanet, .global): "Petit Planet"
+        case (.petitPlanet, .mainlandChina): "星布谷地"
         }
     }
     /// Canonical system app identity, independent of the interface language.
@@ -58,6 +61,8 @@ public struct GameDefinition: Sendable, Hashable, Identifiable {
         case (.genshin, .mainlandChina): "原神"
         case (.starrail, .mainlandChina): "崩坏：星穹铁道"
         case (.zzz, .mainlandChina): "绝区零"
+        case (.petitPlanet, .global): "PetitPlanet"
+        case (.petitPlanet, .mainlandChina): "星布谷地"
         }
     }
 
@@ -67,8 +72,10 @@ public struct GameDefinition: Sendable, Hashable, Identifiable {
         return [GameDefinition(id: "genshin", biz: "hk4e_global", region: .global, gameID: "gopR6Cufr3", voices: voices, family: .genshin),
             GameDefinition(id: "starrail", biz: "hkrpg_global", region: .global, gameID: "4ziysqXOQ8", voices: voices, family: .starrail),
             GameDefinition(id: "zzz", biz: "nap_global", region: .global, gameID: "U5hbdsT9W7", voices: voices, family: .zzz),
+            GameDefinition(id: "petitplanet", biz: "hyg_global", region: .global, gameID: "viiywh5G2H", voices: voices, family: .petitPlanet),
             GameDefinition(id: "genshin-cn", biz: "hk4e_cn", region: .mainlandChina, gameID: "1Z8W5NHUQb", voices: voices, family: .genshin),
             GameDefinition(id: "starrail-cn", biz: "hkrpg_cn", region: .mainlandChina, gameID: "64kMb5iAWu", voices: voices, family: .starrail),
-            GameDefinition(id: "zzz-cn", biz: "nap_cn", region: .mainlandChina, gameID: "x6znKlJ0xK", voices: voices, family: .zzz)]
+            GameDefinition(id: "zzz-cn", biz: "nap_cn", region: .mainlandChina, gameID: "x6znKlJ0xK", voices: voices, family: .zzz),
+            GameDefinition(id: "petitplanet-cn", biz: "hyg_cn", region: .mainlandChina, gameID: "ERYDdvf0w8", voices: voices, family: .petitPlanet)]
     }()
 }

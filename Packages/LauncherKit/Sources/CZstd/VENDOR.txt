@@ -6,5 +6,5 @@ Source subset: lib/common/*.{c,h} and lib/decompress/*.{c,h}, excluding
 pool.c, threading.c and assembly; lib/zstd.h and lib/zstd_errors.h under
 the target root (exposed by include/CZstd.h with SwiftPM's generated module map);
 LICENSE. Upstream sources and license headers are unchanged. include/CZstd.h
-is MacGacha's local build glue, not an upstream source file.
+is Gachapon's local build glue, not an upstream source file.
 Build: ZSTD_DISABLE_ASM=1, ZSTD_LEGACY_SUPPORT=0, ZSTD_MULTITHREAD undefined.

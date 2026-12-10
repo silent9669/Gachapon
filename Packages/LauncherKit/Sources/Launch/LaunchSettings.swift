@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import LauncherCore
 import RuntimeManager
@@ -32,7 +32,7 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
     private enum CodingKeys: CodingKey { case backend, retina, frameLimit, directX12, compatibilityPatches, display, unlockFPS, unlockTarget, surroundSound, metalHUD }
     // The store supplies the game so absent fields get that game's defaults.
     // A standalone decoder uses the shared defaults (60 FPS, DirectX 12 off).
-    static let gameKey = CodingUserInfoKey(rawValue: "MacGacha.launchSettings.game")!
+    static let gameKey = CodingUserInfoKey(rawValue: "Gachapon.launchSettings.game")!
     public init(from decoder: any Decoder) throws {
         let defaults = Self.defaults(for: decoder.userInfo[Self.gameKey] as? String ?? "")
         let c = try decoder.container(keyedBy: CodingKeys.self)

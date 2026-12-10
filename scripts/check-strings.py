@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+# Gachapon — see LICENSE and NOTICE.
 """Keeps App/Resources/Localizable.xcstrings in step with the code.
 
 After a Debug build, the compiler leaves one .stringsdata file per Swift source with every
@@ -60,12 +60,12 @@ ALLOWED = re.compile(r'\blog\b|\.log\(|Logger|metadata|LauncherError\.|String\(l
 
 
 def stringsdata(derived: Path) -> list[Path]:
-    objects = derived / "Build/Intermediates.noindex/MacGacha.build/Debug/MacGacha.build/Objects-normal"
+    objects = derived / "Build/Intermediates.noindex/Gachapon.build/Debug/Gachapon.build/Objects-normal"
     current = {path.stem for path in SOURCES.rglob("*.swift")}
     # Incremental builds can keep files for deleted sources; only current sources count.
     files = sorted(path for path in objects.glob("*/*.stringsdata") if path.stem in current)
     if not files:
-        sys.exit(f"error: no .stringsdata under {objects}; build the MacGacha scheme in Debug first")
+        sys.exit(f"error: no .stringsdata under {objects}; build the Gachapon scheme in Debug first")
     return files
 
 
@@ -254,7 +254,7 @@ def self_check() -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("derived_data", nargs="?", type=Path, help="the -derivedDataPath of a Debug build of MacGacha")
+    parser.add_argument("derived_data", nargs="?", type=Path, help="the -derivedDataPath of a Debug build of Gachapon")
     parser.add_argument("--write", action="store_true", help="update the committed catalog instead of checking it")
     parser.add_argument("--self-check", action="store_true", help="check format validation without a build")
     args = parser.parse_args()

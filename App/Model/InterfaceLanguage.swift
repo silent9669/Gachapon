@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Observation
 import HoYoPlayAPI
@@ -47,7 +47,7 @@ enum InterfaceLanguage: String, CaseIterable, Identifiable, Sendable {
     private let globalLanguages: () -> [String]
     let running: String
 
-    init(appDomain: String = Bundle.main.bundleIdentifier ?? "com.lo7ted.macgacha",
+    init(appDomain: String = Bundle.main.bundleIdentifier ?? "com.silent9669.gachapon",
         defaults: UserDefaults = .standard,
         globalLanguages: @escaping () -> [String] = {
             UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain)?["AppleLanguages"] as? [String] ?? ["en"]

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import GameLibrary
 import LauncherCore
 import SwiftUI
@@ -83,7 +83,7 @@ struct InstallSheet: View {
                     summary
                 } footer: {
                     if immediateVerdict == .batchedOnly {
-                        Text("There isn't room to install in one go, so MacGacha4Life will install in parts. The game can't be played until it's done.")
+                        Text("There isn't room to install in one go, so Gachapon will install in parts. The game can't be played until it's done.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -132,7 +132,7 @@ struct InstallSheet: View {
             do {
                 let value: GameEstimate
                 #if DEBUG
-                if UserDefaults.standard.string(forKey: "MacGachaDebugSpace") == "held" {
+                if UserDefaults.standard.string(forKey: "GachaponDebugSpace") == "held" {
                     value = GameEstimate(download: 146_000_000_000, diskWhole: 151_000_000_000,
                         diskMinimum: 150_000_000_000, available: 88_000_000_000, purgeable: 221_000_000_000)
                 } else {
@@ -195,7 +195,7 @@ struct InstallSheet: View {
         Button("Use an Existing Installation…") { pickMode = .existing; picking = true }
         .buttonStyle(.mgSecondary)
             .disabled(voices.isEmpty || blocked)
-            .help("Choose a folder that already has \(game.name). MacGacha4Life checks it and downloads only what's missing.")
+            .help("Choose a folder that already has \(game.name). Gachapon checks it and downloads only what's missing.")
     }
 
     @ViewBuilder private var sheetButtons: some View {

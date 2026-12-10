@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import AppKit
 import DownloadEngine
 import GameLibrary
@@ -8,14 +8,13 @@ import LauncherCore
 import RuntimeManager
 import SwiftUI
 
-/// Every runtime MacGacha4Life manages, as native grouped-Form sections: what each game needs,
+/// Every runtime Gachapon manages, as native grouped-Form sections: what each game needs,
 /// the runtime families it can pick from, and the disk space installed versions hold.
 struct DependenciesView: View {
     @Environment(AppModel.self) private var model
     /// Opens a game's setup sheet, which lists what it needs and asks for Apple's terms when they apply.
     let setUp: (String) -> Void
 
-    @State private var width: CGFloat = 1200
 
     var body: some View {
         Group {
@@ -25,31 +24,15 @@ struct DependenciesView: View {
             } else {
                 VStack(alignment: .leading, spacing: 16) {
                     gamesSection
-                    if width >= 1180 {
-                        // Two balanced columns: Runtimes + Storage left (narrow;
-                        // its names are short), Compatibility + Extras right.
-                        // Below ~1180 pt a second column cannot host the trailing
-                        // columns without truncating titles, so rows go full width.
-                        HStack(alignment: .top, spacing: 0) {
-                            Form {
-                                categorySections(in: [.runtimes])
-                                StorageSection()
-                            }
-                            .formStyle(.grouped)
-                            .frame(width: 560)
-                            Form {
-                                categorySections(in: [.compatibility, .extras])
-                            }
-                            .formStyle(.grouped)
-                        }
-                    } else {
-                        Form {
-                            categorySections(in: RuntimeCategory.allCases)
-                            StorageSection()
-                        }
-                        .formStyle(.grouped)
+                    Form {
+                        categorySections(in: RuntimeCategory.allCases)
+                        StorageSection()
                     }
+                    .formStyle(.grouped)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
                 .themedSurface()
                 .frame(maxWidth: 1200)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -58,7 +41,6 @@ struct DependenciesView: View {
         .pageBackground()
         .navigationTitle("Dependencies")
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .toolbar {
             ToolbarItem {
                 Button("Refresh", systemImage: "arrow.clockwise") {
@@ -70,8 +52,7 @@ struct DependenciesView: View {
         }
     }
 
-    /// A full-width row of equal game cards above the two columns; the cards
-    /// stack into full-width rows below 1000 pt of width.
+    /// The game cards above the dependency columns.
     private var gamesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
@@ -84,14 +65,9 @@ struct DependenciesView: View {
                 }
             }
             .padding(.horizontal, 4)
-            if width >= 1100 {
-                HStack(spacing: 16) {
-                    ForEach(model.visibleGames) { game in GameSetupCard(game: game, setUp: setUp) }
-                }
-            } else {
-                VStack(spacing: 10) {
-                    ForEach(model.visibleGames) { game in GameSetupCard(game: game, setUp: setUp) }
-                }
+            // Equal cards that wrap: four across on wide windows, two or one when narrow.
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 12)], spacing: 12) {
+                ForEach(model.visibleGames) { game in GameSetupCard(game: game, setUp: setUp) }
             }
         }
     }
@@ -144,10 +120,12 @@ private struct GameSetupCard: View {
                         RoundedRectangle(cornerRadius: 7, style: .continuous).fill(game.tint.opacity(0.25))
                     }
                 }
-                .frame(width: 28, height: 28)
-                .clipShape(.rect(cornerRadius: 7, style: .continuous))
-                .accessibilityHidden(true)
-                Text(game.name).font(.callout.weight(.semibold)).lineLimit(1)
+                .frame(width: 40, height: 40)
+                .clipShape(.rect(cornerRadius: 10, style: .continuous))
+                .padding(3)
+                .glassEffect(.regular, in: .rect(cornerRadius: 13, style: .continuous))
+                .help(game.name)
+                .accessibilityLabel(game.name)
                 Spacer(minLength: 8)
                 trailing(plan: plan)
             }
@@ -305,7 +283,8 @@ private struct DependencyGroupRow: View {
                 case "bundle-d3dmetal": return model.launchSettings(for: game.id).backend == .d3dmetal
                 case "component-jadeite": return family == .starrail
                 case "component-genshinFps": return family == .genshin
-                case "component-steamShim", "component-crypt32Fix", "component-surroundAudio": return family != .starrail
+                case "component-surroundAudio": return family == .genshin
+                case "component-steamShim", "component-crypt32Fix": return family != .starrail
                 default: return false
                 }
             }
@@ -522,7 +501,7 @@ private struct ActiveVersionLine: View {
         }
         .labelStyle(TintedIconLabelStyle(tint: pinned ? .orange : .green))
         .help(pinned
-            ? Text(verbatim: String(localized: "Pinned. MacGacha4Life keeps this version even when a newer one is recommended.") + " " + DependencyText.source(row))
+            ? Text(verbatim: String(localized: "Pinned. Gachapon keeps this version even when a newer one is recommended.") + " " + DependencyText.source(row))
             : Text(verbatim: DependencyText.source(row)))
         .detailStyle()
     }

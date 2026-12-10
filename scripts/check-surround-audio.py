@@ -1,6 +1,6 @@
 #!/usr/bin/env -S python3 -I
 # SPDX-License-Identifier: GPL-3.0-only
-# MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+# Gachapon — see LICENSE and NOTICE.
 """Inspect and load the built module using an abort-only synthetic ntdll, never Wine."""
 import hashlib
 from pathlib import Path

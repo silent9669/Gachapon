@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Launch
 import LauncherCore
 import RuntimeManager
@@ -10,6 +10,8 @@ import SwiftUI
 struct GameSettingsSections: View {
     @Environment(AppModel.self) private var model
     let game: LauncherGame
+    /// Settings → Games edits one set for every game: shared fields are copied to each visible game.
+    var applyToAll = false
 
     @State private var showsFpsRisk = false
     @State private var customFpsTarget = false
@@ -19,7 +21,17 @@ struct GameSettingsSections: View {
         Binding(
             get: { model.launchSettings(for: game.id) },
             set: { newValue in
-                do { try model.saveLaunchSettings(newValue, for: game.id) } catch { model.show(error) }
+                do {
+                    try model.saveLaunchSettings(newValue, for: game.id)
+                    guard applyToAll else { return }
+                    for other in model.visibleGames where other.id != game.id {
+                        var value = model.launchSettings(for: other.id)
+                        value.backend = newValue.backend; value.frameLimit = newValue.frameLimit
+                        value.retina = newValue.retina; value.metalHUD = newValue.metalHUD
+                        value.compatibilityPatches = newValue.compatibilityPatches; value.display = newValue.display
+                        try model.saveLaunchSettings(value, for: other.id)
+                    }
+                } catch { model.show(error) }
             }
         )
     }
@@ -157,7 +169,7 @@ struct GameSettingsSections: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-        StripPanel(title: "Settings") {
+        StripPanel(title: applyToAll ? nil : "Settings") {
             PanelContent(height: 26) {
                 LoadSummary(estimate: PerformanceEstimate.estimate(settings.wrappedValue, mac: mac, genshinTarget: genshinTarget), compact: true)
             }
@@ -206,7 +218,7 @@ struct GameSettingsSections: View {
                     settings.frameLimit.wrappedValue = limits[(index + 1) % limits.count]
                 }
             }
-            if model.offersGenshinFps(for: game.id), genshinFpsUnlock.wrappedValue {
+            if !applyToAll, model.offersGenshinFps(for: game.id), genshinFpsUnlock.wrappedValue {
                 PanelRow(height: 28) {
                     Text("Target")
                 } control: {
@@ -249,11 +261,11 @@ struct GameSettingsSections: View {
                     .fixedSize()
                 }
             }
-            perGameToggle
+            if !applyToAll { perGameToggle }
             toggleRow("Retina resolution", settings.wrappedValue.retina ? PerformanceEstimate.retinaLevel(mac: mac) : .light,
                 isOn: settings.retina)
             toggleRow("Performance overlay", .light, isOn: settings.metalHUD)
-            if model.offersSurround(for: game.id) {
+            if !applyToAll, model.offersSurround(for: game.id) {
                 toggleRow("Surround sound", .light, isOn: settings.surroundSound)
             }
             PanelRow(hairline: false) {
@@ -269,7 +281,7 @@ struct GameSettingsSections: View {
             }
         }
         // The only note the page keeps: HoYoverse may treat the FPS helper as third-party.
-        if model.offersGenshinFps(for: game.id) {
+        if !applyToAll, model.offersGenshinFps(for: game.id) {
             Text("Loads a small helper into the game that raises its 60 FPS limit. HoYoverse may treat it as a third-party tool, so use it at your own risk.")
                 .font(.caption)
                 .foregroundStyle(.secondary)

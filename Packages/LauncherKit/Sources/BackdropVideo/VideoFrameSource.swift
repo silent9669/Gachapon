@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Dispatch
 import CoreMedia
@@ -22,7 +22,7 @@ extension VP9Decoder: BackdropDecoding {}
 /// Only control flags and metrics cross that queue. Surfaces are immutable.
 package final class VideoFrameSource: BackdropFrameSource, Sendable {
     package static let capacity = 4
-    private static let queue = DispatchQueue(label: "com.lo7ted.macgacha.backdrop-decoder", qos: .userInitiated)
+    private static let queue = DispatchQueue(label: "com.silent9669.gachapon.backdrop-decoder", qos: .userInitiated)
     private struct Control { var paused = false; var stopped = false }
     private let control = Mutex(Control())
     private let metrics = Mutex((queued: 0, peak: 0))

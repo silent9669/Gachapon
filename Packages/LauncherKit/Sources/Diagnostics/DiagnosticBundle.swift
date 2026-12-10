@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Darwin
 import Foundation
 import LauncherCore
@@ -225,7 +225,7 @@ public struct DiagnosticBundle: Sendable {
                 let isSession = sessions.contains(name)
                 guard isEventLog(name) || isSession else {
                     report.skippedFiles += 1
-                    report.note(name, reason: "not a MacGacha event log")
+                    report.note(name, reason: "not a Gachapon event log")
                     continue
                 }
                 guard count < Self.logLimit, totalBytes < logsLimit else {

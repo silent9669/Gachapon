@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-only
-# MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+# Gachapon — see LICENSE and NOTICE.
 # Checks that a built app can load its embedded frameworks under its own code-signing rules.
 # codesign --verify only checks signature integrity; library validation is decided by dyld at
 # launch. A probe signed like the app (same identity, flags and entitlements) dlopens each
 # framework, so a release that would crash at launch fails here instead.
-# Usage: scripts/check-app-loads.sh <path/to/MacGacha.app>
+# Usage: scripts/check-app-loads.sh <path/to/Gachapon.app>
 set -euo pipefail
 
 app="${1:?usage: scripts/check-app-loads.sh <app>}"

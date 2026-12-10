@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import SwiftUI
 
 /// Why Rosetta 2 is needed and one button that hands the install to macOS's own prompt.
@@ -30,11 +30,11 @@ struct RosettaSheet: View {
                     } else if waiting {
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             ProgressView().controlSize(.small)
-                            Text("macOS asks whether to install Rosetta. Click Install in that window and accept Apple's license; MacGacha4Life continues on its own.")
+                            Text("macOS asks whether to install Rosetta. Click Install in that window and accept Apple's license; Gachapon continues on its own.")
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     } else {
-                        Label("macOS shows its own window to install Rosetta and may ask for your Mac password. MacGacha4Life never sees it.", systemImage: "info.circle")
+                        Label("macOS shows its own window to install Rosetta and may ask for your Mac password. Gachapon never sees it.", systemImage: "info.circle")
                     }
                 } footer: {
                     if waiting {

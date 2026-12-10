@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 
 /// The controller the player uses. PlayStation keeps a DualSense a native pad, so games
 /// show PlayStation buttons. Xbox shows the pad to games as an XInput pad through Wine's

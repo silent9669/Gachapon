@@ -2,11 +2,11 @@
 set -euo pipefail
 
 header1='// SPDX-License-Identifier: GPL-3.0-only'
-header2='// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).'
+header2='// Gachapon — see LICENSE and NOTICE.'
 failed=0
 file_count=0
 
-for dir in App Packages MacGachaTests; do
+for dir in App Packages GachaponTests; do
   if [[ ! -d "$dir" ]]; then
     printf 'error: required source directory is missing: %s\n' "$dir" >&2
     exit 1
@@ -16,7 +16,7 @@ done
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 
-if ! find App Packages MacGachaTests -type f -name '*.swift' -not -path '*/.build/*' \
+if ! find App Packages GachaponTests -type f -name '*.swift' -not -path '*/.build/*' \
   -not -path '*/Sources/CZstd/*' -not -path '*/Sources/CHDiffPatch/vendor/*' -print0 > "$tmp"; then
   printf 'error: failed to enumerate Swift files under App/ and Packages/\n' >&2
   exit 1

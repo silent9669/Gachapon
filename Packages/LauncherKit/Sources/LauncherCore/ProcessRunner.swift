@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Darwin
 import Dispatch
 import Foundation
@@ -144,7 +144,7 @@ private final class ProcessPipeReader: Sendable {
             throw LauncherError.io("Configuring process output: \(String(cString: strerror(error)))")
         }
         self.handle = handle
-        queue = DispatchQueue(label: "com.lo7ted.macgacha.process-output")
+        queue = DispatchQueue(label: "com.silent9669.gachapon.process-output")
         source = DispatchSource.makeReadSource(fileDescriptor: descriptor, queue: queue)
         source.setEventHandler { [weak self] in self?.drain() }
         source.setCancelHandler { [weak self, handle] in

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Observation
 
@@ -136,10 +136,10 @@ extension PlayTimeStore {
         mutating func below(_ bound: Int) -> Int { Int(next() % UInt64(bound)) }
     }
 
-    /// `-MacGachaDebugStats demo`: about 120 days of fake sessions on an ephemeral store
+    /// `-GachaponDebugStats demo`: about 120 days of fake sessions on an ephemeral store
     /// that never writes, so screenshot runs can't touch real playtime.
     static func demo(now: Date = Date()) -> PlayTimeStore {
-        let store = PlayTimeStore(defaults: UserDefaults(suiteName: "MacGachaStatsDemo-\(UUID().uuidString)")!,
+        let store = PlayTimeStore(defaults: UserDefaults(suiteName: "GachaponStatsDemo-\(UUID().uuidString)")!,
             now: { now }, persists: false)
         var random = DemoRandom(seed: 0x2545F4914F6CDD1D)
         let calendar = Calendar.current

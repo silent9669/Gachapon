@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+# Gachapon — see LICENSE and NOTICE.
 """Generate a single-release Sparkle feed from a signed DMG (no network access)."""
 import argparse
 import base64
@@ -14,7 +14,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 
 SPARKLE = "http://www.andymatuschak.org/xml-namespaces/sparkle"
-RELEASES = "https://github.com/silent9669/MacGacha4Life/releases"
+RELEASES = "https://github.com/silent9669/Gachapon/releases"
 MAX_NOTES_BYTES = 64 * 1024
 
 
@@ -80,10 +80,10 @@ def make_appcast(release: str, build: str, length: int, signature: str, publishe
     ET.register_namespace("sparkle", SPARKLE)
     root = ET.Element("rss", version="2.0")
     channel = ET.SubElement(root, "channel")
-    ET.SubElement(channel, "title").text = "MacGacha Updates"
+    ET.SubElement(channel, "title").text = "Gachapon Updates"
     ET.SubElement(channel, "link").text = RELEASES
     item = ET.SubElement(channel, "item")
-    ET.SubElement(item, "title").text = f"MacGacha {release}"
+    ET.SubElement(item, "title").text = f"Gachapon {release}"
     ET.SubElement(item, f"{{{SPARKLE}}}version").text = build
     ET.SubElement(item, f"{{{SPARKLE}}}shortVersionString").text = release.split("-", 1)[0]
     ET.SubElement(item, f"{{{SPARKLE}}}minimumSystemVersion").text = "27.0"
@@ -91,7 +91,7 @@ def make_appcast(release: str, build: str, length: int, signature: str, publishe
     ET.SubElement(item, "description", {f"{{{SPARKLE}}}format": "markdown"}).text = notes
     ET.SubElement(item, f"{{{SPARKLE}}}fullReleaseNotesLink").text = RELEASES
     ET.SubElement(item, "enclosure", {
-        "url": f"{RELEASES}/download/v{release}/MacGacha4Life-{release}.dmg",
+        "url": f"{RELEASES}/download/v{release}/Gachapon-{release}.dmg",
         "length": str(length), "type": "application/octet-stream", f"{{{SPARKLE}}}edSignature": signature,
     })
     ET.indent(root)

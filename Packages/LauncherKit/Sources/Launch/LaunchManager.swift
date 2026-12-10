@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// MacGacha — https://github.com/deruta74/MacGacha — see LICENSE and NOTICE (additional term under GPL section 7(b)).
+// Gachapon — see LICENSE and NOTICE.
 import Foundation
 import LauncherCore
 import GameLibrary
@@ -61,7 +61,7 @@ public actor LaunchManager {
         var hasEnded = false
         var ready = false
         var runningAnnounced = false
-        var endOutcome = "while MacGacha was closed"
+        var endOutcome = "while Gachapon was closed"
         var restoreEntryCount = 0
         var ownedWrapper: ProcessIdentity?
         var fpsInjector: ResolvedFpsInjector?
@@ -642,9 +642,23 @@ public actor LaunchManager {
         try await persist(snapshot)
         context.session.endLogged = true
         let outcome = context.endOutcome
-        note(context, outcome == "while MacGacha was closed"
-            ? "Session ended while MacGacha was closed" : "session ended: \(outcome)")
+        note(context, outcome == "while Gachapon was closed"
+            ? "Session ended while Gachapon was closed" : "session ended: \(outcome)")
         event("Session ended", game: context.session.game, metadata: ["outcome": outcome])
+        await reportCrashes(context)
+    }
+
+    /// Surfaces the game's own Unity crash stack (module names only) in the session and event logs.
+    private func reportCrashes(_ context: Context) async {
+        guard let game = GameDefinition.find(context.session.game) else { return }
+        let prefix = context.session.prefix, since = context.session.createdAt
+        guard let reports = try? await BlockingIO.run({ try UnityCrashReport.scan(prefix: prefix, game: game, since: since) }) else { return }
+        for report in reports {
+            let stack = report.modules.prefix(6).joined(separator: " < ")
+            note(context, "game crash: \(report.folder) category=\(report.category.rawValue) stack=\(stack)")
+            event("Game crashed", game: game.id, level: .warning,
+                metadata: ["category": report.category.rawValue, "module": report.modules.first ?? "unknown"])
+        }
     }
 
     private func restored(_ context: Context, outcome: RestoreOutcome) {
