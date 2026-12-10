@@ -23,8 +23,10 @@ struct RuntimeCatalogContract: Sendable {
         }
         for component in catalog.manifest.components {
             guard component.url.map({ $0.scheme?.lowercased() == "https" }) ?? true,
+                component.patch.map({ $0.url.scheme?.lowercased() == "https" }) ?? true,
                 component.license.url.scheme?.lowercased() == "https",
-                baseline.manifest.components.contains(where: { compatibleLayout(component, $0) }) else {
+                baseline.manifest.components.contains(where: { compatibleLayout(component, $0) }),
+                component.patch.map({ $0.helperSha256 == D3DMetalLocalPatch.trustedHelper }) ?? true else {
                 throw catalogError("Unsupported component layout or URL")
             }
         }
@@ -129,8 +131,23 @@ struct RuntimeCatalogContract: Sendable {
         guard update.revision >= history.revision else { throw catalogError("Revision regression") }
         let components = try merge(history.manifest.components, update.manifest.components, id: { $0.id })
         let bundles = try merge(history.manifest.bundles, update.manifest.bundles, id: { $0.id })
-        let bindings = try merge(history.bundleBindings, update.bundleBindings, id: { $0.bundleID })
-        let helpers = try merge(history.helperBindings, update.helperBindings, id: { $0.componentID })
+        // Revision zero is app-owned compatibility, not published remote history.
+        // A baseline can promote an existing remote bundle or extend helper scope.
+        // Preserve its descriptors, but let the first validated remote metadata
+        // retain the original published bindings. Subsequent revisions are immutable.
+        let bindings: [RuntimeCatalogBundleBinding]
+        let helpers: [RuntimeCatalogHelperBinding]
+        if history.revision == 0 {
+            bindings = update.bundleBindings + history.bundleBindings.filter { old in
+                !update.bundleBindings.contains { $0.bundleID == old.bundleID }
+            }
+            helpers = update.helperBindings + history.helperBindings.filter { old in
+                !update.helperBindings.contains { $0.componentID == old.componentID }
+            }
+        } else {
+            bindings = try merge(history.bundleBindings, update.bundleBindings, id: { $0.bundleID })
+            helpers = try merge(history.helperBindings, update.helperBindings, id: { $0.componentID })
+        }
         if update.revision == history.revision {
             guard components.count == history.manifest.components.count, bundles.count == history.manifest.bundles.count,
                 bindings.count == history.bundleBindings.count, helpers.count == history.helperBindings.count,
@@ -157,7 +174,10 @@ struct RuntimeCatalogContract: Sendable {
     }
 
     private func compatibleLayout(_ component: RuntimeComponent, _ compiled: RuntimeComponent) -> Bool {
-        component.kind == compiled.kind && component.sourceMode == compiled.sourceMode && component.consent == compiled.consent
+        component.kind == compiled.kind
+            && (component.sourceMode == compiled.sourceMode
+                || (component.kind == .d3dmetal && component.sourceMode == .patchedDownload && compiled.sourceMode == .download))
+            && component.consent == compiled.consent
             && component.license.redistributable == compiled.license.redistributable
             && (component.rootPath == nil) == (compiled.rootPath == nil)
             && component.wineBinary == compiled.wineBinary
