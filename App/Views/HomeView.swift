@@ -378,6 +378,11 @@ private struct StatsColumn: View {
 
     var body: some View {
         let stats = playTime.stats(calendar: calendar)
+        Section("Today") {
+            CountUpDuration(seconds: stats.dailyTotals(days: 1).first?.seconds ?? 0)
+                .font(.title2.weight(.semibold))
+            DayTimeline(segments: stats.daySegments(), games: games)
+        }
         Section("This week") {
             LabeledContent {
                 if let trend = stats.weekTrend() {
@@ -443,5 +448,38 @@ private struct StatsColumn: View {
         } else {
             Text(verbatim: "—")
         }
+    }
+}
+
+/// Today's sessions on a 24-hour track, each coloured by its game; hour marks every six hours.
+private struct DayTimeline: View {
+    let segments: [PlayStats.DaySegment]
+    let games: [LauncherGame]
+
+    var body: some View {
+        VStack(spacing: 4) {
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(.quaternary)
+                    ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
+                        Capsule()
+                            .fill(games.first { $0.id == segment.game }?.tint ?? .accentColor)
+                            .frame(width: max(3, proxy.size.width * (segment.end - segment.start)))
+                            .offset(x: proxy.size.width * segment.start)
+                    }
+                }
+            }
+            .frame(height: 10)
+            HStack {
+                ForEach([0, 6, 12, 18], id: \.self) { hour in
+                    Text(Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: .now) ?? .now, format: .dateTime.hour())
+                    if hour != 18 { Spacer() }
+                }
+            }
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Today's play sessions"))
     }
 }

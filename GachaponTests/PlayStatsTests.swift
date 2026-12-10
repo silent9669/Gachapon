@@ -36,6 +36,12 @@ struct PlayStatsTests {
         PlayStats(sessions: sessions, now: now, calendar: calendar)
     }
 
+    @Test func daySegmentsClipToTodayAndClampAtNow() {
+        let segments = stats([session("zzz", -1, 22, 240), session("genshin", 0, 12, 600), session("starrail", -2, 9, 30)]).daySegments()
+        #expect(segments == [PlayStats.DaySegment(game: "zzz", start: 0, end: 2.0 / 24),
+            PlayStats.DaySegment(game: "genshin", start: 12.0 / 24, end: 14.5 / 24)])
+    }
+
     @Test func dailyTotalsSplitsSessionsAcrossMidnight() {
         // 22:00 yesterday to 02:00 today: two hours on each side.
         let play = PlaySession(game: "zzz", start: at(-1, 22), end: at(0, 2))
