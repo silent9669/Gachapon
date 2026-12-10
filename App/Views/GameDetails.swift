@@ -9,16 +9,14 @@ import SwiftUI
 /// One titled panel in the details strip: fixed-height rows separated by hairlines
 /// inside a shared themed surface, so settings, playtime and version read as one family.
 struct StripPanel<Content: View>: View {
-    let title: LocalizedStringKey?
+    let title: LocalizedStringKey
     @ViewBuilder var content: () -> Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let title {
-                Text(title)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-            }
+            Text(title)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
             VStack(spacing: 0, content: content)
                 .themedCard(radius: 12)
         }
