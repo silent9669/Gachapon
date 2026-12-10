@@ -73,15 +73,14 @@ struct SupportView: View {
         Group {
             if width >= 1000 {
                 HStack(alignment: .top, spacing: 0) {
-                    Form { linksSection }
-                        .formStyle(.grouped)
-                        .frame(width: 420)
+                    ScrollView { actions.padding(20) }
+                        .frame(width: 400)
                     Form { checklistSection }
                         .formStyle(.grouped)
                 }
             } else {
                 Form {
-                    linksSection
+                    Section { actions }
                     checklistSection
                 }
                 .formStyle(.grouped)
@@ -99,26 +98,29 @@ struct SupportView: View {
         }
     }
 
-    private var linksSection: some View {
-        Section {
-            WebLink(title: "Search the Web", symbol: "magnifyingglass", url: searchURL)
-            WebLink(title: "Known Issues", symbol: "exclamationmark.bubble", url: issuesURL)
-            WebLink(title: "Report a Problem", symbol: "square.and.pencil", url: reportURL)
-            Button {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(systemInfo, forType: .string)
-                copied = true
-            } label: {
-                HStack {
-                    Label("Copy System Info", systemImage: "doc.on.doc")
-                    Spacer()
-                    if copied { Image(systemName: "checkmark").foregroundStyle(.green).accessibilityHidden(true) }
+    /// The game's avatar over four glass action tiles.
+    private var actions: some View {
+        VStack(spacing: 16) {
+            GameAvatarTile(game: game, art: model.gameArt[game.id], size: 72) {}
+                .allowsHitTesting(false)
+                .accessibilityLabel(game.name)
+            GlassEffectContainer(spacing: 10) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    HelpTile(title: "Search the Web", symbol: "magnifyingglass") { open(searchURL) }
+                    HelpTile(title: "Known Issues", symbol: "exclamationmark.bubble") { open(issuesURL) }
+                    HelpTile(title: "Report a Problem", symbol: "square.and.pencil") { open(reportURL) }
+                    HelpTile(title: "Copy System Info", symbol: copied ? "checkmark" : "doc.on.doc") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(systemInfo, forType: .string)
+                        copied = true
+                    }
                 }
-                .contentShape(.rect)
             }
-            .buttonStyle(.plain)
         }
+        .frame(maxWidth: .infinity)
     }
+
+    private func open(_ url: URL?) { if let url { NSWorkspace.shared.open(url) } }
 
     private var checklistSection: some View {
         Section("Performance checklist") {
@@ -160,24 +162,28 @@ struct SupportView: View {
     }
 }
 
-private struct WebLink: View {
+/// A square Liquid Glass button: an SF Symbol over its title.
+private struct HelpTile: View {
     let title: LocalizedStringKey
     let symbol: String
-    let url: URL?
+    let action: () -> Void
 
     var body: some View {
-        Button {
-            if let url { NSWorkspace.shared.open(url) }
-        } label: {
-            HStack {
-                Label(title, systemImage: symbol)
-                Spacer()
-                Image(systemName: "arrow.up.forward").foregroundStyle(.secondary).accessibilityHidden(true)
+        Button(action: action) {
+            VStack(spacing: 8) {
+                Image(systemName: symbol)
+                    .font(.title2)
+                    .symbolRenderingMode(.hierarchical)
+                    .contentTransition(.symbolEffect(.replace))
+                Text(title)
+                    .font(.callout.weight(.medium))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
             }
+            .frame(maxWidth: .infinity, minHeight: 84)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .disabled(url == nil)
-        .accessibilityHint(Text("Opens in your browser"))
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18, style: .continuous))
     }
 }
