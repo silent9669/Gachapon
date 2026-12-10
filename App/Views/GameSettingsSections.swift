@@ -169,7 +169,7 @@ struct GameSettingsSections: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-        StripPanel(title: "Settings") {
+        StripPanel(title: applyToAll ? nil : "Settings") {
             PanelContent(height: 26) {
                 LoadSummary(estimate: PerformanceEstimate.estimate(settings.wrappedValue, mac: mac, genshinTarget: genshinTarget), compact: true)
             }

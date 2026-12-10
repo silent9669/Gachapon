@@ -89,38 +89,90 @@ private struct TodayCard: View {
     }
 }
 
-/// Each Global game's check-in and its active codes; new codes carry a dot.
+/// Pick a game by its avatar, then its codes newest first: new ones (added this week and
+/// not opened) are marked; a click opens the official redemption page with the code filled in.
 private struct CodesCard: View {
     @Environment(AppModel.self) private var model
+    @State private var selectedID: String?
+
+    private var games: [(LauncherGame, GameDefinition)] {
+        model.visibleGames.compactMap { game in
+            GameDefinition.find(game.id).flatMap { GameLinks.redeem($0) == nil ? nil : (game, $0) }
+        }
+    }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(model.visibleGames) { game in
-                    if let definition = GameDefinition.find(game.id), let checkIn = GameLinks.checkIn(definition) {
-                        let codes = model.redeemCodes.codes[definition.family] ?? []
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack(spacing: 8) {
-                                GameAvatar(game: game, art: model.gameArt[game.id], size: 24)
-                                    .help(game.name)
-                                    .accessibilityLabel(game.name)
-                                Spacer()
-                                Button("Daily Check-In", systemImage: "calendar.badge.checkmark") { NSWorkspace.shared.open(checkIn) }
-                                    .buttonStyle(.glass)
-                                    .controlSize(.small)
-                            }
-                            if !codes.isEmpty {
-                                CodeChips(codes: codes, isNew: model.redeemCodes.isNew) { code in
-                                    model.redeemCodes.markSeen(code)
-                                    if let url = GameLinks.redeem(definition, code: code) { NSWorkspace.shared.open(url) }
+        let games = games
+        if let (game, definition) = games.first(where: { $0.0.id == selectedID }) ?? games.first {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    ForEach(games, id: \.0.id) { candidate, family in
+                        Button { selectedID = candidate.id } label: {
+                            GameAvatar(game: candidate, art: model.gameArt[candidate.id], size: 28)
+                                .opacity(candidate.id == game.id ? 1 : 0.45)
+                                .overlay(alignment: .topTrailing) {
+                                    let count = model.redeemCodes.newCount(family.family)
+                                    if count > 0 {
+                                        Text(count, format: .number).font(.caption2.bold()).foregroundStyle(.white)
+                                            .padding(.horizontal, 4).background(.orange, in: .capsule).offset(x: 5, y: -5)
+                                    }
                                 }
+                        }
+                        .buttonStyle(.plain)
+                        .help(candidate.name)
+                        .accessibilityLabel(candidate.name)
+                    }
+                    Spacer()
+                    if let url = GameLinks.checkIn(definition) {
+                        Button("Daily Check-In", systemImage: "calendar.badge.checkmark") { NSWorkspace.shared.open(url) }
+                            .labelStyle(.iconOnly)
+                            .buttonStyle(.glass)
+                            .help("Daily Check-In")
+                    }
+                }
+                ScrollView {
+                    VStack(spacing: 6) {
+                        ForEach(model.redeemCodes.codes[definition.family] ?? [], id: \.code) { code in
+                            CodeRow(code: code, isNew: model.redeemCodes.isNew(code)) {
+                                model.redeemCodes.markSeen(code.code)
+                                if let url = GameLinks.redeem(definition, code: code.code) { NSWorkspace.shared.open(url) }
                             }
                         }
                     }
                 }
+                .scrollIndicators(.never)
             }
         }
-        .scrollIndicators(.never)
+    }
+}
+
+/// One code: a "New" mark, the code, the day it was added and a redeem arrow.
+private struct CodeRow: View {
+    let code: RedeemCode
+    let isNew: Bool
+    let redeem: () -> Void
+
+    var body: some View {
+        Button(action: redeem) {
+            HStack(spacing: 8) {
+                Text(verbatim: code.code).font(.callout.monospaced().weight(.medium)).lineLimit(1)
+                if isNew {
+                    Text("New").font(.caption2.bold()).foregroundStyle(.white)
+                        .padding(.horizontal, 6).padding(.vertical, 2).background(.orange, in: .capsule)
+                }
+                Spacer(minLength: 4)
+                if let added = code.added {
+                    Text(added, format: .dateTime.day().month(.abbreviated)).font(.caption).foregroundStyle(.secondary)
+                }
+                Image(systemName: "arrow.up.forward").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 12)
+            .frame(minHeight: 30)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .help("Redeem Code")
     }
 }
 

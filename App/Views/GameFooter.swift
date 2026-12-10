@@ -605,6 +605,7 @@ struct GameMenu: View {
     @Binding var gameSheet: GameSheet?
     @Binding var confirmingUninstall: Bool
     @Binding var confirmingPreDownloadDeletion: Bool
+    @State private var hovered: String?
 
     /// While waiting for approval only folder actions make sense; verify and voices would start new work.
     private var waitingForApproval: Bool {
@@ -663,8 +664,8 @@ struct GameMenu: View {
         }
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
-        .help(title)
         .accessibilityLabel(title)
+        .modifier(HoverName(id: symbol, label: Text(title), hovered: $hovered))
     }
 
     /// The game is launching, running or still being restored; its files must stay put.

@@ -16893,6 +16893,88 @@
         }
       }
     },
+    "New" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baru"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新着"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신규"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใหม่"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новий"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mới"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新"
+          }
+        }
+      }
+    },
     "No Game Porting Toolkit found" : {
       "localizations" : {
         "de" : {
@@ -22073,84 +22155,84 @@
         }
       }
     },
-    "Run a Shortcut such as Set Focus to turn on Do Not Disturb. Turn on the performance overlay in a game's settings to see its frame rate." : {
+    "Runs one of your Shortcuts, such as Set Focus" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Führe einen Kurzbefehl wie „Fokus festlegen“ aus, um „Nicht stören“ einzuschalten. Schalte in den Einstellungen eines Spiels das Leistungs-Overlay ein, um seine Bildrate zu sehen."
+            "value" : "Führt einen deiner Kurzbefehle aus, etwa „Fokus festlegen“"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ejecuta un atajo como «Definir modo de concentración» para activar No molestar. Activa la superposición de rendimiento en los ajustes de un juego para ver sus FPS."
+            "value" : "Ejecuta uno de tus atajos, como Definir modo de concentración"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lancez un raccourci comme « Définir le mode de concentration » pour activer Ne pas déranger. Activez l’indicateur de performances dans les réglages d’un jeu pour voir ses FPS."
+            "value" : "Lance l’un de vos raccourcis, comme Définir le mode de concentration"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jalankan Pintasan seperti Atur Fokus untuk menyalakan Jangan Ganggu. Nyalakan overlay performa di pengaturan game untuk melihat frame rate-nya."
+            "value" : "Menjalankan salah satu Pintasan Anda, seperti Atur Fokus"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「集中モードを設定」などのショートカットを実行して、おやすみモードをオンにできます。フレームレートを見るには、ゲームの設定でパフォーマンスオーバーレイをオンにします。"
+            "value" : "「集中モードを設定」など、自分のショートカットを実行します"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "집중 모드 설정 같은 단축어를 실행해 방해 금지 모드를 켤 수 있습니다. 게임 설정에서 성능 오버레이를 켜면 프레임 레이트를 볼 수 있습니다."
+            "value" : "집중 모드 설정 같은 단축어를 실행합니다"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Execute um atalho como Definir Foco para ativar o Não Perturbe. Ative a sobreposição de desempenho nos ajustes de um jogo para ver a taxa de quadros."
+            "value" : "Executa um dos seus atalhos, como Definir Foco"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запустите быструю команду, например «Задать фокусирование», чтобы включить «Не беспокоить». Включите оверлей производительности в настройках игры, чтобы видеть частоту кадров."
+            "value" : "Запускает одну из ваших быстрых команд, например «Задать фокусирование»"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เรียกใช้คำสั่งลัด เช่น ตั้งค่าโฟกัส เพื่อเปิดห้ามรบกวน เปิดโอเวอร์เลย์ประสิทธิภาพในการตั้งค่าเกมเพื่อดูอัตราเฟรม"
+            "value" : "เรียกใช้คำสั่งลัดของคุณ เช่น ตั้งค่าโฟกัส"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запустіть швидку команду, наприклад «Задати режим зосередження», щоб увімкнути «Не турбувати». Увімкніть оверлей продуктивності в параметрах гри, щоб бачити частоту кадрів."
+            "value" : "Запускає одну з ваших швидких команд, наприклад «Задати режим зосередження»"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chạy một Phím tắt như Đặt chế độ tập trung để bật Không làm phiền. Bật lớp phủ hiệu năng trong cài đặt của trò chơi để xem tốc độ khung hình."
+            "value" : "Chạy một Phím tắt của bạn, như Đặt chế độ tập trung"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "运行“设定专注模式”等快捷指令即可打开勿扰模式。在游戏设置中打开性能叠加层即可查看帧率。"
+            "value" : "运行你的快捷指令，例如“设定专注模式”"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "執行「設定專注模式」等捷徑即可開啟勿擾模式。在遊戲設定中開啟效能疊加層即可查看影格率。"
+            "value" : "執行你的捷徑，例如「設定專注模式」"
           }
         }
       }

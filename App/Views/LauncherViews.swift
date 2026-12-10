@@ -42,27 +42,27 @@ struct TopBar: View {
     @Environment(AppModel.self) private var model
     @Binding var page: Page
     @Namespace private var namespace
+    @State private var hovered: String?
 
     var body: some View {
         GlassEffectContainer(spacing: 8) {
             HStack(spacing: 2) {
-                item(.home, id: "rail-home", label: "Home") { symbol("house") }
+                item(.home, id: "rail-home", label: Text("Home")) { symbol("house") }
                 separator
                 ForEach(model.visibleGames) { game in
-                    item(.game(game.id), id: "rail-\(game.id)", label: LocalizedStringKey(game.name)) {
+                    item(.game(game.id), id: "rail-\(game.id)", label: Text(verbatim: game.name)) {
                         GameAvatar(game: game, art: model.gameArt[game.id], size: 34)
                             .overlay(alignment: .bottomTrailing) { RailBadgeView(badge: badge(for: game)).offset(x: 3, y: 3) }
                     }
-                    .help(Text(verbatim: help(for: game)))
                 }
                 separator
-                item(.tool(.play), id: "rail-tool-slider", label: "Play Settings") { symbol("slider.horizontal.3") }
-                item(.tool(.dependencies), id: "rail-tool-shippingbox", label: "Dependencies") { symbol("shippingbox") }
-                item(.tool(.support), id: "rail-tool-lifepreserver", label: "Help & Performance") { symbol("lifepreserver") }
-                item(.tool(.diagnostics), id: "rail-tool-stethoscope", label: "Diagnostics") { symbol("stethoscope") }
+                item(.tool(.play), id: "rail-tool-slider", label: Text("Play Settings")) { symbol("slider.horizontal.3") }
+                item(.tool(.dependencies), id: "rail-tool-shippingbox", label: Text("Dependencies")) { symbol("shippingbox") }
+                item(.tool(.support), id: "rail-tool-lifepreserver", label: Text("Help & Performance")) { symbol("lifepreserver") }
+                item(.tool(.diagnostics), id: "rail-tool-stethoscope", label: Text("Diagnostics")) { symbol("stethoscope") }
                 SettingsLink { symbol("gearshape").frame(width: 50, height: 46).contentShape(.rect) }
                     .buttonStyle(.plain)
-                    .help("Settings")
+                    .modifier(HoverName(id: "settings", label: Text("Settings"), hovered: $hovered))
             }
             .padding(6)
             .glassEffect(.regular, in: .capsule)
@@ -79,7 +79,7 @@ struct TopBar: View {
         Image(systemName: name).font(.system(size: 19, weight: .medium)).symbolRenderingMode(.hierarchical)
     }
 
-    private func item<Icon: View>(_ target: Page, id: String, label: LocalizedStringKey, @ViewBuilder icon: () -> Icon) -> some View {
+    private func item<Icon: View>(_ target: Page, id: String, label: Text, @ViewBuilder icon: () -> Icon) -> some View {
         let selected = page == target
         return Button { page = target } label: {
             icon()
@@ -98,12 +98,7 @@ struct TopBar: View {
         .gamepadTarget(id) { page = target }
         .accessibilityLabel(label)
         .accessibilityAddTraits(selected ? .isSelected : [])
-        .help(label)
-    }
-
-    private func help(for game: LauncherGame) -> String {
-        let subtitle = model.statusSubtitle(for: game)
-        return subtitle.map { "\(game.name) — \($0)" } ?? game.name
+        .modifier(HoverName(id: id, label: label, hovered: $hovered))
     }
 
     private var shortcuts: some View {
@@ -131,6 +126,34 @@ struct TopBar: View {
         if state?.activity != nil { return .busy(nil) }
         if case .updateAvailable = state?.status { return .update }
         return .none
+    }
+}
+
+/// The item's name on a small glass capsule above it while the pointer rests on it.
+struct HoverName: ViewModifier {
+    let id: String
+    let label: Text
+    @Binding var hovered: String?
+
+    func body(content: Content) -> some View {
+        content
+            .onHover { inside in
+                if inside { hovered = id } else if hovered == id { hovered = nil }
+            }
+            .overlay(alignment: .top) {
+                if hovered == id {
+                    label
+                        .font(.callout.weight(.medium))
+                        .fixedSize()
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .glassEffect(.regular, in: .capsule)
+                        .offset(y: -44)
+                        .transition(.opacity.combined(with: .offset(y: 6)))
+                        .allowsHitTesting(false)
+                }
+            }
+            .animation(.easeOut(duration: 0.15), value: hovered == id)
     }
 }
 

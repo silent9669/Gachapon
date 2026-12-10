@@ -47,6 +47,8 @@ struct RootView: View {
     /// Narrow windows drop the events card and the quick facts, so the art and the action card stay clear.
     @State private var pageWidth: CGFloat = 1000
     private var compact: Bool { pageWidth < 900 }
+    /// Room the floating navigation bar takes at the bottom of every page but the game's.
+    static let barClearance: CGFloat = 84
 
     /// Games playing right now, for playtime.
     private var liveGames: Set<String> {
@@ -185,10 +187,11 @@ struct RootView: View {
         switch page {
         case .home:
             HomeView(page: $page, images: images)
+                .safeAreaPadding(.bottom, Self.barClearance)
         case .game:
             gamePage
         case .tool(let tool):
-            NavigationStack { toolPage(tool) }
+            NavigationStack { toolPage(tool).safeAreaPadding(.bottom, Self.barClearance) }
         }
     }
 
@@ -212,11 +215,10 @@ struct RootView: View {
                 .opacity(0)
                 .allowsHitTesting(false)
         }
-        // The navigation bar floats at the bottom like a console's home row.
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        // The navigation bar floats over every page like a console's home row.
+        .overlay(alignment: .bottom) {
             TopBar(page: $page)
                 .padding(.bottom, 14)
-                .padding(.top, 8)
         }
         .environment(playTime)
         .motionAnimation(.smooth(duration: 0.25), value: page)
