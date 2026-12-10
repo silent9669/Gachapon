@@ -48,8 +48,11 @@ struct DependenciesView: View {
                             StorageSection()
                         }
                         .formStyle(.grouped)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
                 .themedSurface()
                 .frame(maxWidth: 1200)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -70,8 +73,7 @@ struct DependenciesView: View {
         }
     }
 
-    /// A full-width row of equal game cards above the two columns; the cards
-    /// stack into full-width rows below 1000 pt of width.
+    /// The game cards above the dependency columns.
     private var gamesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
@@ -84,14 +86,9 @@ struct DependenciesView: View {
                 }
             }
             .padding(.horizontal, 4)
-            if width >= 1100 {
-                HStack(spacing: 16) {
-                    ForEach(model.visibleGames) { game in GameSetupCard(game: game, setUp: setUp) }
-                }
-            } else {
-                VStack(spacing: 10) {
-                    ForEach(model.visibleGames) { game in GameSetupCard(game: game, setUp: setUp) }
-                }
+            // Equal cards that wrap: four across on wide windows, two or one when narrow.
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 12)], spacing: 12) {
+                ForEach(model.visibleGames) { game in GameSetupCard(game: game, setUp: setUp) }
             }
         }
     }
