@@ -227,6 +227,8 @@ final class AppModel {
     var runtimeConsentAccepted: [String: Bool] = [:]
     @ObservationIgnored var runtimeConsentRevision = UUID()
     @ObservationIgnored var runtimeSetupChains: [String: RuntimeSetupChain] = [:]
+    /// Games whose Set Up & Play continues into Play once their setup chain finishes.
+    @ObservationIgnored var playAfterSetup: Set<String> = []
     @ObservationIgnored var runtimeSetupOwnedItems: Set<String> = []
     @ObservationIgnored var runtimeSetupUpdateScheduled = false
     @ObservationIgnored private var importRuntimeBundle: RuntimeBundle?

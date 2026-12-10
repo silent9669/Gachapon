@@ -150,6 +150,30 @@ import Launch
         #expect(model.runtimeSetupPlan(for: "genshin") == nil)
     }
 
+    @Test func setUpAndPlayStartsTheGameOnlyAfterTheChainSucceeds() async throws {
+        let (model, fake, manifest) = try fixture("genshin")
+        let plan = try #require(model.runtimeSetupPlan(for: "genshin"))
+        var events = fake.installEvents.stream.makeAsyncIterator()
+        model.setUpAndPlay("genshin")
+        #expect(model.playAfterSetup == ["genshin"])
+        for item in plan.items {
+            #expect(await events.next() == item.id)
+            #expect(model.launchStates["genshin"] == nil)
+            try complete(item.id, fake: fake, manifest: manifest)
+        }
+        try await setupWait { model.launchStates["genshin"] != nil }
+        #expect(model.playAfterSetup.isEmpty)
+    }
+
+    @Test func cancellingSetUpAndPlayNeverPlays() async throws {
+        let (model, fake, _) = try fixture("genshin")
+        var events = fake.installEvents.stream.makeAsyncIterator()
+        model.setUpAndPlay("genshin")
+        _ = await events.next()
+        model.cancelRuntimeSetup(for: "genshin")
+        #expect(model.playAfterSetup.isEmpty && model.launchStates["genshin"] == nil)
+    }
+
     @Test(arguments: [true, false])
     func consentAcceptanceContinuesAndDeclineCancels(accept: Bool) async throws {
         let (model, fake, manifest) = try fixture("genshin", backend: .d3dmetal, patches: false)

@@ -382,9 +382,9 @@ struct PrimaryActionButton: View {
             if case .installing(let item, let step, let total, let fraction) = model.runtimeSetupProgress[game.id] {
                 setupProgress(item: item, step: step, total: total, fraction: fraction)
             } else {
-                prominent("Set Up…", alwaysEnabled: true) {
+                prominent("Set Up & Play", alwaysEnabled: true) {
                     model.dismissRuntimeSetupFailure(for: game.id)
-                    gameSheet = .setup(game.id)
+                    model.setUpAndPlay(game.id)
                 }
             }
         case .needsRosetta:
