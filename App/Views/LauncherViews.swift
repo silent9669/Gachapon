@@ -82,19 +82,24 @@ struct TopBar: View {
     private func item<Icon: View>(_ target: Page, id: String, label: Text, @ViewBuilder icon: () -> Icon) -> some View {
         let selected = page == target
         return Button { page = target } label: {
+            // PlayStation-style focus: the chosen item grows and glows, a white bar slides under it.
             icon()
                 .symbolVariant(selected ? .fill : .none)
+                .scaleEffect(selected ? 1.14 : 1)
+                .shadow(color: .white.opacity(selected ? 0.35 : 0), radius: 8)
+                .opacity(selected ? 1 : 0.7)
                 .frame(width: 58, height: 52)
+                .overlay(alignment: .bottom) {
+                    if selected {
+                        Capsule().fill(.white).frame(width: 22, height: 3)
+                            .matchedGeometryEffect(id: "selection", in: namespace)
+                            .offset(y: 4)
+                    }
+                }
                 .contentShape(.capsule)
+                .animation(.spring(duration: 0.35, bounce: 0.3), value: selected)
         }
         .buttonStyle(.plain)
-        .background {
-            if selected {
-                Capsule().fill(.clear)
-                    .glassEffect(.regular.tint(.accentColor.opacity(0.4)).interactive(), in: .capsule)
-                    .glassEffectID("selection", in: namespace)
-            }
-        }
         .gamepadTarget(id) { page = target }
         .accessibilityLabel(label)
         .accessibilityAddTraits(selected ? .isSelected : [])

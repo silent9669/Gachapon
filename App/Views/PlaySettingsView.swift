@@ -101,13 +101,23 @@ private struct GraphicsCard: View {
     }
 }
 
-/// Each game's own settings (frame-rate unlock, DirectX 12, surround) behind its avatar.
+/// Options only one game has (frame-rate unlock, DirectX 12, surround, display) behind its avatar;
+/// graphics and frame limit above apply to every game, so nothing here overrides them.
 private struct PerGameCard: View {
     @Environment(AppModel.self) private var model
     @State private var editing: LauncherGame?
 
+    private func extras(_ game: LauncherGame, _ settings: LaunchSettings) -> String {
+        var parts: [String] = []
+        if settings.directX12 { parts.append("DirectX 12") }
+        if settings.unlockFPS { parts.append("\(settings.unlockTarget) FPS") }
+        if model.genshinFpsUnlock(for: game.id) { parts.append("\(model.genshinFpsTarget(for: game.id)) FPS") }
+        if settings.surroundSound && model.offersSurround(for: game.id) { parts.append(String(localized: "Surround sound")) }
+        return parts.isEmpty ? "—" : parts.joined(separator: " · ")
+    }
+
     var body: some View {
-        SettingsCard("Per-Game Settings", symbol: "slider.horizontal.below.square.and.square.filled") {
+        SettingsCard("Game Extras", symbol: "slider.horizontal.below.square.and.square.filled") {
             HStack(spacing: 16) {
                 ForEach(model.visibleGames) { game in
                     let settings = model.launchSettings(for: game.id)
@@ -115,9 +125,8 @@ private struct PerGameCard: View {
                         VStack(spacing: 10) {
                             GameAvatar(game: game, art: model.gameArt[game.id], size: 56)
                             Text(game.name).font(.callout.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                            Text(verbatim: [settings.backend == .d3dmetal ? "D3DMetal" : "DXMT",
-                                settings.frameLimit.map { "\($0) FPS" }].compactMap { $0 }.joined(separator: " · "))
-                                .font(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: extras(game, settings))
+                                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
                         .padding(14)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -132,7 +141,7 @@ private struct PerGameCard: View {
         }
         .sheet(item: $editing) { game in
             VStack(alignment: .trailing, spacing: 12) {
-                GameSettingsSections(game: game)
+                GameSettingsSections(game: game, gameSpecificOnly: true)
                 Button("Done") { editing = nil }.keyboardShortcut(.defaultAction)
             }
             .padding(20)
