@@ -154,14 +154,13 @@ struct GameFooter: View {
         animated ? Text("Show a still background") : Text("Show the animated background")
     }
 
-    /// HoYoPlay's art already carries the game's logo and event title, so the name
+    /// HoYoPlay's art already carries the game's logo and event title, so the avatar
     /// is drawn only over the fallback tint.
     @ViewBuilder private var title: some View {
         if art?.background == nil {
-            Text(game.name)
-                .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.45), radius: 6)
+            GameAvatarTile(game: game, art: art, size: 88) {}
+                .allowsHitTesting(false)
+                .accessibilityLabel(game.name)
         }
     }
 
