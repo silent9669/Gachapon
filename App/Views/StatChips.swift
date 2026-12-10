@@ -20,17 +20,18 @@ struct StatChips: View {
     var body: some View {
         let settings = model.launchSettings(for: game.id)
         if installed {
-            HStack(spacing: 10) {
-                chip("cpu") { Text(verbatim: settings.backend == .d3dmetal ? "D3DMetal" : "DXMT") }
-                chip("speedometer") {
-                    if settings.unlockFPS { Text(settings.unlockTarget, format: .number) }
-                    else if let limit = settings.frameLimit { Text(limit, format: .number) } else { Text("Off") }
+            GlassEffectContainer(spacing: 6) {
+                HStack(spacing: 6) {
+                    chip("cpu", tint: .blue) { Text(verbatim: settings.backend == .d3dmetal ? "D3DMetal" : "DXMT") }
+                    chip("speedometer", tint: .orange) {
+                        if settings.unlockFPS { Text(settings.unlockTarget, format: .number) }
+                        else if let limit = settings.frameLimit { Text(limit, format: .number) } else { Text("Off") }
+                    }
+                    if model.gameModeEnabled { chip("gamecontroller.fill", tint: .green) { EmptyView() }.help("Game Mode for games") }
+                    if let name = gamepad.controllerName { chip(Self.symbol(for: name), tint: .purple) { EmptyView() }.help(Text(verbatim: name)) }
+                    if settings.metalHUD { chip("chart.xyaxis.line", tint: .pink) { EmptyView() }.help("Performance overlay") }
                 }
-                if model.gameModeEnabled { chip("gamecontroller.fill") { EmptyView() }.help("Game Mode for games") }
-                if let name = gamepad.controllerName { chip(Self.symbol(for: name)) { EmptyView() }.help(Text(verbatim: name)) }
-                if settings.metalHUD { chip("chart.xyaxis.line") { EmptyView() }.help("Performance overlay") }
             }
-            .foregroundStyle(.secondary)
         }
     }
 
@@ -43,11 +44,20 @@ struct StatChips: View {
         return "gamecontroller"
     }
 
-    private func chip<V: View>(_ symbol: String, @ViewBuilder _ value: () -> V) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: symbol).accessibilityHidden(true)
+    /// One glass capsule per fact: a tinted symbol and its value in white.
+    private func chip<V: View>(_ symbol: String, tint: Color, @ViewBuilder _ value: () -> V) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol)
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(tint)
+                .accessibilityHidden(true)
             value()
+                .foregroundStyle(.white)
+                .monospacedDigit()
         }
-        .font(.callout.weight(.medium))
+        .font(.callout.weight(.semibold))
+        .padding(.horizontal, 12)
+        .frame(height: 30)
+        .glassEffect(.regular, in: .capsule)
     }
 }

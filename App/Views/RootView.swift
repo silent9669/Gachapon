@@ -123,6 +123,7 @@ struct RootView: View {
             ToolbarItem(placement: .primaryAction) {
                 StatChips(game: game)
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 
