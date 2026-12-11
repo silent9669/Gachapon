@@ -130,6 +130,7 @@ private struct CodesCard: View {
                         .accessibilityLabel(candidate.name)
                     }
                     Spacer(minLength: 4)
+                    moreButton(codes, definition)
                     if let url = GameLinks.checkIn(definition) {
                         Button("Check In", systemImage: "calendar.badge.checkmark") { NSWorkspace.shared.open(url) }
                             .buttonStyle(.glass)
@@ -140,10 +141,19 @@ private struct CodesCard: View {
                 ForEach(codes.prefix(3), id: \.code) { code in
                     CodeRow(code: code, isNew: model.redeemCodes.isNew(code)) { redeem(code, definition) }
                 }
+                if codes.isEmpty {
+                    Text("No active codes").foregroundStyle(.secondary).font(.callout)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func moreButton(_ codes: [RedeemCode], _ definition: GameDefinition) -> some View {
                 if codes.count > 3 {
-                    Button("\(codes.count - 3) more") { showsAll = true }
-                        .buttonStyle(.borderless)
-                        .font(.callout)
+                    Button { showsAll = true } label: { Text(codes.count - 3, format: .number.sign(strategy: .always())) }
+                        .buttonStyle(.glass)
+                        .help("More codes")
+                        .controlSize(.small)
                         .popover(isPresented: $showsAll) {
                             VStack(spacing: 6) {
                                 ForEach(codes.dropFirst(3), id: \.code) { code in
@@ -153,11 +163,7 @@ private struct CodesCard: View {
                             .padding(12)
                             .frame(width: 320)
                         }
-                } else if codes.isEmpty {
-                    Text("No active codes").foregroundStyle(.secondary).font(.callout)
                 }
-            }
-        }
     }
 
     private func redeem(_ code: RedeemCode, _ definition: GameDefinition) {
