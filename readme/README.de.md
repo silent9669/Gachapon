@@ -17,20 +17,27 @@
 
 ![Play Settings](../assets/screenshots/play-settings.jpg)
 
+![Dependencies](../assets/screenshots/dependencies.jpg)
+
+![Diagnostics](../assets/screenshots/diagnostics.jpg)
+
 ## Funktionen
 
 - **Liquid Glass, alles auf einem Bildschirm.** Eine schwebende Glasleiste unten wechselt zwischen Start, deinen Spielen und den Seiten der App. Bewege den Zeiger auf eine Taste, um ihren Namen zu sehen.
-- **Start.** Oben steht dein zuletzt gespieltes Spiel: Wähle ein anderes in der Avatarreihe und drücke „Spielen“. Darunter: heutige Spielzeit, tägliche Anmeldung mit Codes und deine Serie.
+- **Start.** Ein Banner über die ganze Breite wechselt alle fünf Sekunden das Spiel; Spielen öffnet die Seite des Spiels. Darunter: heutige Spielzeit, Codes pro Spiel mit täglichem Check-in und deine Aktivität.
 - **Codes.** Neue Codes für Genshin Impact, Honkai: Star Rail und Zenless Zone Zero kommen mit Datum von Prydwen. Ein Klick öffnet die offizielle Einlöseseite mit eingetragenem Code.
-- **Eine Seite pro Spiel.** Artwork im ganzen Fenster, Glastasten für Updates, Dateiprüfung, Sprachpakete, Screenshots, HoYoLAB-Spielakte und Logs sowie „Einrichten & spielen“. Petit Planet ist dabei.
-- **Spieleinstellungen.** Grafik für alle Spiele zugleich (D3DMetal oder DXMT, Bildratenlimit, Retina, Leistungs-Overlay), Spielmodus, Controller und was dein Mac beim Spielen tut: wach bleiben, Apps ausblenden, einen Kurzbefehl ausführen.
-- **Abhängigkeiten.** Eine Seite für Wine, DXMT, D3DMetal und die Extras: Versionen, Anheften, „Alle einrichten“ und „Aufräumen“.
+- **Eine Seite pro Spiel.** Artwork im ganzen Fenster, eine kompakte Spielen-Taste und ein ⋯-Menü für Einstellungen, Updates, Dateiprüfung, Sprachpakete, Bildschirmfotos, Wunsch-/Sprung-/Signalverlauf, HoYoLAB-Einträge und Protokolle. Petit Planet ist dabei.
+- **Wunsch-, Sprung- und Signalverlauf.** Öffne den Verlauf einmal im Spiel, und Gachapon liest den gespeicherten Link und zeigt Züge, Pity und 5-Sterne pro Banner. Der Link wird nie protokolliert.
+- **Geführte Installation.** Ort, Grafik und Startoptionen, Sprachpakete und eine Übersicht mit Größe und benötigten Abhängigkeiten.
+- **Spieleinstellungen.** Game Mode, Controller, Sitzungsprotokolle und was dein Mac beim Spielen tut: wach bleiben, andere Apps und Gachapon ausblenden, einen Kurzbefehl ausführen. Die Kachel jedes Spiels öffnet seine eigenen Startoptionen (Grafik, Bildratenlimit, Retina, Overlay, Extras) und richtet ein, was noch fehlt.
+- **Abhängigkeiten.** Eine Seite für Wine, DXMT, D3DMetal und die Extras, jeweils mit einer Zeile, wofür sie da sind: Versionen, Updates (inklusive MacGachas Wine 11.22), Fixieren und Aufräumen.
 - **Themen.** Neun optionale Farbthemen, etwa Catppuccin, Tokyo Night und Dracula. Standardmäßig bleibt der Look nativ.
 - **Controller.** Gachapon erkennt deinen Controller von selbst. L1/R1 wechseln die Seite, das Steuerkreuz bewegt die Markierung, Kreuz/A drückt sie und Kreis/B führt zurück zum Start.
 - **Deine Daten bleiben lokal.** Spielzeit und Einstellungen verlassen deinen Mac nie. Sichere deine Einstellungen oder exportiere die Spielzeit als CSV.
 - **Lastabschätzung.** Ein grüner, gelber oder roter Punkt neben jeder Einstellung zeigt, wie stark sie deinen Mac fordert.
 - **Alles verwaltet.** Installation, Updates, Reparatur und Sprachpakete von den offiziellen HoYoverse-Servern, dazu Wine, DXMT und D3DMetal. Downloads lassen sich pausieren.
-- **Hilfe & Leistung.** Probleme eines Spiels im Web suchen, bekannte Probleme lesen, Fehler mit Systeminfos melden und die Einstellungen prüfen, die die Geschwindigkeit beeinflussen.
+- **Hilfe & Leistung.** Probleme eines Spiels im Web suchen, bekannte Probleme lesen, einen Fehler melden und prüfen, was die Geschwindigkeit beeinflusst, etwa eine Bildwiederholrate, die nicht durch das Bildratenlimit teilbar ist, und `/etc/hosts`-Einträge, die das Spiel blockieren.
+- **Diagnose.** Der letzte Absturz mit dem verursachenden Modul, Ereigniszähler, letzte Spielsitzungen und eine durchsuch- und filterbare Ereignisliste.
 - **Quick Play in der Menüleiste.** Während du spielst, zeigt der Launcher Standbilder und nimmt dem Spiel keine GPU-Leistung weg.
 - **Optionale Extras.** Metal-Leistungs-Overlay, Genshin-Framerate-Freischaltung und Surround-Sound. Standardmäßig alles aus.
 
