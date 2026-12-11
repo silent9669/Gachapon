@@ -9,6 +9,7 @@ import Testing
         # 0.0.0.0 globaldp-prod-os01.zenlesszonezero.com
         0.0.0.0 globaldp-prod-os01.zenlesszonezero.com dispatchosglobal.yuanshen.com # leftover
         0.0.0.0 example.com notmihoyo.com
+        0.0.0.0 log-upload-os.hoyoverse.com overseauspider.yuanshen.com
         """
     #expect(HostsCheck.redirectedHosts(in: text) == ["globaldp-prod-os01.zenlesszonezero.com", "dispatchosglobal.yuanshen.com"])
 }
