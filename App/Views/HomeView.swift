@@ -28,7 +28,7 @@ struct HomeView: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
-        .frame(maxWidth: 1240, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .frame(maxWidth: .infinity)
         .pageBackground()
         .themedSurface()
