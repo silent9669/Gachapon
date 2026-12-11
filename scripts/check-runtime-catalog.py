@@ -13,6 +13,8 @@ import urllib.parse
 import urllib.request
 
 LIMIT = 1 << 20
+WINE_1120_PROFILES = {"d3dmetal-wine11.20-gptk4.0b3", "d3dmetal-wine11.20mg1.0-gptk4.0b3"}
+WINE_1122_SURROUND_PROFILES = {"d3dmetal-wine11.22mg1.0-gptk4.0b3"}
 HELPERS = {"jadeite", "steamShim", "crypt32Fix", "surroundAudio", "genshinFps"}
 PREFIX = {"steamShim": "steam-shim", "crypt32Fix": "crypt32-fix", "surroundAudio": "surround-audio", "genshinFps": "genshin-fps-unlock"}
 
@@ -54,7 +56,9 @@ def latest_previous(candidates):
 
 def compatible_layout(component, compiled):
     return (component["kind"] == compiled["kind"]
-            and component["sourceMode"] == compiled["sourceMode"]
+            and (component["sourceMode"] == compiled["sourceMode"]
+                 or component["kind"] == "d3dmetal" and component["sourceMode"] == "patchedDownload"
+                 and compiled["sourceMode"] == "download")
             and component.get("consent") == compiled.get("consent")
             and component["license"]["redistributable"] == compiled["license"]["redistributable"]
             and (component.get("rootPath") is None) == (compiled.get("rootPath") is None)
@@ -83,13 +87,27 @@ def validate(catalog, baseline, previous=None, resume_identical=False):
         require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", version) is not None, "Unsafe version")
         require(component["id"] == PREFIX.get(kind, kind) + "-" + version, "Invalid component identity")
         require(https(component["license"]["url"]), "License URL must be HTTPS")
-        if component["sourceMode"] == "download":
+        if component["sourceMode"] in {"download", "patchedDownload"}:
             digest = component["sha256"]
             require(https(component["url"]) and digest["algorithm"] == "sha256"
                     and re.fullmatch(r"[0-9a-f]{64}", digest["hex"]) is not None, "Download must have HTTPS and SHA256")
             require(component["archive"] in {"zip", "tar.gz", "tar.xz"}, "Unsupported archive format")
             require(type(component["size"]) is int and 0 < component["size"] <= 16 << 30, "Invalid archive size")
-            require(type(component["installedSize"]) is int and component["installedSize"] >= 0, "Invalid installed size")
+            require(type(component["installedSize"]) is int and 0 <= component["installedSize"] <= 64 << 30, "Invalid installed size")
+        patch = component.get("patch")
+        require((patch is not None) == (kind == "d3dmetal" and component["sourceMode"] == "patchedDownload"),
+                "Patch archive requires patched D3DMetal download")
+        if patch is not None:
+            require(https(patch["url"]) and patch["sha256"]["algorithm"] == "sha256"
+                    and re.fullmatch(r"[0-9a-f]{64}", patch["sha256"]["hex"]) is not None,
+                    "Patch archive must have HTTPS and SHA256")
+            require(patch["archive"] in {"zip", "tar.gz", "tar.xz"}, "Unsupported patch archive format")
+            require(type(patch["size"]) is int and 0 < patch["size"] <= 16 << 30
+                    and type(patch["installedSize"]) is int and 0 <= patch["installedSize"] <= 64 << 30,
+                    "Invalid patch archive size")
+            require(patch["helperSha256"] == {"algorithm": "sha256",
+                    "hex": "efe97f47e0fa110d27402a5d064beed024df872979fc2ddcce4a4237e91477e9"},
+                    "Unsupported D3DMetal patch helper")
     for identity, bundle in bundles.items():
         profile = bindings[identity]["profileID"]
         require(profile in baseline_bundles, "Unknown compiled compatibility profile")
@@ -106,7 +124,8 @@ def validate(catalog, baseline, previous=None, resume_identical=False):
                 and len(set(binding["profileIDs"])) == len(binding["profileIDs"])
                 and all(p in baseline_bundles for p in binding["profileIDs"]), "Unknown helper profile")
         if components[identity]["kind"] in {"surroundAudio", "crypt32Fix"}:
-            require(binding["profileIDs"] == ["d3dmetal-wine11.20-gptk4.0b3"], "ABI-specific helper profile changed")
+            profiles = (WINE_1122_SURROUND_PROFILES if identity.startswith("surround-audio-wine-11.22-") else WINE_1120_PROFILES)
+            require(set(binding["profileIDs"]) <= profiles, "ABI-specific helper profile changed")
     for backend, identity in catalog["recommendedBundles"].items():
         require(identity in bundles and bundles[identity]["backend"] == backend, "Invalid bundle recommendation")
     for kind, identity in catalog["recommendedHelpers"].items():
@@ -114,8 +133,14 @@ def validate(catalog, baseline, previous=None, resume_identical=False):
     for bundle_id in catalog["recommendedBundles"].values():
         profile = bindings[bundle_id]["profileID"]
         for kind, helper_id in catalog["recommendedHelpers"].items():
-            applicable = kind not in {"surroundAudio", "crypt32Fix"} or profile == "d3dmetal-wine11.20-gptk4.0b3"
-            require(not applicable or profile in helpers[helper_id]["profileIDs"], "Incompatible recommended helper")
+            applicable = kind not in {"surroundAudio", "crypt32Fix"} or profile in WINE_1120_PROFILES or (
+                kind == "surroundAudio" and profile in WINE_1122_SURROUND_PROFILES)
+            # New compiled profiles can extend app-owned helper compatibility
+            # without rewriting immutable historical remote bindings.
+            compiled_extension = kind not in {"surroundAudio", "crypt32Fix"} and any(
+                c["id"] == helper_id and c["kind"] == kind for c in baseline["components"])
+            require(not applicable or profile in helpers[helper_id]["profileIDs"] or compiled_extension,
+                    "Incompatible recommended helper")
     for old in [baseline] + ([previous["manifest"]] if previous else []):
         for field, values in [("components", components), ("bundles", bundles)]:
             for item in old[field]: require(values.get(item["id"]) == item, "Historical identity removed or changed")
@@ -151,13 +176,14 @@ def verify_assets(catalog, baseline, previous):
     known = {c["id"]: c for c in (previous["manifest"] if previous else baseline)["components"]}
     opener = urllib.request.build_opener(HTTPSRedirect())
     for component in catalog["manifest"]["components"]:
-        if component["sourceMode"] != "download" or known.get(component["id"]) == component: continue
+        if component["sourceMode"] not in {"download", "patchedDownload"} or known.get(component["id"]) == component: continue
         if component.get("consent"):
             verify_consent_asset(component)
+            if component.get("patch"): verify_consent_asset(component["patch"])
             print("Verified release descriptor", component["id"])
             continue
         digest, count, deadline = hashlib.sha256(), 0, time.monotonic() + 1200
-        request = urllib.request.Request(component["url"], headers={"User-Agent": "Gachapon-Catalog-Validator", "Accept-Encoding": "identity"})
+        request = urllib.request.Request(component["url"], headers={"User-Agent": "MacGacha-Catalog-Validator", "Accept-Encoding": "identity"})
         with opener.open(request, timeout=30) as response:
             require(response.status == 200, "Asset request failed")
             while data := response.read(1 << 20):

@@ -211,6 +211,11 @@ struct SettingsView: View {
                     get: { model.automaticallyChecksForUpdates },
                     set: { model.automaticallyChecksForUpdates = $0 }
                 ))
+                Toggle("Download and install updates automatically", isOn: Binding(
+                    get: { model.automaticallyDownloadsUpdates },
+                    set: { model.automaticallyDownloadsUpdates = $0 }
+                ))
+                .disabled(!model.automaticallyChecksForUpdates)
                 HStack {
                     Spacer()
                     Button("Check Now") { model.checkForUpdates() }
@@ -218,7 +223,7 @@ struct SettingsView: View {
                         .disabled(!model.canCheckForUpdates)
                 }
             } footer: {
-                note("Gachapon asks before it downloads an update and waits until no game or download is running to install it.")
+                note("Gachapon checks every few hours. Automatic updates download in the background and install when you quit Gachapon; otherwise it asks first and waits until no game or download is running.")
             }
         }
         .formStyle(.grouped)

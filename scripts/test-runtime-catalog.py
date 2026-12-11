@@ -17,6 +17,17 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 class CatalogPublicationTests(unittest.TestCase):
+    def test_surround_abi_scopes_cannot_cross_wine_versions(self):
+        for identity, wrong_profile in [
+            ("surround-audio-wine-11.22-1", "d3dmetal-wine11.20mg1.0-gptk4.0b3"),
+            ("surround-audio-wine-11.20-3", "d3dmetal-wine11.22mg1.0-gptk4.0b3"),
+            ("crypt32-fix-wine-11.20-2", "d3dmetal-wine11.22mg1.0-gptk4.0b3"),
+        ]:
+            candidate = copy.deepcopy(self.catalog)
+            binding = next(b for b in candidate["helperBindings"] if b["componentID"] == identity)
+            binding["profileIDs"] = [wrong_profile]
+            with self.assertRaises(ValueError): module.validate(candidate, self.baseline)
+
     def setUp(self):
         self.catalog = json.loads((ROOT / "RuntimeCatalog/runtime-catalog.json").read_text())
         self.baseline = json.loads((ROOT / "App/Resources/runtime-manifest.json").read_text())
@@ -28,6 +39,17 @@ class CatalogPublicationTests(unittest.TestCase):
         next_catalog = copy.deepcopy(self.catalog)
         next_catalog["revision"] += 1
         module.validate(next_catalog, self.baseline, self.catalog)
+
+    def test_wine1122_upgrade_preserves_published_history_and_rejects_foreign_abi_helpers(self):
+        previous = json.loads((ROOT / 'Packages/LauncherKit/Tests/RuntimeManagerTests/Fixtures/catalog-r3.json').read_text())
+        module.validate(self.catalog, self.baseline, previous)
+        for kind in ['crypt32Fix', 'surroundAudio']:
+            candidate = copy.deepcopy(self.catalog)
+            identity = previous['recommendedHelpers'][kind]
+            binding = next(b for b in candidate['helperBindings'] if b['componentID'] == identity)
+            binding['profileIDs'].append('d3dmetal-wine11.22mg1.0-gptk4.0b3')
+            with self.assertRaisesRegex(ValueError, 'ABI-specific'):
+                module.validate(candidate, self.baseline)
 
     def test_rejects_identity_reuse_and_unknown_profile(self):
         for mutate in [lambda c: c["manifest"]["components"][0].update(size=1),
@@ -45,6 +67,17 @@ class CatalogPublicationTests(unittest.TestCase):
             component["version"] += "-new"
             component["id"] += "-new"
             mutate(component)
+            with self.assertRaises(ValueError): module.validate(candidate, self.baseline)
+
+    def test_split_d3dmetal_patch_must_keep_https_and_compiled_helper(self):
+        source = next(c for c in self.catalog["manifest"]["components"] if c["sourceMode"] == "patchedDownload")
+        for field, value in [
+            ("url", "http://example.com/patch.tar.gz"),
+            ("helperSha256", {"algorithm": "sha256", "hex": "b" * 64}),
+        ]:
+            candidate = copy.deepcopy(self.catalog)
+            component = next(c for c in candidate["manifest"]["components"] if c["id"] == source["id"])
+            component["patch"][field] = value
             with self.assertRaises(ValueError): module.validate(candidate, self.baseline)
 
     def test_history_cannot_be_dropped_or_binding_changed(self):
@@ -107,12 +140,12 @@ class CatalogPublicationTests(unittest.TestCase):
             stdout = json.dumps({"assets": [asset]})
         with patch.object(module.urllib.request, "build_opener") as opener:
             with patch.object(module.subprocess, "run", return_value=Result()):
-                module.verify_assets(candidate, self.baseline, None)
+                module.verify_assets(candidate, self.catalog["manifest"], None)
             opener.return_value.open.assert_not_called()
         asset["digest"] = "sha256:" + "0" * 64
         Result.stdout = json.dumps({"assets": [asset]})
         with patch.object(module.subprocess, "run", return_value=Result()):
-            with self.assertRaises(ValueError): module.verify_assets(candidate, self.baseline, None)
+            with self.assertRaises(ValueError): module.verify_assets(candidate, self.catalog["manifest"], None)
 
     def test_new_asset_requires_matching_bytes_and_size(self):
         candidate = copy.deepcopy(self.catalog)
@@ -131,8 +164,8 @@ class CatalogPublicationTests(unittest.TestCase):
         for payload in [b"ab", b"abcd", b"bad"]:
             with patch.object(module.urllib.request, "build_opener", return_value=Opener(payload)):
                 with self.assertRaises(ValueError):
-                    module.verify_assets(candidate, self.baseline, None)
+                    module.verify_assets(candidate, self.catalog["manifest"], None)
         with patch.object(module.urllib.request, "build_opener", return_value=Opener(b"abc")):
-            module.verify_assets(candidate, self.baseline, None)
+            module.verify_assets(candidate, self.catalog["manifest"], None)
 
 if __name__ == "__main__": unittest.main()

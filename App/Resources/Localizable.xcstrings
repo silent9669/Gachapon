@@ -10308,6 +10308,88 @@
         }
       }
     },
+    "Download and install updates automatically" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates automatisch laden und installieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar e instalar actualizaciones automáticamente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger et installer les mises à jour automatiquement"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unduh dan instal pembaruan secara otomatis"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートを自動でダウンロードしてインストール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트 자동 다운로드 및 설치"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixar e instalar atualizações automaticamente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматически загружать и устанавливать обновления"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ดาวน์โหลดและติดตั้งอัปเดตโดยอัตโนมัติ"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматично завантажувати й установлювати оновлення"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự động tải về và cài đặt bản cập nhật"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动下载并安装更新"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動下載並安裝更新"
+          }
+        }
+      }
+    },
     "Downloading" : {
       "localizations" : {
         "de" : {
@@ -12035,88 +12117,6 @@
         }
       }
     },
-    "Gachapon asks before it downloads an update and waits until no game or download is running to install it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gachapon fragt, bevor eine Aktualisierung heruntergeladen wird, und installiert sie erst, wenn kein Spiel und kein Download läuft."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gachapon pregunta antes de descargar una actualización y espera a que no haya ningún juego ni descarga en curso para instalarla."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gachapon demande avant de télécharger une mise à jour et attend qu'aucun jeu ni téléchargement ne soit en cours pour l'installer."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gachapon bertanya sebelum mengunduh update dan menunggu hingga tidak ada game atau unduhan yang berjalan untuk memasangnya."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gachaponはアップデートをダウンロードする前に確認し、ゲームやダウンロードが実行されていないときにインストールします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gachapon는 업데이트를 다운로드하기 전에 확인을 요청하며, 실행 중인 게임이나 다운로드가 없을 때 설치합니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Gachapon pergunta antes de baixar uma atualização e espera até que nenhum jogo ou download esteja em andamento para instalá-la."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gachapon спрашивает перед загрузкой обновления и устанавливает его, когда не запущены ни игры, ни загрузки."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gachapon จะถามก่อนดาวน์โหลดอัปเดต และจะรอจนไม่มีเกมหรือการดาวน์โหลดทำงานอยู่จึงจะติดตั้ง"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gachapon запитує перед завантаженням оновлення і встановлює його, коли не запущено жодної гри чи завантаження."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gachapon sẽ hỏi trước khi tải bản cập nhật và đợi đến khi không còn game hay lượt tải nào đang chạy mới cài đặt."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gachapon 会在下载更新前询问你，并等到没有游戏或下载在运行时再安装。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gachapon 會在下載更新前詢問您，並等到沒有遊戲或下載在執行時再安裝。"
-          }
-        }
-      }
-    },
     "Gachapon can't tell yet what %@ needs. Choose the runtimes manually, or try again in a moment." : {
       "localizations" : {
         "de" : {
@@ -12195,6 +12195,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gachapon 暫時無法確定%@需要哪些元件。請手動選擇執行環境，或稍後再試。"
+          }
+        }
+      }
+    },
+    "Gachapon checks every few hours. Automatic updates download in the background and install when you quit Gachapon; otherwise it asks first and waits until no game or download is running." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gachapon prüft alle paar Stunden. Automatische Updates werden im Hintergrund geladen und beim Beenden installiert; sonst fragt Gachapon zuerst und wartet, bis kein Spiel und kein Download läuft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gachapon comprueba cada pocas horas. Las actualizaciones automáticas se descargan en segundo plano y se instalan al salir de Gachapon; si no, pregunta antes y espera a que no haya juegos ni descargas en curso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gachapon vérifie toutes les quelques heures. Les mises à jour automatiques se téléchargent en arrière-plan et s’installent quand vous quittez Gachapon ; sinon, il demande d’abord et attend qu’aucun jeu ni téléchargement ne soit en cours."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gachapon memeriksa setiap beberapa jam. Pembaruan otomatis diunduh di latar belakang dan diinstal saat Anda keluar dari Gachapon; jika tidak, Gachapon bertanya dulu dan menunggu hingga tidak ada game atau unduhan berjalan."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gachapon は数時間ごとに確認します。自動アップデートはバックグラウンドでダウンロードし、Gachapon を終了するときにインストールします。オフの場合は確認してから、ゲームやダウンロードが動いていないときにインストールします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gachapon은 몇 시간마다 확인합니다. 자동 업데이트는 백그라운드에서 다운로드되고 Gachapon을 종료할 때 설치됩니다. 그렇지 않으면 먼저 묻고 게임이나 다운로드가 실행 중이지 않을 때까지 기다립니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Gachapon verifica a cada poucas horas. Atualizações automáticas são baixadas em segundo plano e instaladas quando você fecha o Gachapon; caso contrário, ele pergunta antes e espera não haver jogo nem download em andamento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gachapon проверяет каждые несколько часов. Автоматические обновления загружаются в фоне и устанавливаются при выходе из Gachapon; иначе приложение сначала спросит и дождётся, пока не будет запущенных игр и загрузок."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gachapon ตรวจสอบทุกไม่กี่ชั่วโมง อัปเดตอัตโนมัติจะดาวน์โหลดเบื้องหลังและติดตั้งเมื่อคุณออกจาก Gachapon มิฉะนั้นจะถามก่อนและรอจนไม่มีเกมหรือการดาวน์โหลดทำงานอยู่"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gachapon перевіряє кожні кілька годин. Автоматичні оновлення завантажуються у фоні й установлюються під час виходу з Gachapon; інакше програма спершу запитає й дочекається, поки не буде запущених ігор і завантажень."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gachapon kiểm tra vài giờ một lần. Bản cập nhật tự động tải về trong nền và cài đặt khi bạn thoát Gachapon; nếu tắt, ứng dụng sẽ hỏi trước và chờ đến khi không có game hay bản tải xuống nào đang chạy."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gachapon 每隔几小时检查一次。自动更新会在后台下载，并在你退出 Gachapon 时安装；否则会先询问，并等到没有游戏或下载在运行时再安装。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gachapon 每隔幾小時檢查一次。自動更新會在背景下載，並在你結束 Gachapon 時安裝；否則會先詢問，並等到沒有遊戲或下載在執行時再安裝。"
           }
         }
       }
