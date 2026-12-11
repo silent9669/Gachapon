@@ -67,30 +67,27 @@ struct SupportView: View {
         return parts?.url
     }
 
-    @State private var width: CGFloat = 1200
 
     var body: some View {
-        Group {
-            if width >= 1000 {
-                HStack(alignment: .top, spacing: 0) {
-                    ScrollView { actions.padding(20) }
-                        .frame(width: 400)
-                    Form { checklistSection }
-                        .formStyle(.grouped)
-                }
-            } else {
-                Form {
-                    Section { actions }
-                    checklistSection
-                }
-                .formStyle(.grouped)
-            }
+        // Two glass panels that fill the page: the help actions and the performance checklist.
+        HStack(alignment: .top, spacing: 16) {
+            actions
+                .padding(18)
+                .frame(width: 380)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
+            checklistSection
+                .padding(18)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
         }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .pageBackground()
         .themedSurface()
         .navigationTitle("Help & Performance")
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .toolbar {
             ToolbarItem {
                 Button("Settings", systemImage: "gearshape", action: openGameSettings)
@@ -100,30 +97,39 @@ struct SupportView: View {
 
     /// The game's avatar over four glass action tiles.
     private var actions: some View {
-        VStack(spacing: 16) {
-            GameAvatarTile(game: game, art: model.gameArt[game.id], size: 72) {}
-                .allowsHitTesting(false)
-                .accessibilityLabel(game.name)
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 12) {
+                GameAvatar(game: game, art: model.gameArt[game.id], size: 52)
+                Text(game.name).font(.title3.weight(.semibold)).lineLimit(2)
+            }
             GlassEffectContainer(spacing: 10) {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    HelpTile(title: "Search the Web", symbol: "magnifyingglass") { open(searchURL) }
-                    HelpTile(title: "Known Issues", symbol: "exclamationmark.bubble") { open(issuesURL) }
-                    HelpTile(title: "Report a Problem", symbol: "square.and.pencil") { open(reportURL) }
-                    HelpTile(title: "Copy System Info", symbol: copied ? "checkmark" : "doc.on.doc") {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(systemInfo, forType: .string)
-                        copied = true
+                Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+                    GridRow {
+                        HelpTile(title: "Search the Web", symbol: "magnifyingglass") { open(searchURL) }
+                        HelpTile(title: "Known Issues", symbol: "exclamationmark.bubble") { open(issuesURL) }
+                    }
+                    GridRow {
+                        HelpTile(title: "Report a Problem", symbol: "square.and.pencil") { open(reportURL) }
+                        HelpTile(title: "Copy System Info", symbol: copied ? "checkmark" : "doc.on.doc") {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(systemInfo, forType: .string)
+                            copied = true
+                        }
                     }
                 }
             }
+            .frame(maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func open(_ url: URL?) { if let url { NSWorkspace.shared.open(url) } }
 
     private var checklistSection: some View {
-        Section("Performance checklist") {
+        VStack(alignment: .leading, spacing: 14) {
+            Label("Performance checklist", systemImage: "gauge.with.dots.needle.67percent").font(.headline)
+            Grid(horizontalSpacing: 12, verticalSpacing: 12) {
+                GridRow {
                 row("Free on this volume", symbol: "internaldrive", good: (freeBytes ?? .max) > 20_000_000_000) {
                     if let freeBytes { Text(freeBytes, format: .byteCount(style: .file)) } else { Text(verbatim: "–") }
                 }
@@ -139,26 +145,49 @@ struct SupportView: View {
                 row("Retina resolution", symbol: "display", good: !settings.retina) {
                     Text(settings.retina ? "On" : "Off")
                 }
+                }
+                GridRow {
                 row("Low Power Mode", symbol: "battery.50percent", good: !ProcessInfo.processInfo.isLowPowerModeEnabled) {
                     Text(ProcessInfo.processInfo.isLowPowerModeEnabled ? "On" : "Off")
                 }
                 row("Performance overlay", symbol: "chart.xyaxis.line", good: true) {
                     Text(settings.metalHUD ? "On" : "Off")
                 }
+                row("Memory", symbol: "memorychip", good: ProcessInfo.processInfo.physicalMemory >= 16 << 30) {
+                    Text(Int64(ProcessInfo.processInfo.physicalMemory), format: .byteCount(style: .memory))
+                }
+                let refresh = (model.connectedDisplays.first { $0.id == settings.display?.id } ?? model.connectedDisplays.first { $0.isMain })?.refreshRate
+                row("Display refresh", symbol: "display.2", good: settings.frameLimit.map { FrameLimitPolicy.applies(limit: $0, refreshRate: refresh) } ?? true) {
+                    if let refresh { Text("\(Int(refresh.rounded())) Hz") } else { Text(verbatim: "–") }
+                }
+                let redirected = HostsCheck.current()
+                row("Hosts file", symbol: "network", good: redirected.isEmpty) {
+                    Text(redirected.isEmpty ? "Clean" : "\(redirected.count) blocked")
+                }
+                }
             }
+            .frame(maxHeight: .infinity)
+        }
     }
 
     private func row<V: View>(_ title: LocalizedStringKey, symbol: String, good: Bool, @ViewBuilder value: () -> V) -> some View {
-        LabeledContent {
-            HStack(spacing: 6) {
-                value()
+        // A glass tile: the setting's symbol and status, its value large, its name below.
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Image(systemName: symbol).font(.title3).foregroundStyle(.secondary)
+                Spacer()
                 Image(systemName: good ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                     .foregroundStyle(good ? .green : .orange)
                     .accessibilityHidden(true)
             }
-        } label: {
-            Label(title, systemImage: symbol)
+            Spacer(minLength: 0)
+            value().font(.largeTitle.weight(.bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+            Text(title).font(.callout).foregroundStyle(.secondary).lineLimit(1)
         }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .glassEffect(.regular, in: .rect(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -172,7 +201,7 @@ private struct HelpTile: View {
         Button(action: action) {
             VStack(spacing: 8) {
                 Image(systemName: symbol)
-                    .font(.title2)
+                    .font(.largeTitle)
                     .symbolRenderingMode(.hierarchical)
                     .contentTransition(.symbolEffect(.replace))
                 Text(title)
@@ -180,7 +209,8 @@ private struct HelpTile: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
             }
-            .frame(maxWidth: .infinity, minHeight: 84)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(minHeight: 84)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

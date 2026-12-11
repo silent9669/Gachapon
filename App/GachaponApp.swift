@@ -58,7 +58,7 @@ struct GachaponApp: App {
                 }
         }
         .windowResizability(.contentMinSize)
-        .defaultSize(width: 1440, height: 900)
+        .defaultSize(width: 1600, height: 1000)
         .commands {
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") { model.checkForUpdates() }

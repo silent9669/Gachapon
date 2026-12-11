@@ -6,6 +6,13 @@ import LauncherCore
 import DownloadEngine
 
 public struct ComponentInstaller: Sendable {
+    func relocated(to store: RuntimeStore) -> ComponentInstaller {
+        if let fetcher, let extractor {
+            return ComponentInstaller(store: store, consent: consent, fetcher: fetcher, extractor: extractor,
+                disk: disk, fileOps: fileOps, failurePoint: failurePoint, debugArchiveDirectory: debugArchiveDirectory)
+        }
+        return ComponentInstaller(store: store, consent: consent, disk: disk, fileOps: fileOps, failurePoint: failurePoint)
+    }
     /// Deterministic failure boundaries for publish/recovery tests. The default is a no-op.
     public enum PublishPoint: Sendable, Equatable { case beforePublish, afterPublish }
 
@@ -16,12 +23,18 @@ public struct ComponentInstaller: Sendable {
     private let disk: any DiskSpaceProbe
     private let fileOps: any FileOps
     private let failurePoint: @Sendable (PublishPoint) throws -> Void
+    private let debugArchiveDirectory: URL?
 
     public init(store: RuntimeStore, consent: ConsentStore, fetcher: ChunkFetcher,
         extractor: ArchiveExtractor, disk: any DiskSpaceProbe, fileOps: any FileOps = SystemFileOps(),
-        failurePoint: @escaping @Sendable (PublishPoint) throws -> Void = { _ in }) {
+        failurePoint: @escaping @Sendable (PublishPoint) throws -> Void = { _ in }, debugArchiveDirectory: URL? = nil) {
         self.store = store; self.consent = consent; self.fetcher = fetcher
         self.extractor = extractor; self.disk = disk; self.fileOps = fileOps; self.failurePoint = failurePoint
+        #if DEBUG
+        self.debugArchiveDirectory = debugArchiveDirectory
+        #else
+        self.debugArchiveDirectory = nil
+        #endif
     }
 
     /// Import-only construction: no HTTP client or archive extractor is created.
@@ -30,11 +43,13 @@ public struct ComponentInstaller: Sendable {
         failurePoint: @escaping @Sendable (PublishPoint) throws -> Void = { _ in }) {
         self.store = store; self.consent = consent; self.fetcher = nil; self.extractor = nil
         self.disk = disk; self.fileOps = fileOps; self.failurePoint = failurePoint
+        self.debugArchiveDirectory = nil
     }
 
     func install(_ component: RuntimeComponent, lease: RuntimeStoreLease, pins: RuntimeRemovalLease) -> ComponentInstallStream {
         ComponentInstallStream(session: ComponentInstallSession(component: component, candidate: nil, store: store, consent: consent,
-            fetcher: fetcher, extractor: extractor, disk: disk, fileOps: fileOps, failurePoint: failurePoint, lease: lease, pins: pins))
+            fetcher: fetcher, extractor: extractor, disk: disk, fileOps: fileOps, failurePoint: failurePoint,
+            debugArchiveDirectory: debugArchiveDirectory, lease: lease, pins: pins))
     }
 
     /// Pull-driven: dropping the stream releases the store lock; cancelling its consumer
@@ -42,7 +57,7 @@ public struct ComponentInstaller: Sendable {
     /// An import manifest requires a candidate; downloads require no candidate.
     public func install(_ component: RuntimeComponent, from candidate: GPTKCandidate? = nil) -> ComponentInstallStream {
         let session = ComponentInstallSession(component: component, candidate: candidate, store: store, consent: consent,
-            fetcher: fetcher, extractor: extractor, disk: disk, fileOps: fileOps, failurePoint: failurePoint)
+            fetcher: fetcher, extractor: extractor, disk: disk, fileOps: fileOps, failurePoint: failurePoint, debugArchiveDirectory: debugArchiveDirectory)
         return ComponentInstallStream(session: session)
     }
 }
@@ -85,6 +100,7 @@ fileprivate actor ComponentInstallSession {
     private let disk: any DiskSpaceProbe
     private let fileOps: any FileOps
     private let failurePoint: @Sendable (ComponentInstaller.PublishPoint) throws -> Void
+    private let debugArchiveDirectory: URL?
     private var step = Step.start
     private var fs: ContainedFileSystem?
     private var lock: InstallLock?
@@ -98,10 +114,12 @@ fileprivate actor ComponentInstallSession {
 
     init(component: RuntimeComponent, candidate: GPTKCandidate?, store: RuntimeStore, consent: ConsentStore, fetcher: ChunkFetcher?,
         extractor: ArchiveExtractor?, disk: any DiskSpaceProbe, fileOps: any FileOps,
-        failurePoint: @escaping @Sendable (ComponentInstaller.PublishPoint) throws -> Void, lease: RuntimeStoreLease? = nil, pins: RuntimeRemovalLease? = nil) {
+        failurePoint: @escaping @Sendable (ComponentInstaller.PublishPoint) throws -> Void, debugArchiveDirectory: URL?,
+        lease: RuntimeStoreLease? = nil, pins: RuntimeRemovalLease? = nil) {
         self.lease = lease; self.pins = pins
         self.component = component; self.candidate = candidate; self.store = store; self.consent = consent; self.fetcher = fetcher
         self.extractor = extractor; self.disk = disk; self.fileOps = fileOps; self.failurePoint = failurePoint
+        self.debugArchiveDirectory = debugArchiveDirectory
     }
 
     func next() async throws -> OperationEvent? {
@@ -123,7 +141,7 @@ fileprivate actor ComponentInstallSession {
                     throw LauncherError.consentRequired(component.id.rawValue)
                 }
                 switch component.sourceMode {
-                case .download:
+                case .download, .patchedDownload:
                     guard candidate == nil, fetcher != nil, extractor != nil else { throw LauncherError.io("Download requires HTTP and archive extraction") }
                 case .importFromGPTK:
                     guard component.kind == .d3dmetal, candidate != nil else { throw LauncherError.io("GPTK import requires a D3DMetal candidate") }
@@ -157,8 +175,14 @@ fileprivate actor ComponentInstallSession {
                 guard let fetcher else { throw LauncherError.io("Missing archive fetcher") }
                 guard let size = component.size, size > 0, let installedSize = component.installedSize,
                     let digest = component.sha256, let url = component.url else { throw LauncherError.io("Invalid download component") }
-                let (required, overflow) = size.addingReportingOverflow(installedSize)
-                guard !overflow else { throw LauncherError.io("Runtime space budget overflow") }
+                let patch = component.patch
+                let amounts = [size, installedSize, patch?.size ?? 0, patch?.installedSize ?? 0,
+                    patch == nil ? 0 : installedSize]
+                let required = try amounts.reduce(Int64.zero) { subtotal, amount in
+                    let (sum, overflow) = subtotal.addingReportingOverflow(amount)
+                    guard !overflow else { throw LauncherError.io("Runtime space budget overflow") }
+                    return sum
+                }
                 // Existing installs already occupy the volume's used space. Never delete them
                 // to meet this check; they stay intact until the directory swap.
                 let available = try disk.availableBytes(at: store.paths.runtimes)
@@ -175,12 +199,28 @@ fileprivate actor ComponentInstallSession {
                     var hasher = StreamingHasher(.sha256); hasher.update(Data(component.id.rawValue.utf8))
                     id = "runtime-" + hasher.finalize().hex
                 }
-                let plan = InstallPlan(id: try SafeIdentifier(id), objects: [object.id: object], files: [
-                    FileTask(path: file, size: size, digest: digest,
-                        extents: [Extent(source: .chunk(id: object.id), fileOffset: 0, length: size, digest: digest)])
-                ])
+                var objects = [object.id: object]
+                var files = [FileTask(path: file, size: size, digest: digest,
+                    extents: [Extent(source: .chunk(id: object.id), fileOffset: 0, length: size, digest: digest)])]
+                if let patch {
+                    let patchObject = ChunkObject(id: "patch", urls: [patch.url], transferSize: patch.size,
+                        transferDigest: patch.sha256, decodedSize: patch.size, decodedDigest: patch.sha256, codec: .identity)
+                    objects[patchObject.id] = patchObject
+                    files.append(FileTask(path: try SafeRelativePath("patch-archive"), size: patch.size,
+                        digest: patch.sha256, extents: [Extent(source: .chunk(id: patchObject.id),
+                            fileOffset: 0, length: patch.size, digest: patch.sha256)]))
+                }
+                let plan = InstallPlan(id: try SafeIdentifier(id), objects: objects, files: files)
                 let root = try fs.directoryURL(at: downloads)
-                download = try InstallOperation(plan: plan, installRoot: root, fetcher: fetcher, disk: disk, fileOps: fileOps).run().makeAsyncIterator()
+                let archiveFetcher: ChunkFetcher
+                #if DEBUG
+                archiveFetcher = try debugArchiveDirectory.flatMap {
+                    try DebugRuntimeArchiveClient.fetcher(directory: $0, archiveURLs: [url] + (patch.map { [$0.url] } ?? []))
+                } ?? fetcher
+                #else
+                archiveFetcher = fetcher
+                #endif
+                download = try InstallOperation(plan: plan, installRoot: root, fetcher: archiveFetcher, disk: disk, fileOps: fileOps).run().makeAsyncIterator()
                 step = .download
                 return .phase(.staging)
             case .download:
@@ -215,6 +255,15 @@ fileprivate actor ComponentInstallSession {
                     let archive = try SafeRelativePath("\(downloads)/archive")
                     try await extractor.extract(archive: archive, archiveFS: fs, archiveURL: archive.resolved(against: store.paths.root),
                         format: format, fs: fs, target: incoming, expandedLimit: installedSize, rootPath: component.rootPath)
+                    if let patch = component.patch {
+                        let patchArchive = try SafeRelativePath("\(downloads)/patch-archive")
+                        let patchFiles = try SafeRelativePath("\(downloads)/patch-files")
+                        try await extractor.extract(archive: patchArchive, archiveFS: fs,
+                            archiveURL: patchArchive.resolved(against: store.paths.root), format: patch.archive,
+                            fs: fs, target: patchFiles, expandedLimit: patch.installedSize, rootPath: nil)
+                        try await D3DMetalLocalPatch.apply(fs: fs, root: store.paths.root, incoming: incoming, patchFiles: patchFiles,
+                            output: try SafeRelativePath("\(downloads)/prepared"), patch: patch)
+                    }
                 }
                 if let binary = component.wineBinary {
                     guard try fs.itemType(at: SafeRelativePath("\(incoming)/\(binary)")) == .regularFile else {

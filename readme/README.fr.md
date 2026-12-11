@@ -17,20 +17,27 @@
 
 ![Play Settings](../assets/screenshots/play-settings.jpg)
 
+![Dependencies](../assets/screenshots/dependencies.jpg)
+
+![Diagnostics](../assets/screenshots/diagnostics.jpg)
+
 ## Fonctionnalités
 
 - **Liquid Glass, tout sur un écran.** Une barre en verre flottante en bas passe de l’accueil à vos jeux et aux pages de l’app. Survolez un bouton pour voir son nom.
-- **Accueil.** Votre dernier jeu occupe le haut : choisissez-en un autre dans la rangée d’avatars et appuyez sur Jouer. Dessous : temps de jeu du jour, connexion quotidienne avec les codes et votre série.
+- **Accueil.** Une bannière pleine largeur change de jeu toutes les cinq secondes ; Jouer ouvre la page du jeu. En dessous : le temps de jeu du jour, les codes par jeu avec la connexion quotidienne, et votre activité.
 - **Codes.** Les nouveaux codes de Genshin Impact, Honkai: Star Rail et Zenless Zone Zero arrivent de Prydwen avec leur date. Un clic ouvre la page officielle avec le code prérempli.
-- **Une page par jeu.** L’illustration plein écran, des boutons en verre pour les mises à jour, la vérification, les packs de voix, les captures, les archives HoYoLAB et les journaux, et « Configurer et jouer ». Petit Planet est inclus.
-- **Réglages de jeu.** Graphismes pour tous les jeux à la fois (D3DMetal ou DXMT, limite d’images, Retina, indicateur de performances), mode Jeu, manette et ce que fait votre Mac pendant le jeu : rester éveillé, masquer les apps, lancer un raccourci.
-- **Dépendances.** Une seule page pour Wine, DXMT, D3DMetal et les extras : versions, épinglage, « Tout configurer » et « Nettoyer ».
+- **Une page par jeu.** L’illustration plein écran, un bouton Jouer compact et un seul menu ⋯ pour les réglages, mises à jour, vérification des fichiers, packs de voix, captures, historique des vœux/sauts/signaux, fiches HoYoLAB et journaux. Petit Planet est inclus.
+- **Historique des vœux, sauts et signaux.** Ouvrez une fois l’historique dans le jeu : Gachapon lit le lien enregistré par le jeu et affiche tirages, pity et 5 étoiles par bannière. Le lien n’est jamais journalisé.
+- **Installation guidée.** Emplacement, graphismes et options de lancement, packs de voix, puis un récapitulatif avec la taille et les dépendances nécessaires.
+- **Réglages de jeu.** Mode Jeu, manette, journaux de session et ce que fait votre Mac pendant que vous jouez : rester éveillé, masquer les autres apps et Gachapon, lancer un raccourci. La tuile de chaque jeu ouvre ses propres options de lancement (graphismes, limite d’images, Retina, overlay, extras) et installe ce qui manque.
+- **Dépendances.** Une seule page pour Wine, DXMT, D3DMetal et les extras, chacun avec une ligne sur son rôle : versions, mises à jour (dont le Wine 11.22 de MacGacha), épinglage et nettoyage.
 - **Thèmes.** Neuf thèmes de couleur facultatifs, comme Catppuccin, Tokyo Night et Dracula. L'apparence par défaut reste native.
 - **Manette.** Gachapon détecte votre manette tout seul. L1/R1 changent de page, la croix directionnelle déplace la sélection, Croix/A l'active et Rond/B ramène à l'accueil.
 - **Vos données restent en local.** Temps de jeu et réglages ne quittent jamais votre Mac. Sauvegardez vos réglages ou exportez votre temps de jeu en CSV.
 - **Estimation de la charge.** Un point vert, jaune ou rouge à côté de chaque réglage indique à quel point il sollicite votre Mac.
 - **Tout est géré.** Installation, mises à jour, réparation et voix depuis les serveurs officiels de HoYoverse, plus Wine, DXMT et D3DMetal. Les téléchargements se mettent en pause.
-- **Aide et performances.** Cherchez les problèmes d'un jeu sur le web, lisez les problèmes connus, signalez un bug avec les infos système et vérifiez les réglages qui influent sur la vitesse.
+- **Aide et performances.** Cherchez les problèmes d'un jeu sur le web, lisez les problèmes connus, signalez un bug et vérifiez ce qui influe sur la vitesse, dont une fréquence d’écran non divisible par la limite d’images et les entrées `/etc/hosts` qui bloquent le jeu.
+- **Diagnostics.** Le dernier plantage avec le module responsable, le nombre d’événements, les sessions de jeu récentes et une liste d’événements filtrable avec recherche.
 - **Quick Play dans la barre des menus.** Pendant que vous jouez, le lanceur affiche des images fixes et ne prend pas de GPU au jeu.
 - **Extras facultatifs.** Superposition de performances Metal, déblocage de la fréquence d'images de Genshin et son surround. Tout est désactivé par défaut.
 

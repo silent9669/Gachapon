@@ -24,11 +24,11 @@ struct HomeView: View {
                 }
                 HomeCard("Activity") { StreakCard(page: $page) }
             }
-            .frame(height: 230)
+            .frame(height: 250)
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
-        .frame(maxWidth: 1240, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .frame(maxWidth: .infinity)
         .pageBackground()
         .themedSurface()
@@ -94,6 +94,7 @@ private struct TodayCard: View {
 private struct CodesCard: View {
     @Environment(AppModel.self) private var model
     @State private var selectedID: String?
+    @State private var showsAll = false
 
     private var games: [(LauncherGame, GameDefinition)] {
         model.visibleGames.compactMap { game in
@@ -104,75 +105,107 @@ private struct CodesCard: View {
     var body: some View {
         let games = games
         if let (game, definition) = games.first(where: { $0.0.id == selectedID }) ?? games.first {
+            let codes = model.redeemCodes.codes[definition.family] ?? []
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
+                HStack(spacing: 6) {
+                    // Avatar pills: the selected game is filled, a badge counts its new codes.
                     ForEach(games, id: \.0.id) { candidate, family in
-                        Button { selectedID = candidate.id } label: {
-                            GameAvatar(game: candidate, art: model.gameArt[candidate.id], size: 28)
-                                .opacity(candidate.id == game.id ? 1 : 0.45)
-                                .overlay(alignment: .topTrailing) {
-                                    let count = model.redeemCodes.newCount(family.family)
-                                    if count > 0 {
-                                        Text(count, format: .number).font(.caption2.bold()).foregroundStyle(.white)
-                                            .padding(.horizontal, 4).background(.orange, in: .capsule).offset(x: 5, y: -5)
-                                    }
+                        let selected = candidate.id == game.id
+                        let count = model.redeemCodes.newCount(family.family)
+                        Button { withAnimation(.snappy) { selectedID = candidate.id } } label: {
+                            HStack(spacing: 6) {
+                                GameAvatar(game: candidate, art: model.gameArt[candidate.id], size: 22)
+                                if count > 0 {
+                                    Text(count, format: .number).font(.caption.bold()).monospacedDigit()
                                 }
+                            }
+                            .padding(.horizontal, 6)
+                            .frame(height: 30)
+                            .background(selected ? AnyShapeStyle(candidate.tint.opacity(0.45)) : AnyShapeStyle(.clear), in: .capsule)
+                            .contentShape(.capsule)
                         }
                         .buttonStyle(.plain)
+                        .glassEffect(.regular.interactive(), in: .capsule)
                         .help(candidate.name)
                         .accessibilityLabel(candidate.name)
                     }
-                    Spacer()
+                    Spacer(minLength: 4)
+                    moreButton(codes, definition)
                     if let url = GameLinks.checkIn(definition) {
-                        Button("Daily Check-In", systemImage: "calendar.badge.checkmark") { NSWorkspace.shared.open(url) }
-                            .labelStyle(.iconOnly)
+                        Button("Check In", systemImage: "calendar.badge.checkmark") { NSWorkspace.shared.open(url) }
                             .buttonStyle(.glass)
+                            .controlSize(.small)
                             .help("Daily Check-In")
                     }
                 }
-                ScrollView {
-                    VStack(spacing: 6) {
-                        ForEach(model.redeemCodes.codes[definition.family] ?? [], id: \.code) { code in
-                            CodeRow(code: code, isNew: model.redeemCodes.isNew(code)) {
-                                model.redeemCodes.markSeen(code.code)
-                                if let url = GameLinks.redeem(definition, code: code.code) { NSWorkspace.shared.open(url) }
-                            }
-                        }
-                    }
+                ForEach(codes.prefix(3), id: \.code) { code in
+                    CodeRow(code: code, isNew: model.redeemCodes.isNew(code)) { redeem(code, definition) }
                 }
-                .scrollIndicators(.never)
+                if codes.isEmpty {
+                    Text("No active codes").foregroundStyle(.secondary).font(.callout)
+                }
             }
         }
     }
+
+    @ViewBuilder private func moreButton(_ codes: [RedeemCode], _ definition: GameDefinition) -> some View {
+                if codes.count > 3 {
+                    Button { showsAll = true } label: { Text(codes.count - 3, format: .number.sign(strategy: .always())) }
+                        .buttonStyle(.glass)
+                        .help("More codes")
+                        .controlSize(.small)
+                        .popover(isPresented: $showsAll) {
+                            VStack(spacing: 6) {
+                                ForEach(codes.dropFirst(3), id: \.code) { code in
+                                    CodeRow(code: code, isNew: model.redeemCodes.isNew(code)) { redeem(code, definition) }
+                                }
+                            }
+                            .padding(12)
+                            .frame(width: 320)
+                        }
+                }
+    }
+
+    private func redeem(_ code: RedeemCode, _ definition: GameDefinition) {
+        model.redeemCodes.markSeen(code.code)
+        if let url = GameLinks.redeem(definition, code: code.code) { NSWorkspace.shared.open(url) }
+    }
 }
 
-/// One code: a "New" mark, the code, the day it was added and a redeem arrow.
+/// One code: a "New" mark, the code and the day it was added, then Copy and Redeem.
 private struct CodeRow: View {
     let code: RedeemCode
     let isNew: Bool
     let redeem: () -> Void
+    @State private var copied = false
 
     var body: some View {
-        Button(action: redeem) {
-            HStack(spacing: 8) {
-                Text(verbatim: code.code).font(.callout.monospaced().weight(.medium)).lineLimit(1)
-                if isNew {
-                    Text("New").font(.caption2.bold()).foregroundStyle(.white)
-                        .padding(.horizontal, 6).padding(.vertical, 2).background(.orange, in: .capsule)
-                }
-                Spacer(minLength: 4)
-                if let added = code.added {
-                    Text(added, format: .dateTime.day().month(.abbreviated)).font(.caption).foregroundStyle(.secondary)
-                }
-                Image(systemName: "arrow.up.forward").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+        HStack(spacing: 8) {
+            Text(verbatim: code.code).font(.callout.monospaced().weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            if isNew {
+                Text("New").font(.caption2.bold()).foregroundStyle(.white)
+                    .padding(.horizontal, 6).padding(.vertical, 2).background(.orange, in: .capsule)
             }
-            .padding(.horizontal, 12)
-            .frame(minHeight: 30)
-            .contentShape(.capsule)
+            Spacer(minLength: 4)
+            if let added = code.added {
+                Text(added, format: .dateTime.day().month(.abbreviated)).font(.caption).foregroundStyle(.secondary)
+            }
+            Button {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(code.code, forType: .string)
+                copied = true
+            } label: {
+                Image(systemName: copied ? "checkmark" : "doc.on.doc").contentTransition(.symbolEffect(.replace))
+            }
+            .buttonStyle(.borderless)
+            .help("Copy")
+            Button(action: redeem) { Image(systemName: "arrow.up.forward.app") }
+                .buttonStyle(.borderless)
+                .help("Redeem Code")
         }
-        .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .capsule)
-        .help("Redeem Code")
+        .padding(.horizontal, 12)
+        .frame(minHeight: 32)
+        .glassEffect(.regular, in: .capsule)
     }
 }
 

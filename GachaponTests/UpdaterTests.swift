@@ -149,6 +149,7 @@ import RuntimeManager
 @MainActor @Observable private final class FakeAppUpdater: AppUpdating {
     var canCheckForUpdates = false
     var automaticallyChecksForUpdates = false
+    var automaticallyDownloadsUpdates = false
     var started = false
     var checks = 0
     var isInstallingUpdate = false

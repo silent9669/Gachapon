@@ -18,8 +18,12 @@
     <key>SUPublicEDKey</key>
     <string>$(SPARKLE_PUBLIC_ED_KEY)</string>
     <key>SUAutomaticallyUpdate</key>
-    <false/>
+    <true/>
     <key>SUAllowsAutomaticUpdates</key>
-    <false/>
+    <true/>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
+    <key>SUScheduledCheckInterval</key>
+    <integer>21600</integer>
 </dict>
 </plist>

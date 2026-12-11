@@ -17,20 +17,27 @@
 
 ![Play Settings](../assets/screenshots/play-settings.jpg)
 
+![Dependencies](../assets/screenshots/dependencies.jpg)
+
+![Diagnostics](../assets/screenshots/diagnostics.jpg)
+
 ## Tính năng
 
 - **Liquid Glass, mỗi trang một màn hình.** Thanh kính nổi ở dưới chuyển giữa Trang chủ, các trò chơi và các trang của ứng dụng. Di chuột lên nút để xem tên.
-- **Trang chủ.** Trò chơi bạn chơi gần nhất chiếm phần trên: chọn trò khác ở hàng ảnh đại diện rồi bấm Chơi. Bên dưới là thời gian chơi hôm nay, điểm danh hằng ngày kèm mã quà và chuỗi ngày chơi.
+- **Trang chủ.** Banner toàn chiều rộng đổi trò chơi mỗi năm giây; nút Chơi mở trang của trò chơi. Bên dưới là thời gian chơi hôm nay, mã đổi quà theo từng trò chơi kèm điểm danh hằng ngày, và hoạt động của bạn.
 - **Mã quà.** Mã mới của Genshin Impact, Honkai: Star Rail và Zenless Zone Zero được lấy từ Prydwen kèm ngày thêm. Một cú bấm mở trang đổi mã chính thức với mã đã điền sẵn.
-- **Mỗi trò chơi một trang.** Ảnh nền toàn cửa sổ, nút kính để cập nhật, kiểm tra tệp, gói giọng nói, ảnh chụp màn hình, hồ sơ HoYoLAB và nhật ký, cùng Thiết lập & Chơi. Có cả Petit Planet.
-- **Cài đặt chơi.** Đồ họa cho mọi trò chơi cùng lúc (D3DMetal hoặc DXMT, giới hạn khung hình, Retina, lớp phủ hiệu năng), chế độ Trò chơi, tay cầm và việc Mac làm khi bạn chơi: không ngủ, ẩn ứng dụng khác, chạy Phím tắt.
-- **Thành phần phụ thuộc.** Một trang cho Wine, DXMT, D3DMetal và các tiện ích: phiên bản, ghim, Thiết lập tất cả và Dọn dẹp.
+- **Mỗi trò chơi một trang.** Ảnh nền toàn cửa sổ, nút Chơi gọn và một menu ⋯ cho cài đặt, cập nhật, kiểm tra tệp, gói giọng nói, ảnh chụp màn hình, lịch sử Cầu Nguyện/Bước Nhảy/Tín hiệu, hồ sơ HoYoLAB và nhật ký. Có cả Petit Planet.
+- **Lịch sử Cầu Nguyện, Bước Nhảy và Tín hiệu.** Mở màn hình lịch sử trong game một lần, Gachapon đọc liên kết game đã lưu để hiện số lượt quay, pity và 5 sao theo từng banner. Liên kết không bao giờ được ghi vào nhật ký.
+- **Cài đặt có hướng dẫn.** Chọn vị trí, đồ họa và tùy chọn khởi chạy, gói giọng nói, rồi xem lại dung lượng và các thành phần cần thiết.
+- **Cài đặt chơi.** Chế độ Trò chơi, tay cầm, nhật ký phiên và việc máy Mac làm khi bạn chơi: không ngủ, ẩn ứng dụng khác và Gachapon, chạy Phím tắt. Ô của mỗi trò chơi mở cài đặt khởi chạy riêng (đồ họa, giới hạn khung hình, Retina, lớp phủ, tiện ích) và cài những gì còn thiếu.
+- **Thành phần phụ thuộc.** Một trang cho Wine, DXMT, D3DMetal và các tiện ích, mỗi mục có một dòng mô tả công dụng: phiên bản, cập nhật (gồm Wine 11.22 của MacGacha), ghim và dọn dẹp.
 - **Chủ đề.** Chín chủ đề màu tùy chọn như Catppuccin, Tokyo Night và Dracula. Giao diện mặc định vẫn giữ phong cách gốc.
 - **Tay cầm.** Gachapon tự nhận tay cầm. L1/R1 chuyển trang, phím D-pad di chuyển vùng chọn, X/A để bấm và O/B để về Trang chủ.
 - **Dữ liệu ở lại máy bạn.** Thời gian chơi và cài đặt không bao giờ rời khỏi máy Mac. Sao lưu cài đặt hoặc xuất thời gian chơi ra CSV.
 - **Ước tính tải.** Chấm xanh, vàng hoặc đỏ cạnh mỗi cài đặt cho biết mức độ nặng với máy Mac của bạn.
 - **Được quản lý giúp bạn.** Cài đặt, cập nhật, sửa chữa và gói giọng nói từ máy chủ chính thức của HoYoverse, cùng Wine, DXMT và D3DMetal. Có thể tạm dừng và tiếp tục tải xuống.
-- **Trợ giúp & Hiệu năng.** Tìm trên web các sự cố của game, xem lỗi đã biết, báo lỗi kèm thông tin hệ thống và kiểm tra các cài đặt ảnh hưởng đến tốc độ.
+- **Trợ giúp & Hiệu năng.** Tìm trên web các sự cố của trò chơi, đọc sự cố đã biết, báo lỗi và kiểm tra những gì ảnh hưởng tốc độ, gồm tần số quét không chia hết cho giới hạn khung hình và các mục `/etc/hosts` chặn trò chơi.
+- **Chẩn đoán.** Lần treo gần nhất kèm mô-đun gây lỗi, số sự kiện, các phiên chơi gần đây và danh sách sự kiện có tìm kiếm và bộ lọc.
 - **Quick Play trên thanh menu.** Trình khởi chạy chỉ hiện ảnh tĩnh khi bạn chơi, nên không tranh GPU với game.
 - **Tính năng tùy chọn.** Lớp phủ hiệu năng Metal, mở khóa tốc độ khung hình Genshin và âm thanh vòm. Tất cả đều tắt theo mặc định.
 

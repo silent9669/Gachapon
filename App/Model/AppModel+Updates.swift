@@ -7,6 +7,7 @@ import LauncherCore
 @MainActor protocol AppUpdating: AnyObject {
     var canCheckForUpdates: Bool { get }
     var automaticallyChecksForUpdates: Bool { get set }
+    var automaticallyDownloadsUpdates: Bool { get set }
     var isInstallingUpdate: Bool { get }
     func start(isBusy: @escaping @MainActor () -> Bool)
     func checkForUpdates()
@@ -17,6 +18,7 @@ import LauncherCore
     let canCheckForUpdates = false
     let isInstallingUpdate = false
     var automaticallyChecksForUpdates = false
+    var automaticallyDownloadsUpdates = false
     func start(isBusy: @escaping @MainActor () -> Bool) {}
     func checkForUpdates() {}
 }
@@ -26,6 +28,10 @@ import LauncherCore
     var automaticallyChecksForUpdates: Bool {
         get { updater.automaticallyChecksForUpdates }
         set { updater.automaticallyChecksForUpdates = newValue }
+    }
+    var automaticallyDownloadsUpdates: Bool {
+        get { updater.automaticallyDownloadsUpdates }
+        set { updater.automaticallyDownloadsUpdates = newValue }
     }
     func checkForUpdates() {
         guard canCheckForUpdates else { return }

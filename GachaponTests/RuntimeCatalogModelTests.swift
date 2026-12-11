@@ -340,7 +340,9 @@ import RuntimeManager
     }
 }
 
-private struct CatalogModelFixture: Sendable {
+private final class CatalogModelResources {}
+
+struct CatalogModelFixture: Sendable {
     let paths: AppPaths
     let baseline: RuntimeManifest
     let metadata: Data
@@ -349,16 +351,18 @@ private struct CatalogModelFixture: Sendable {
     let model: AppModel
     @MainActor static func make() async throws -> Self {
         let paths = AppPaths(root: FileManager.default.temporaryDirectory.appendingPathComponent("catalog-model-\(UUID().uuidString)"))
-        let baseline = try await BundledRuntimeManifest.load()
+        // This helper-revision scenario retains the historical Wine 11.20 ABI.
+        let resource = try #require(Bundle(for: CatalogModelResources.self).url(forResource: "runtime-catalog-r3", withExtension: "json"))
+        let baseline = try JSONDecoder().decode(RuntimeCatalog.self, from: Data(contentsOf: resource)).manifest
         let old = try #require(baseline.components.first { $0.id.rawValue == SurroundAudio.componentID })
         var object = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(old)) as? [String: Any])
-        object["id"] = "surround-audio-wine-11.20-3"; object["version"] = "wine-11.20-3"
+        object["id"] = "surround-audio-wine-11.20-4"; object["version"] = "wine-11.20-4"
         let revision3 = try JSONDecoder().decode(RuntimeComponent.self, from: JSONSerialization.data(withJSONObject: object))
         let base = RuntimeCatalog.bundled(baseline)
         var recommended = base.recommendedHelpers; recommended[.surroundAudio] = revision3.id
         let catalog = RuntimeCatalog(revision: 1, manifest: try RuntimeManifest(components: baseline.components + [revision3], bundles: baseline.bundles),
             bundleBindings: base.bundleBindings,
-            helperBindings: base.helperBindings + [.init(componentID: revision3.id, profileIDs: [try SafeIdentifier(SurroundAudio.bundleID)])],
+            helperBindings: base.helperBindings + [.init(componentID: revision3.id, profileIDs: try SurroundAudio.profiles(for: SurroundAudio.componentID).sorted().map(SafeIdentifier.init))],
             recommendedBundles: base.recommendedBundles, recommendedHelpers: recommended)
         let metadata = try JSONEncoder().encode(catalog), services = FakeRuntimeServices()
         services.state.withLock { $0.accepted = true }
@@ -422,7 +426,11 @@ private struct OfflineCatalogFixture {
         let baseline = try await BundledRuntimeManifest.load(), services = FakeRuntimeServices()
         let previous = try #require(baseline.components.first { $0.id.rawValue == "surround-audio-wine-11.20-1" })
         let receipt = try InstalledComponent(kind: previous.kind, version: previous.version.rawValue, installedAt: .now, source: .download)
-        services.state.withLock { $0.components = [receipt]; $0.accepted = true }
+        let oldID = try SafeIdentifier(SurroundAudio.bundleID)
+        let oldRoot = paths.runtimes.appendingPathComponent("bundles/" + oldID.rawValue)
+        let digest = try #require(previous.sha256)
+        let oldBundle = InstalledRuntimeBundle(id: oldID, root: oldRoot, wineBinary: oldRoot.appendingPathComponent("bin/wine"), digest: digest, source: .download)
+        services.state.withLock { $0.components = [receipt]; $0.bundles[oldID.rawValue] = oldBundle; $0.accepted = true }
         let store: RuntimeCatalogStore? = writeFails ? RuntimeCatalogStore(read: { nil }, write: { _ in throw LauncherError.io("initial write failed") }) : nil
         let access = LiveRuntimeCatalogAccess(paths: paths, services: services, baseline: baseline, store: store, fetch: { throw LauncherError.transport("offline") })
         let model = AppModel(paths: paths, services: services, catalogAccess: access, defaults: nil)
