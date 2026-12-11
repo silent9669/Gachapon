@@ -145,8 +145,12 @@ struct RuntimeCatalogContract: Sendable {
                 !update.helperBindings.contains { $0.componentID == old.componentID }
             }
         } else {
-            bindings = try merge(history.bundleBindings, update.bundleBindings, id: { $0.bundleID })
-            helpers = try merge(history.helperBindings, update.helperBindings, id: { $0.componentID })
+            // Bindings restoring() took from the bundled baseline were never published remotely,
+            // so the first remote binding for them replaces the app-owned one.
+            bindings = try merge(history.bundleBindings, update.bundleBindings, id: { $0.bundleID },
+                replaceable: Set(try baseline.bundleBindings.map(catalogBytes)))
+            helpers = try merge(history.helperBindings, update.helperBindings, id: { $0.componentID },
+                replaceable: Set(try baseline.helperBindings.map(catalogBytes)))
         }
         if update.revision == history.revision {
             guard components.count == history.manifest.components.count, bundles.count == history.manifest.bundles.count,
@@ -162,12 +166,18 @@ struct RuntimeCatalogContract: Sendable {
         return merged
     }
 
-    private func merge<T: Encodable>(_ old: [T], _ new: [T], id: (T) -> SafeIdentifier) throws -> [T] {
+    private func merge<T: Encodable>(_ old: [T], _ new: [T], id: (T) -> SafeIdentifier, replaceable: Set<Data> = []) throws -> [T] {
         var result = old
         let previous = Dictionary(uniqueKeysWithValues: old.map { (id($0), $0) })
         for value in new {
             if let existing = previous[id(value)] {
-                guard try catalogBytes(existing) == catalogBytes(value) else { throw catalogError("Immutable identity changed") }
+                let bytes = try catalogBytes(existing)
+                if bytes != (try catalogBytes(value)), replaceable.contains(bytes),
+                    let index = result.firstIndex(where: { id($0) == id(value) }) {
+                    result[index] = value
+                    continue
+                }
+                guard try bytes == catalogBytes(value) else { throw catalogError("Immutable identity changed") }
             } else { result.append(value) }
         }
         return result
