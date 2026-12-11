@@ -17,8 +17,11 @@ struct InstallSheet: View {
     @State private var picking = false
     @State private var pickMode = PickMode.location
     @State private var confirmingParts = false
+    @State private var step = Step.location
 
     private enum PickMode { case location, existing }
+    /// One question per step; Review shows the size check and what setup will add.
+    private enum Step: Int, CaseIterable { case location, graphics, voices, review }
 
     /// The size check for the current location and voices: running, done, or refused with a reason.
     private enum SizeCheck: Equatable {
@@ -47,7 +50,11 @@ struct InstallSheet: View {
                 .font(.title2.weight(.semibold))
                 .padding(.horizontal, 24)
                 .padding(.top, 20)
+            stepIndicator
+                .padding(.horizontal, 24)
+                .padding(.top, 12)
             Form {
+                if step == .location {
                 Section {
                     LabeledContent {
                         Button("Change…") { pickMode = .location; picking = true }
@@ -68,6 +75,9 @@ struct InstallSheet: View {
                             .foregroundStyle(.red)
                     }
                 }
+                }
+                if step == .graphics { GameSettingsSections(game: game) }
+                if step == .voices {
                 Section {
                     ForEach(definition?.voices ?? [], id: \.code) { voice in
                         Toggle(voice.displayName, isOn: binding(for: voice.code))
@@ -79,14 +89,20 @@ struct InstallSheet: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                }
+                if step == .review {
                 Section {
                     summary
+                    if let plan = model.runtimeSetupPlan(for: game.id), !plan.items.isEmpty {
+                        LabeledContent("Also sets up", value: plan.items.map(\.name).formatted(.list(type: .and)))
+                    }
                 } footer: {
                     if immediateVerdict == .batchedOnly {
                         Text("There isn't room to install in one go, so Gachapon will install in parts. The game can't be played until it's done.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                }
                 }
             }
             .formStyle(.grouped)
@@ -105,7 +121,7 @@ struct InstallSheet: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
         }
-        .frame(width: 540)
+        .frame(width: 560, height: 540)
         .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
             guard case .success(let folder) = result else { return }
             switch pickMode {
@@ -202,7 +218,38 @@ struct InstallSheet: View {
         Button("Cancel", role: .cancel) { dismiss() }
             .buttonStyle(.mgSecondary)
             .keyboardShortcut(.cancelAction)
-        installButton
+        if step != .location {
+            Button("Back") { withAnimation(.snappy) { step = Step(rawValue: step.rawValue - 1) ?? .location } }
+                .buttonStyle(.mgSecondary)
+        }
+        if step == .review {
+            installButton
+        } else {
+            Button("Next") { withAnimation(.snappy) { step = Step(rawValue: step.rawValue + 1) ?? .review } }
+                .buttonStyle(.mgPrimary)
+                .keyboardShortcut(.defaultAction)
+                .disabled(step == .voices && voices.isEmpty || step == .location && { if case .failed(_, false) = check { true } else { false } }())
+        }
+    }
+
+    /// Location, Graphics, Voice Packs, Review — the current one filled.
+    private var stepIndicator: some View {
+        HStack(spacing: 8) {
+            ForEach(Step.allCases, id: \.self) { item in
+                let title = switch item {
+                case .location: String(localized: "Location")
+                case .graphics: String(localized: "Graphics")
+                case .voices: String(localized: "Voice Packs")
+                case .review: String(localized: "Review")
+                }
+                Text(title)
+                    .font(.caption.weight(item == step ? .semibold : .regular))
+                    .foregroundStyle(item.rawValue <= step.rawValue ? .primary : .secondary)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(item == step ? AnyShapeStyle(.tint.opacity(0.25)) : AnyShapeStyle(.clear), in: .capsule)
+                if item != .review { Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary) }
+            }
+        }
     }
 
     @ViewBuilder private var installButton: some View {
