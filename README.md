@@ -17,20 +17,27 @@
 
 ![Play Settings](assets/screenshots/play-settings.jpg)
 
+![Dependencies](assets/screenshots/dependencies.jpg)
+
+![Diagnostics](assets/screenshots/diagnostics.jpg)
+
 ## Features
 
 - **Liquid Glass, one screen per page.** A floating glass bar at the bottom switches between Home, your games and the app's pages. Hover any button to see its name.
-- **Home.** The game you played last fills the top: pick another from its avatar row and press Play. Cards below show today's playtime, daily check-in with redemption codes, and your streak.
+- **Home.** A full-width banner switches between your games every five seconds; Play opens the game's page. Cards below show today's playtime, redemption codes per game with daily check-in, and your activity.
 - **Redemption codes.** New Genshin Impact, Honkai: Star Rail and Zenless Zone Zero codes are picked up from Prydwen with the day they were added. One click opens the official redemption page with the code filled in.
-- **A page per game.** Full-window art, glass buttons for updates, file checks, voice packs, screenshots, HoYoLAB records and logs, and one-button Set Up & Play. Petit Planet is included.
-- **Play Settings.** Graphics for every game at once (D3DMetal or DXMT, frame limit, Retina, performance overlay), Game Mode, controller, and what your Mac does while you play: stay awake, hide other apps, run a Shortcut such as a Focus.
-- **Dependencies.** One page for Wine, DXMT, D3DMetal and the extras: versions, pinning, Set Up All and Clean Up.
+- **A page per game.** Full-window art, a compact Play button and one ⋯ menu for settings, updates, file checks, voice packs, screenshots, Wish/Warp/Signal history, HoYoLAB records and logs. Petit Planet is included.
+- **Wish, Warp and Signal history.** Open the history screen in the game once, and Gachapon reads the link the game saved to show your pulls, pity and 5-stars per banner. The link is never logged.
+- **Guided install.** Installing a game walks you through location, graphics and launch options, voice packs and a review of size and needed dependencies.
+- **Play Settings.** Game Mode, controller, session logs and what your Mac does while you play: stay awake, hide other apps, hide Gachapon, run a Shortcut such as a Focus. Each game's tile opens its own launch settings (graphics, frame limit, Retina, overlay, extras) and sets up what it still needs.
+- **Dependencies.** One page for Wine, DXMT, D3DMetal and the extras, each with a line on what it does: versions, updates (including MacGacha's Wine 11.22 builds), pinning and Clean Up.
 - **Themes.** Nine optional color themes, such as Catppuccin, Tokyo Night and Dracula. The default look stays native.
 - **Controller.** Gachapon finds your controller on its own. L1/R1 switch pages, the D-pad moves a highlight, Cross/A presses it and Circle/B goes back to Home.
 - **Your data stays local.** Playtime and settings never leave your Mac. Back up your settings or export your playtime as CSV.
 - **Load estimate.** A green, yellow or red dot beside each setting shows how hard it works your Mac.
 - **Managed for you.** Installs, updates, repairs and voice packs from HoYoverse's official servers, plus Wine, DXMT and D3DMetal. Downloads pause and resume.
-- **Help & Performance.** Search the web for a game's problems, read known issues, report a bug with your system info and check the settings that affect speed.
+- **Help & Performance.** Search the web for a game's problems, read known issues, report a bug with your system info and check what affects speed, including a display refresh rate that doesn't divide the frame limit and `/etc/hosts` entries that block the game.
+- **Diagnostics.** The last crash with the module that caused it, event counts, recent game sessions and a searchable, filterable event list.
 - **Menu bar Quick Play.** The launcher shows still images while you play, so it never competes with the game for the GPU.
 - **Opt-in extras.** Metal performance overlay with frame rate, Genshin frame-rate unlock and Genshin surround sound. All off by default.
 
@@ -48,7 +55,7 @@ Needs an Apple Silicon Mac with macOS 27 or later. Rosetta 2 is offered on first
 
 ## Help
 
-Found a bug or have an idea? [Open an issue](https://github.com/silent9669/Gachapon/issues). For install or launch problems, attach a diagnostics bundle: **Diagnostics** in the sidebar → **Export Diagnostic Bundle…**. It removes paths and tokens.
+Found a bug or have an idea? [Open an issue](https://github.com/silent9669/Gachapon/issues). For install or launch problems, attach a diagnostics bundle: **Diagnostics** in the bottom bar → **Export Diagnostic Bundle…**. It removes paths and tokens.
 
 ## Is it safe?
 

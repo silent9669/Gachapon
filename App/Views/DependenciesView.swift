@@ -12,9 +12,6 @@ import SwiftUI
 /// the runtime families it can pick from, and the disk space installed versions hold.
 struct DependenciesView: View {
     @Environment(AppModel.self) private var model
-    /// Opens a game's setup sheet, which lists what it needs and asks for Apple's terms when they apply.
-    let setUp: (String) -> Void
-
 
     var body: some View {
         Group {
@@ -23,18 +20,16 @@ struct DependenciesView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 VStack(alignment: .leading, spacing: 16) {
-                    gamesSection
-                    Form {
-                        categorySections(in: RuntimeCategory.allCases)
-                        StorageSection()
+                    StorageSection()
+                    // Two full-height glass columns that fit without scrolling.
+                    HStack(alignment: .top, spacing: 16) {
+                        panel { categorySections(in: [.runtimes, .extras]) }
+                        panel { categorySections(in: [.compatibility]) }
                     }
-                    .formStyle(.grouped)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
                 .themedSurface()
-                .frame(maxWidth: 1200)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
@@ -52,26 +47,6 @@ struct DependenciesView: View {
         }
     }
 
-    /// The game cards above the dependency columns.
-    private var gamesSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Games").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
-                Spacer()
-                if model.canSetUpAll {
-                    Button("Set Up All") { model.setUpAllRuntimes() }
-                        .buttonStyle(.mgPrimary)
-                        .controlSize(.small)
-                }
-            }
-            .padding(.horizontal, 4)
-            // Equal cards that wrap: four across on wide windows, two or one when narrow.
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 12)], spacing: 12) {
-                ForEach(model.visibleGames) { game in GameSetupCard(game: game, setUp: setUp) }
-            }
-        }
-    }
-
     @ViewBuilder private func categorySections(in categories: [RuntimeCategory]) -> some View {
         ForEach(categories, id: \.self) { category in
             let groups = groups(in: category)
@@ -83,6 +58,16 @@ struct DependenciesView: View {
         }
     }
 
+    private func panel<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        Form { content() }
+            .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            .scrollDisabled(true)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .clipShape(.rect(cornerRadius: 24, style: .continuous))
+            .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
+    }
+
     private func groups(in category: RuntimeCategory) -> [RuntimeVersionGroup] {
         RuntimeVersionGroup.group(model.rows).filter { $0.category == category }
     }
@@ -92,91 +77,6 @@ struct DependenciesView: View {
 
 /// One game as an equal-width card: icon, name and status on line 1, the
 /// graphics picker across the card on line 2, and the download note under it.
-private struct GameSetupCard: View {
-    @Environment(AppModel.self) private var model
-    let game: LauncherGame
-    let setUp: (String) -> Void
-
-    private func backend(_ game: LauncherGame) -> Binding<RuntimeBackend> {
-        Binding(
-            get: { model.launchSettings(for: game.id).backend },
-            set: { value in
-                var settings = model.launchSettings(for: game.id)
-                settings.backend = value
-                do { try model.saveLaunchSettings(settings, for: game.id) } catch { model.show(error) }
-            }
-        )
-    }
-
-    var body: some View {
-        let plan = model.runtimeSetupPlan(for: game.id)
-        let busy: Bool = if case .installing = model.runtimeSetupProgress[game.id] { true } else { false }
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                Group {
-                    if let icon = model.gameArt[game.id]?.icon {
-                        LocalImage(url: icon)
-                    } else {
-                        RoundedRectangle(cornerRadius: 7, style: .continuous).fill(game.tint.opacity(0.25))
-                    }
-                }
-                .frame(width: 40, height: 40)
-                .clipShape(.rect(cornerRadius: 10, style: .continuous))
-                .padding(3)
-                .glassEffect(.regular, in: .rect(cornerRadius: 13, style: .continuous))
-                .help(game.name)
-                .accessibilityLabel(game.name)
-                Spacer(minLength: 8)
-                trailing(plan: plan)
-            }
-            Picker("Graphics", selection: backend(game)) {
-                Text("D3DMetal", comment: "Graphics backend name; usually not translated").tag(RuntimeBackend.d3dmetal)
-                Text("DXMT", comment: "Graphics backend name; usually not translated").tag(RuntimeBackend.dxmt)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .disabled(busy)
-            if let size = plan?.totalSize, plan?.items.isEmpty == false {
-                Text("About \(ByteSize.text(size)) to download", comment: "Download size in a game setup row's subtitle; the argument is a size")
-                    .detailStyle()
-            }
-        }
-        .padding(12)
-        .themedCard()
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder private func trailing(plan: RuntimeSetupPlan?) -> some View {
-        if case .installing(let item, let step, let total, let fraction) = model.runtimeSetupProgress[game.id] {
-            VStack(alignment: .trailing, spacing: 2) {
-                Group {
-                    if let fraction { ProgressView(value: fraction) } else { ProgressView() }
-                }
-                .frame(width: 120)
-                Text("\(item) (\(step)/\(total))", comment: "Setup progress; the arguments are the item and its step of total")
-                    .detailStyle()
-            }
-            Button("Cancel") { model.cancelRuntimeSetup(for: game.id) }
-                .buttonStyle(.mgSecondary)
-                .controlSize(.small)
-        } else if let plan {
-            if !plan.items.isEmpty {
-                Button("Set Up…") { setUp(game.id) }
-                    .buttonStyle(.mgSecondary)
-                    .controlSize(.small)
-                    .frame(minWidth: 84)
-            }
-        } else if model.missingComponents(for: game.id) {
-            Label("Not installed", systemImage: "exclamationmark.circle.fill")
-                .labelStyle(TintedIconLabelStyle(tint: .orange))
-                .detailStyle()
-        } else {
-            Label("Ready", systemImage: "checkmark.circle.fill")
-                .labelStyle(TintedIconLabelStyle(tint: .green))
-                .detailStyle()
-        }
-    }
-}
 
 // MARK: - Runtime families
 
@@ -246,6 +146,9 @@ private struct DependencyGroupRow: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(group.rows[0].kindName).font(.callout.weight(.semibold)).lineLimit(1)
                     badge
+                }
+                if let purpose = DependencyIcon.purpose(group.id) {
+                    Text(purpose).font(.caption).foregroundStyle(.secondary).lineLimit(1).help(Text(purpose))
                 }
                 detail
                     .lineLimit(2)
@@ -422,33 +325,37 @@ private struct StorageSection: View {
             keepIDs: keepIDs, operationRunning: operationRunning)
     }
 
+    /// One slim glass strip: the share bar with its legend, the total and Clean Up.
     var body: some View {
-        Section {
+        HStack(spacing: 16) {
+            Label("Storage", systemImage: "internaldrive").font(.headline)
             if totalBytes > 0 {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 4) {
                     ShareBar(segments: segments)
                     // The legend names the same segments the bar draws.
-                    ForEach(installed.filter { $0.size > 0 }, id: \.id) { item in
-                        Label {
-                            Text(verbatim: item.name + " " + ByteSize.text(item.size))
-                        } icon: {
-                            Circle().fill(tint(item.id)).frame(width: 7, height: 7)
+                    HStack(spacing: 12) {
+                        ForEach(installed.filter { $0.size > 0 }, id: \.id) { item in
+                            Label {
+                                Text(verbatim: item.name + " " + ByteSize.text(item.size))
+                            } icon: {
+                                Circle().fill(tint(item.id)).frame(width: 7, height: 7)
+                            }
+                            .detailStyle()
                         }
-                        .detailStyle()
                     }
                 }
-                .padding(.vertical, 2)
+                .frame(maxWidth: .infinity)
+            } else {
+                Spacer()
             }
-            LabeledContent("Total") {
-                Text(totalBytes > 0 ? ByteSize.text(totalBytes) : "—").monospacedDigit()
-            }
+            Text(totalBytes > 0 ? ByteSize.text(totalBytes) : "—").font(.headline).monospacedDigit()
             Button("Clean Up…") { cleaning = true }
-                .buttonStyle(.mgSecondary)
-                .controlSize(.small)
+                .buttonStyle(.glass)
                 .disabled(items.isEmpty)
-        } header: {
-            Text("Storage")
         }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .glassEffect(.regular, in: .rect(cornerRadius: 20, style: .continuous))
         .task(id: measureKey) { await measure() }
         .confirmationDialog("Clean Up Old Versions?", isPresented: $cleaning) {
             ForEach(items) { item in
@@ -694,6 +601,21 @@ private struct DependencyIcon: View {
     @Environment(\.appTheme) private var theme
     let familyID: String
 
+    /// One line on what the library does for the games.
+    static func purpose(_ familyID: String) -> LocalizedStringKey? {
+        switch familyID {
+        case "bundle-dxmt", "component-dxmt": "DirectX 11 on Metal, open source"
+        case "bundle-d3dmetal", "component-d3dmetal": "Apple's DirectX on Metal, fastest"
+        case "component-wine": "Runs the Windows games"
+        case "component-jadeite": "Starts Star Rail under Wine"
+        case "component-steamShim": "Starts Genshin and ZZZ under Wine"
+        case "component-crypt32Fix": "Certificate fix for China editions"
+        case "component-surroundAudio": "Surround and Spatial Audio"
+        case "component-genshinFps": "Unlocks Genshin above 60 FPS"
+        default: nil
+        }
+    }
+
     /// Falls back to the box when a symbol name does not resolve on this macOS.
     private var symbol: String {
         let name = switch familyID {
@@ -778,7 +700,7 @@ private extension View {
 }
 
 /// Keeps the text secondary while the icon carries the state's color.
-private struct TintedIconLabelStyle: LabelStyle {
+struct TintedIconLabelStyle: LabelStyle {
     let tint: Color
 
     func makeBody(configuration: Configuration) -> some View {
@@ -790,7 +712,7 @@ private struct TintedIconLabelStyle: LabelStyle {
 }
 
 #Preview {
-    DependenciesView { _ in }
+    DependenciesView()
         .environment(AppModel.preview())
         .frame(width: 720, height: 520)
 }

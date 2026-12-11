@@ -1,14 +1,30 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Gachapon — see LICENSE and NOTICE.
+import Foundation
 import LauncherCore
 
 /// Unix module ABI-scoped to one Wine bundle. Installing it never enables it;
 /// launch integration opts in through a verified per-game runtime helper.
 public enum SurroundAudio {
+    /// The distributed Wine module requires macOS 26 or later.
+    public static func isSupported(on version: OperatingSystemVersion) -> Bool { version.majorVersion >= 26 }
+
     public static let bundleID = "d3dmetal-wine11.20-gptk4.0b3"
-    public static let componentID = "surround-audio-wine-11.20-2"
+    public static let wine1122BundleID = "d3dmetal-wine11.22mg1.0-gptk4.0b3"
+    public static let bundleIDs: Set<String> = [bundleID, "d3dmetal-wine11.20mg1.0-gptk4.0b3", wine1122BundleID]
+    public static let componentID = "surround-audio-wine-11.20-3"
+    public static let wine1122ComponentID = "surround-audio-wine-11.22-1"
+    public static func recommendedComponentID(for bundleID: String?) -> String? {
+        guard let bundleID, bundleIDs.contains(bundleID) else { return nil }
+        return bundleID == wine1122BundleID ? wine1122ComponentID : componentID
+    }
+    public static func profiles(for componentID: String) -> Set<String> {
+        if componentID == wine1122ComponentID { return [wine1122BundleID] }
+        if componentID == Self.componentID { return bundleIDs.subtracting([wine1122BundleID]) }
+        return [bundleID]
+    }
     public static func applies(game: String, backend: RuntimeBackend, bundleID: String?) -> Bool {
-        guard backend == .d3dmetal, bundleID == Self.bundleID, let family = GameDefinition.find(game)?.family else { return false }
+        guard backend == .d3dmetal, bundleID.map(Self.bundleIDs.contains) == true, let family = GameDefinition.find(game)?.family else { return false }
         // ZZZ 3.4 (Wwise + XAudio2) crashes in xaudio2_9 when this module rejects a stream's Initialize.
         return family == .genshin
     }

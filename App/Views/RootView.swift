@@ -172,8 +172,8 @@ struct RootView: View {
                     !defaults.bool(forKey: "GachaponDebugResizeSweep"),
                     let visible = window.screen?.visibleFrame else { return }
                 window.setContentSize(NSSize(
-                    width: min(1440, visible.width * 0.92),
-                    height: min(920, visible.height * 0.92)))
+                    width: min(1680, visible.width * 0.92),
+                    height: min(1050, visible.height * 0.92)))
                 window.center()
             }
         }
@@ -194,8 +194,8 @@ struct RootView: View {
 
     @ViewBuilder private func toolPage(_ tool: Tool) -> some View {
         switch tool {
-        case .play: PlaySettingsView()
-        case .dependencies: DependenciesView { gameSheet = .setup($0) }
+        case .play: PlaySettingsView { gameSheet = .setup($0) }
+        case .dependencies: DependenciesView()
         case .support: SupportView(game: game) { page = .game(game.id) }
         case .diagnostics: DiagnosticsView()
         }

@@ -236,3 +236,25 @@ func windows11ProfileIsScopedAndIndependentOfPatches(game: String, backend: Runt
         proxyPort: 12345, componentRoots: roots, baseEnvironment: [:], dualSenseAsXInput: true)
     #expect(value.preparation.dualSenseAsXInput)
 }
+
+@Test func frameLimitPolicyDividesRefresh() {
+    #expect(FrameLimitPolicy.applies(limit: 60, refreshRate: 120))
+    #expect(FrameLimitPolicy.applies(limit: 60, refreshRate: 59.94))
+    #expect(!FrameLimitPolicy.applies(limit: 60, refreshRate: 144))
+    #expect(FrameLimitPolicy.applies(limit: 60, refreshRate: nil))
+}
+
+@Test func frameLimitLeftToTheGameWhenTheDisplayRefreshDoesNotDivide() throws {
+    func environment(_ backend: RuntimeBackend, refresh: Double?) throws -> [String: String] {
+        var settings = LaunchSettings.defaults(for: "genshin")
+        settings.backend = backend
+        return try LaunchResolver.resolve(recipe: #require(Recipes.recipe(for: "genshin")), settings: settings,
+            installRoot: installRoot, prefix: prefix, wineBinary: wine, proxyPort: 12345, componentRoots: roots,
+            baseEnvironment: [:], displays: ["MAIN"], refreshRates: [refresh]).environment
+    }
+    #expect(try environment(.d3dmetal, refresh: 120)["D3DM_MAX_FPS"] == "60")
+    #expect(try environment(.d3dmetal, refresh: 144)["D3DM_MAX_FPS"] == nil)
+    #expect(try environment(.d3dmetal, refresh: nil)["D3DM_MAX_FPS"] == "60")
+    #expect(try environment(.dxmt, refresh: 144)["DXMT_CONFIG"]?.contains("preferredMaxFrameRate") != true)
+    #expect(try environment(.dxmt, refresh: 120)["DXMT_CONFIG"]?.contains("preferredMaxFrameRate=60") == true)
+}

@@ -7,6 +7,8 @@ import Foundation
 struct PlayBoostSettings: Codable, Equatable, Sendable {
     var keepAwake = true
     var hideOtherApps = false
+    /// Optional so settings saved before this option existed still decode.
+    var hideLauncher: Bool?
     /// Names of the user's Shortcuts, run when the first game starts and the last one ends.
     var startShortcut: String?
     var endShortcut: String?
@@ -71,6 +73,7 @@ struct SystemShortcuts: ShortcutRunning {
             activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled, .latencyCritical],
                 reason: "A game is running")
         }
+        if settings.hideLauncher == true { NSApp.hide(nil) }
         if settings.hideOtherApps { NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular && $0 != .current && !$0.isHidden }.forEach { $0.hide() } }
         if let name = settings.startShortcut { await shortcuts.run(name) }
     }
@@ -78,6 +81,7 @@ struct SystemShortcuts: ShortcutRunning {
     func gameEnded(_ id: String) async {
         guard playing.remove(id) != nil, playing.isEmpty else { return }
         if let activity { ProcessInfo.processInfo.endActivity(activity); self.activity = nil }
+        if settings.hideLauncher == true { NSApp.unhide(nil) }
         if let name = settings.endShortcut { await shortcuts.run(name) }
     }
 }

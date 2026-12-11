@@ -82,19 +82,24 @@ struct TopBar: View {
     private func item<Icon: View>(_ target: Page, id: String, label: Text, @ViewBuilder icon: () -> Icon) -> some View {
         let selected = page == target
         return Button { page = target } label: {
+            // PlayStation-style focus: the chosen item grows and glows, a white bar slides under it.
             icon()
                 .symbolVariant(selected ? .fill : .none)
+                .scaleEffect(selected ? 1.14 : 1)
+                .shadow(color: .primary.opacity(selected ? 0.3 : 0), radius: 8)
+                .opacity(selected ? 1 : 0.7)
                 .frame(width: 58, height: 52)
+                .overlay(alignment: .bottom) {
+                    if selected {
+                        Capsule().fill(.primary).frame(width: 22, height: 3)
+                            .matchedGeometryEffect(id: "selection", in: namespace)
+                            .offset(y: 4)
+                    }
+                }
                 .contentShape(.capsule)
+                .animation(.spring(duration: 0.35, bounce: 0.3), value: selected)
         }
         .buttonStyle(.plain)
-        .background {
-            if selected {
-                Capsule().fill(.clear)
-                    .glassEffect(.regular.tint(.accentColor.opacity(0.4)).interactive(), in: .capsule)
-                    .glassEffectID("selection", in: namespace)
-            }
-        }
         .gamepadTarget(id) { page = target }
         .accessibilityLabel(label)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -134,13 +139,15 @@ struct HoverName: ViewModifier {
     let id: String
     let label: Text
     @Binding var hovered: String?
+    /// Items near the top of the window show their name below them instead.
+    var below = false
 
     func body(content: Content) -> some View {
         content
             .onHover { inside in
                 if inside { hovered = id } else if hovered == id { hovered = nil }
             }
-            .overlay(alignment: .top) {
+            .overlay(alignment: below ? .bottom : .top) {
                 if hovered == id {
                     label
                         .font(.callout.weight(.medium))
@@ -148,8 +155,8 @@ struct HoverName: ViewModifier {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .glassEffect(.regular, in: .capsule)
-                        .offset(y: -50)
-                        .transition(.opacity.combined(with: .offset(y: 6)))
+                        .offset(y: below ? 40 : -50)
+                        .transition(.opacity.combined(with: .offset(y: below ? -6 : 6)))
                         .allowsHitTesting(false)
                 }
             }

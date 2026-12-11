@@ -607,6 +607,7 @@ struct GameMenu: View {
     @Binding var confirmingPreDownloadDeletion: Bool
     @State private var hovered: String?
     @State private var showsSettings = false
+    @State private var showsHistory = false
 
     /// While waiting for approval only folder actions make sense; verify and voices would start new work.
     private var waitingForApproval: Bool {
@@ -640,6 +641,9 @@ struct GameMenu: View {
                     }
                     Button("Show in Finder", systemImage: "folder") { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
                 }
+                if isInstalled, let definition = GameDefinition.find(game.id), !WishHistory.banners(definition.family).isEmpty {
+                    Button(WishHistoryView.title(definition.family), systemImage: "sparkles.rectangle.stack") { showsHistory = true }
+                }
                 if let definition = GameDefinition.find(game.id), let url = GameLinks.records(definition) {
                     Button("HoYoLAB Records", systemImage: "chart.bar.doc.horizontal") { NSWorkspace.shared.open(url) }
                 }
@@ -665,6 +669,14 @@ struct GameMenu: View {
         .foregroundStyle(.white)
         .accessibilityLabel("More for \(game.name)")
         .modifier(HoverName(id: "more", label: Text("More for \(game.name)"), hovered: $hovered))
+        .sheet(isPresented: $showsHistory) { WishHistoryView(game: game) }
+        #if DEBUG
+        .task {
+            guard UserDefaults.standard.string(forKey: "GachaponDebugSheet") == "history" else { return }
+            try? await Task.sleep(for: .seconds(3))
+            showsHistory = true
+        }
+        #endif
         .sheet(isPresented: $showsSettings) {
             VStack(alignment: .trailing, spacing: 12) {
                 GameSettingsSections(game: game)

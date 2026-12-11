@@ -7,6 +7,7 @@ import Sparkle
 @MainActor @Observable final class SparkleUpdaterService: NSObject, AppUpdating, SPUUpdaterDelegate {
     private(set) var canCheckForUpdates = false
     private var automaticChecks = false
+    private var automaticDownloads = false
     var isInstallingUpdate: Bool { gate?.isInstallingUpdate ?? false }
     @ObservationIgnored private var gate: UpdateRelaunchGate?
     @ObservationIgnored private var observations: [NSKeyValueObservation] = []
@@ -16,6 +17,11 @@ import Sparkle
     var automaticallyChecksForUpdates: Bool {
         get { automaticChecks }
         set { controller.updater.automaticallyChecksForUpdates = newValue; automaticChecks = newValue }
+    }
+    /// Downloads in the background and installs when Gachapon quits.
+    var automaticallyDownloadsUpdates: Bool {
+        get { automaticDownloads }
+        set { controller.updater.automaticallyDownloadsUpdates = newValue; automaticDownloads = newValue }
     }
 
     static var isDebugBuild: Bool {
@@ -45,6 +51,12 @@ import Sparkle
                 Task { @MainActor [weak self] in
                     guard let self else { return }
                     self.automaticChecks = self.controller.updater.automaticallyChecksForUpdates
+                }
+            },
+            controller.updater.observe(\.automaticallyDownloadsUpdates, options: [.initial, .new]) { [weak self] _, _ in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    self.automaticDownloads = self.controller.updater.automaticallyDownloadsUpdates
                 }
             }
         ]

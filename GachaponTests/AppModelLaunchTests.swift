@@ -205,7 +205,9 @@ struct AppModelLaunchTests {
 
     @Test func missingCNWineFixBlocksPlayAndClearsAfterInstallation() async throws {
         let fixture = try LaunchModelFixture(); defer { fixture.remove() }
-        let manifest = try await BundledRuntimeManifest.load()
+        // Wine 11.22 carries the crypt32 fix itself; the separate fix belongs to the historical 11.20 runtime.
+        let resource = try #require(Bundle(for: LaunchModelResources.self).url(forResource: "runtime-catalog-r3", withExtension: "json"))
+        let manifest = try JSONDecoder().decode(RuntimeCatalog.self, from: Data(contentsOf: resource)).manifest
         let bundle = try #require(manifest.defaultBundle(for: .d3dmetal))
         let fix = try #require(manifest.components.first { $0.id.rawValue == Crypt32Fix.componentID })
         let runtimes = PreviewRuntimeServices()
@@ -761,3 +763,5 @@ private actor ReviewRecoveryClock {
     }
     func tick() { let ready = sleepers; sleepers = [:]; ready.values.forEach { $0.resume() } }
 }
+
+private final class LaunchModelResources {}
