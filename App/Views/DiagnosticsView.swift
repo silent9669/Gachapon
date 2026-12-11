@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Gachapon — see LICENSE and NOTICE.
+import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -9,6 +10,9 @@ struct DiagnosticsView: View {
     @State private var exporting = false
     @State private var bundle: DiagnosticZip?
     @State private var exportTask: Task<Void, Never>?
+    @State private var level = LevelFilter.all
+    @State private var search = ""
+    @State private var sessionLogs: [URL] = []
 
     /// The newest "Game crashed" event (module names only), written when a session ends.
     static func latestCrash(in lines: [String]) -> (game: String, category: String, module: String)? {
@@ -20,74 +24,42 @@ struct DiagnosticsView: View {
         return nil
     }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let crash = Self.latestCrash(in: model.logLines) {
-                Label {
-                    Text("Last game crash: \(crash.game), \(crash.category) (\(crash.module))",
-                        comment: "Diagnostics banner; arguments are the game ID, the crash category and the crashing module")
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                }
-                .font(.callout)
-                .padding(12)
-                .glassEffect(.regular, in: .capsule)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
+    enum LevelFilter: Hashable { case all, warnings, errors }
+
+    private var entries: [LogEntry] { model.logLines.map(LogEntry.init(line:)) }
+
+    private var filtered: [LogEntry] {
+        entries.filter { entry in
+            let levelMatches = switch level {
+            case .all: true
+            case .warnings: ["warning", "error", "fault"].contains(entry.level)
+            case .errors: ["error", "fault"].contains(entry.level)
             }
-            if model.logLines.isEmpty {
-                ContentUnavailableView(
-                    "No events yet",
-                    systemImage: "text.alignleft",
-                    description: Text("Installs, updates and errors are recorded here.")
-                )
-            } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(Array(model.logLines.enumerated()), id: \.offset) { index, line in
-                            LogRow(entry: LogEntry(line: line))
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 5)
-                                .background(index.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.03))
-                        }
-                    }
-                    .textSelection(.enabled)
-                    .padding(.vertical, 8)
-                }
-                .defaultScrollAnchor(.bottomLeading)
-                .background {
-                    if let base = theme.palette?.base { Rectangle().fill(base) } else { Rectangle().fill(.background) }
-                }
-            }
+            return levelMatches && (search.isEmpty || entry.message.localizedCaseInsensitiveContains(search)
+                || entry.category.localizedCaseInsensitiveContains(search) || entry.details.localizedCaseInsensitiveContains(search))
         }
+    }
+
+    var body: some View {
+        // A summary panel beside the event list, both glass, filling the page.
+        HStack(alignment: .top, spacing: 16) {
+            summary
+                .frame(width: 280)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .padding(18)
+                .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
+            events
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
+        }
+        .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .pageBackground()
         .navigationTitle("Diagnostics")
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .toolbar {
-            ToolbarItemGroup {
-                Button("Refresh", systemImage: "arrow.clockwise") {
-                    Task { await model.refreshLogs() }
-                }
-                .help("Reload recent events")
-                if model.isExporting {
-                    ProgressView().controlSize(.small)
-                }
-                Button("Export Diagnostic Bundle…", systemImage: "square.and.arrow.up") {
-                    // Build the complete bundle first; the save panel only ever gets a finished file.
-                    exportTask = Task {
-                        guard let file = try? await model.makeDiagnosticBundle() else { return }
-                        // Closed while the bundle was being built: nobody will save it.
-                        guard !Task.isCancelled else {
-                            await TemporaryDiagnosticBundle.discard(file)
-                            return
-                        }
-                        bundle = DiagnosticZip(url: file)
-                        exporting = true
-                    }
-                }
-                .disabled(model.isExporting)
-                .help("Save a zip with system details and redacted logs to share in a bug report")
+            if model.isExporting {
+                ToolbarItem { ProgressView().controlSize(.small) }
             }
         }
         .fileExporter(
@@ -102,7 +74,11 @@ struct DiagnosticsView: View {
             }
             bundle = nil
         }
-        .task { await model.refreshLogs() }
+        .task {
+            await model.refreshLogs()
+            let folder = model.paths.logs
+            sessionLogs = await Task.detached { Self.sessionLogs(in: folder) }.value
+        }
         .onDisappear {
             exportTask?.cancel()
             exportTask = nil
@@ -110,6 +86,158 @@ struct DiagnosticsView: View {
                 Task { await TemporaryDiagnosticBundle.discard(file) }
                 bundle = nil
             }
+        }
+    }
+
+    private var summary: some View {
+        let all = entries
+        let errors = all.filter { ["error", "fault"].contains($0.level) }.count
+        let warnings = all.filter { $0.level == "warning" }.count
+        return VStack(alignment: .leading, spacing: 14) {
+            Label("Last Crash", systemImage: "exclamationmark.triangle").font(.headline)
+            if let crash = Self.latestCrash(in: model.logLines) {
+                HStack(spacing: 12) {
+                    if let game = model.visibleGames.first(where: { $0.id == crash.game }) {
+                        GameAvatar(game: game, art: model.gameArt[game.id], size: 44)
+                    }
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(model.visibleGames.first { $0.id == crash.game }?.name ?? crash.game).font(.callout.weight(.semibold))
+                        Text(verbatim: crash.module).font(.caption.monospaced()).foregroundStyle(.orange)
+                        Text(verbatim: crash.category).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            } else {
+                Label("No crash in recent events", systemImage: "checkmark.circle.fill")
+                    .labelStyle(TintedIconLabelStyle(tint: .green))
+                    .font(.callout)
+            }
+            Divider()
+            Label("Recent Events", systemImage: "list.bullet.rectangle").font(.headline)
+            HStack(spacing: 10) {
+                count(all.count, "Events", tint: .secondary)
+                count(warnings, "Warnings", tint: .orange)
+                count(errors, "Errors", tint: .red)
+            }
+            Divider()
+            Label("Game Sessions", systemImage: "gamecontroller").font(.headline)
+            ForEach(sessionLogs.prefix(5), id: \.self) { url in
+                Button { NSWorkspace.shared.open(url) } label: { sessionRow(url) }
+                    .buttonStyle(.plain)
+                    .help("Open")
+            }
+            if sessionLogs.isEmpty {
+                Text("No session logs yet").font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            VStack(spacing: 8) {
+                Button { NSWorkspace.shared.open(model.paths.logs) } label: {
+                    Label("Open Logs Folder", systemImage: "folder").frame(maxWidth: .infinity)
+                }
+                Button { export() } label: {
+                    Label("Export Diagnostic Bundle…", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                }
+                    .disabled(model.isExporting)
+                    .help("Save a zip with system details and redacted logs to share in a bug report")
+            }
+            .buttonStyle(.glass)
+            .controlSize(.large)
+        }
+    }
+
+    /// Per-session game logs (`<game>-<date>-<time>.log`), newest first.
+    nonisolated private static func modified(_ url: URL) -> Date {
+        ((try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate) ?? .distantPast
+    }
+
+    nonisolated private static func sessionLogs(in folder: URL) -> [URL] {
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+        return files.filter { $0.pathExtension == "log" && $0.lastPathComponent.contains("-") }
+            .sorted { modified($0) > modified($1) }
+    }
+
+    private func sessionRow(_ url: URL) -> some View {
+        let gameID = String(url.lastPathComponent.split(separator: "-").dropLast(2).joined(separator: "-"))
+        let game = model.visibleGames.first { $0.id == gameID } ?? LauncherGame.all.first { $0.id == gameID }
+        let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? nil
+        return HStack(spacing: 10) {
+            if let game { GameAvatar(game: game, art: model.gameArt[game.id], size: 26) }
+            Text(game?.name ?? gameID).font(.callout).lineLimit(1)
+            Spacer(minLength: 4)
+            if let date { Text(date, format: .dateTime.day().month(.abbreviated).hour().minute()).font(.caption).foregroundStyle(.secondary) }
+        }
+        .contentShape(.rect)
+    }
+
+    private func count(_ value: Int, _ title: LocalizedStringKey, tint: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(value, format: .number).font(.title2.weight(.semibold)).monospacedDigit().foregroundStyle(tint == .secondary ? .primary : tint)
+            Text(title).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .glassEffect(.regular, in: .rect(cornerRadius: 14, style: .continuous))
+    }
+
+    @ViewBuilder private var events: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Picker("Level", selection: $level) {
+                    Text("All").tag(LevelFilter.all)
+                    Text("Warnings").tag(LevelFilter.warnings)
+                    Text("Errors").tag(LevelFilter.errors)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                TextField("Search", text: $search)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(maxWidth: 260)
+                Spacer()
+                Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refreshLogs() } }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.glass)
+                    .help("Reload recent events")
+            }
+            .padding(14)
+            Divider()
+            let rows = filtered
+            if rows.isEmpty {
+                ContentUnavailableView(
+                    model.logLines.isEmpty ? "No events yet" : "No matching events",
+                    systemImage: "text.alignleft",
+                    description: Text("Installs, updates and errors are recorded here.")
+                )
+                .frame(maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(rows.enumerated()), id: \.offset) { index, entry in
+                            LogRow(entry: entry)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 5)
+                                .background(index.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.04))
+                        }
+                    }
+                    .textSelection(.enabled)
+                    .padding(.vertical, 8)
+                }
+                .defaultScrollAnchor(.bottomLeading)
+            }
+        }
+        .clipShape(.rect(cornerRadius: 24, style: .continuous))
+    }
+
+    private func export() {
+        // Build the complete bundle first; the save panel only ever gets a finished file.
+        exportTask = Task {
+            guard let file = try? await model.makeDiagnosticBundle() else { return }
+            // Closed while the bundle was being built: nobody will save it.
+            guard !Task.isCancelled else {
+                await TemporaryDiagnosticBundle.discard(file)
+                return
+            }
+            bundle = DiagnosticZip(url: file)
+            exporting = true
         }
     }
 
