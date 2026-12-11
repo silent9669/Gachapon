@@ -194,8 +194,8 @@ struct RootView: View {
 
     @ViewBuilder private func toolPage(_ tool: Tool) -> some View {
         switch tool {
-        case .play: PlaySettingsView()
-        case .dependencies: DependenciesView { gameSheet = .setup($0) }
+        case .play: PlaySettingsView { gameSheet = .setup($0) }
+        case .dependencies: DependenciesView()
         case .support: SupportView(game: game) { page = .game(game.id) }
         case .diagnostics: DiagnosticsView()
         }

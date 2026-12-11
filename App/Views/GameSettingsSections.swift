@@ -10,8 +10,6 @@ import SwiftUI
 struct GameSettingsSections: View {
     @Environment(AppModel.self) private var model
     let game: LauncherGame
-    /// Play Settings owns the shared graphics; its per-game sheet shows only this game's own options.
-    var gameSpecificOnly = false
 
     @State private var showsFpsRisk = false
     @State private var customFpsTarget = false
@@ -163,7 +161,6 @@ struct GameSettingsSections: View {
             PanelContent(height: 26) {
                 LoadSummary(estimate: PerformanceEstimate.estimate(settings.wrappedValue, mac: mac, genshinTarget: genshinTarget), compact: true)
             }
-            if !gameSpecificOnly {
             PanelRow(height: 28) {
                 Text("Graphics")
             } control: {
@@ -209,7 +206,6 @@ struct GameSettingsSections: View {
                     settings.frameLimit.wrappedValue = limits[(index + 1) % limits.count]
                 }
             }
-            }
             if model.offersGenshinFps(for: game.id), genshinFpsUnlock.wrappedValue {
                 PanelRow(height: 28) {
                     Text("Target")
@@ -254,15 +250,12 @@ struct GameSettingsSections: View {
                 }
             }
             perGameToggle
-            if !gameSpecificOnly {
-                toggleRow("Retina resolution", settings.wrappedValue.retina ? PerformanceEstimate.retinaLevel(mac: mac) : .light,
-                    isOn: settings.retina)
-                toggleRow("Performance overlay", .light, isOn: settings.metalHUD)
-            }
+            toggleRow("Retina resolution", settings.wrappedValue.retina ? PerformanceEstimate.retinaLevel(mac: mac) : .light,
+                isOn: settings.retina)
+            toggleRow("Performance overlay", .light, isOn: settings.metalHUD)
             if model.offersSurround(for: game.id) {
                 toggleRow("Surround sound", .light, isOn: settings.surroundSound)
             }
-            if !gameSpecificOnly {
             PanelRow(hairline: false) {
                 Text("Compatibility patches")
                     .lineLimit(1)
@@ -273,7 +266,6 @@ struct GameSettingsSections: View {
                     .toggleStyle(.switch)
                     .controlSize(.mini)
                     .gamepadTarget("setting-compatibility") { settings.compatibilityPatches.wrappedValue.toggle() }
-            }
             }
         }
         // The only note the page keeps: HoYoverse may treat the FPS helper as third-party.

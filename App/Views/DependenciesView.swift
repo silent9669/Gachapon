@@ -12,9 +12,6 @@ import SwiftUI
 /// the runtime families it can pick from, and the disk space installed versions hold.
 struct DependenciesView: View {
     @Environment(AppModel.self) private var model
-    /// Opens a game's setup sheet, which lists what it needs and asks for Apple's terms when they apply.
-    let setUp: (String) -> Void
-
 
     var body: some View {
         Group {
@@ -23,12 +20,11 @@ struct DependenciesView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 VStack(alignment: .leading, spacing: 16) {
-                    gamesSection
                     StorageSection()
                     // Two full-height glass columns that fit without scrolling.
                     HStack(alignment: .top, spacing: 16) {
-                        panel { categorySections(in: [.runtimes]) }
-                        panel { categorySections(in: [.compatibility, .extras]) }
+                        panel { categorySections(in: [.runtimes, .extras]) }
+                        panel { categorySections(in: [.compatibility]) }
                     }
                 }
                 .padding(.horizontal, 20)
@@ -47,26 +43,6 @@ struct DependenciesView: View {
                 }
                 .disabled(model.isStarting || model.runtimeCatalogRefreshing)
                 .help("Check installed dependencies and look for updates")
-            }
-        }
-    }
-
-    /// The game cards above the dependency columns.
-    private var gamesSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Games").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
-                Spacer()
-                if model.canSetUpAll {
-                    Button("Set Up All") { model.setUpAllRuntimes() }
-                        .buttonStyle(.mgPrimary)
-                        .controlSize(.small)
-                }
-            }
-            .padding(.horizontal, 4)
-            // One row of equal cards, one per game.
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: max(1, model.visibleGames.count)), spacing: 12) {
-                ForEach(model.visibleGames) { game in GameSetupCard(game: game, setUp: setUp) }
             }
         }
     }
@@ -101,88 +77,6 @@ struct DependenciesView: View {
 
 /// One game as an equal-width card: icon, name and status on line 1, the
 /// graphics picker across the card on line 2, and the download note under it.
-private struct GameSetupCard: View {
-    @Environment(AppModel.self) private var model
-    let game: LauncherGame
-    let setUp: (String) -> Void
-
-    private func backend(_ game: LauncherGame) -> Binding<RuntimeBackend> {
-        Binding(
-            get: { model.launchSettings(for: game.id).backend },
-            set: { value in
-                var settings = model.launchSettings(for: game.id)
-                settings.backend = value
-                do { try model.saveLaunchSettings(settings, for: game.id) } catch { model.show(error) }
-            }
-        )
-    }
-
-    var body: some View {
-        let plan = model.runtimeSetupPlan(for: game.id)
-        let busy: Bool = if case .installing = model.runtimeSetupProgress[game.id] { true } else { false }
-        // One line per game: avatar, graphics picker, then its status or Set Up.
-        HStack(spacing: 10) {
-            Group {
-                if let icon = model.gameArt[game.id]?.icon {
-                    LocalImage(url: icon)
-                } else {
-                    RoundedRectangle(cornerRadius: 7, style: .continuous).fill(game.tint.opacity(0.25))
-                }
-            }
-            .frame(width: 34, height: 34)
-            .clipShape(.rect(cornerRadius: 9, style: .continuous))
-            .help(game.name)
-            .accessibilityLabel(game.name)
-            Picker("Graphics", selection: backend(game)) {
-                Text("D3DMetal", comment: "Graphics backend name; usually not translated").tag(RuntimeBackend.d3dmetal)
-                Text("DXMT", comment: "Graphics backend name; usually not translated").tag(RuntimeBackend.dxmt)
-            }
-            .pickerStyle(.menu)
-            .labelsHidden()
-            .fixedSize()
-            .disabled(busy)
-            Spacer(minLength: 4)
-            trailing(plan: plan)
-                .help(plan.flatMap { plan in
-                    plan.totalSize.flatMap { plan.items.isEmpty ? nil : Text("About \(ByteSize.text($0)) to download", comment: "Download size in a game setup row's subtitle; the argument is a size") }
-                } ?? Text(verbatim: ""))
-        }
-        .padding(12)
-        .themedCard()
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder private func trailing(plan: RuntimeSetupPlan?) -> some View {
-        if case .installing(let item, let step, let total, let fraction) = model.runtimeSetupProgress[game.id] {
-            VStack(alignment: .trailing, spacing: 2) {
-                Group {
-                    if let fraction { ProgressView(value: fraction) } else { ProgressView() }
-                }
-                .frame(width: 120)
-                Text("\(item) (\(step)/\(total))", comment: "Setup progress; the arguments are the item and its step of total")
-                    .detailStyle()
-            }
-            Button("Cancel") { model.cancelRuntimeSetup(for: game.id) }
-                .buttonStyle(.mgSecondary)
-                .controlSize(.small)
-        } else if let plan {
-            if !plan.items.isEmpty {
-                Button("Set Up…") { setUp(game.id) }
-                    .buttonStyle(.mgSecondary)
-                    .controlSize(.small)
-                    .frame(minWidth: 84)
-            }
-        } else if model.missingComponents(for: game.id) {
-            Label("Not installed", systemImage: "exclamationmark.circle.fill")
-                .labelStyle(TintedIconLabelStyle(tint: .orange))
-                .detailStyle()
-        } else {
-            Label("Ready", systemImage: "checkmark.circle.fill")
-                .labelStyle(TintedIconLabelStyle(tint: .green))
-                .detailStyle()
-        }
-    }
-}
 
 // MARK: - Runtime families
 
@@ -252,6 +146,9 @@ private struct DependencyGroupRow: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(group.rows[0].kindName).font(.callout.weight(.semibold)).lineLimit(1)
                     badge
+                }
+                if let purpose = DependencyIcon.purpose(group.id) {
+                    Text(purpose).font(.caption).foregroundStyle(.secondary).lineLimit(1).help(Text(purpose))
                 }
                 detail
                     .lineLimit(2)
@@ -704,6 +601,21 @@ private struct DependencyIcon: View {
     @Environment(\.appTheme) private var theme
     let familyID: String
 
+    /// One line on what the library does for the games.
+    static func purpose(_ familyID: String) -> LocalizedStringKey? {
+        switch familyID {
+        case "bundle-dxmt", "component-dxmt": "DirectX 11 on Metal, open source"
+        case "bundle-d3dmetal", "component-d3dmetal": "Apple's DirectX on Metal, fastest"
+        case "component-wine": "Runs the Windows games"
+        case "component-jadeite": "Starts Star Rail under Wine"
+        case "component-steamShim": "Starts Genshin and ZZZ under Wine"
+        case "component-crypt32Fix": "Certificate fix for China editions"
+        case "component-surroundAudio": "Surround and Spatial Audio"
+        case "component-genshinFps": "Unlocks Genshin above 60 FPS"
+        default: nil
+        }
+    }
+
     /// Falls back to the box when a symbol name does not resolve on this macOS.
     private var symbol: String {
         let name = switch familyID {
@@ -788,7 +700,7 @@ private extension View {
 }
 
 /// Keeps the text secondary while the icon carries the state's color.
-private struct TintedIconLabelStyle: LabelStyle {
+struct TintedIconLabelStyle: LabelStyle {
     let tint: Color
 
     func makeBody(configuration: Configuration) -> some View {
@@ -800,7 +712,7 @@ private struct TintedIconLabelStyle: LabelStyle {
 }
 
 #Preview {
-    DependenciesView { _ in }
+    DependenciesView()
         .environment(AppModel.preview())
         .frame(width: 720, height: 520)
 }

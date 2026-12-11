@@ -86,12 +86,12 @@ struct TopBar: View {
             icon()
                 .symbolVariant(selected ? .fill : .none)
                 .scaleEffect(selected ? 1.14 : 1)
-                .shadow(color: .white.opacity(selected ? 0.35 : 0), radius: 8)
+                .shadow(color: .primary.opacity(selected ? 0.3 : 0), radius: 8)
                 .opacity(selected ? 1 : 0.7)
                 .frame(width: 58, height: 52)
                 .overlay(alignment: .bottom) {
                     if selected {
-                        Capsule().fill(.white).frame(width: 22, height: 3)
+                        Capsule().fill(.primary).frame(width: 22, height: 3)
                             .matchedGeometryEffect(id: "selection", in: namespace)
                             .offset(y: 4)
                     }
