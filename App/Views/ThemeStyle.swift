@@ -137,7 +137,8 @@ struct ThemePicker: View {
                     .font(.caption)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
-                    .frame(height: 28, alignment: .top)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(height: 34, alignment: .top)
             }
         }
         .buttonStyle(.plain)
