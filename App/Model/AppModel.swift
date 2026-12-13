@@ -826,6 +826,13 @@ final class AppModel {
         catch { show(error) }
     }
 
+    /// Where a new game goes: the chosen install folder, or else next to the games already installed.
+    var suggestedInstallRoot: URL {
+        guard defaults?.string(forKey: "installRoot") == nil,
+              let existing = gameRecords.values.map(\.installPath).sorted(by: { $0.path < $1.path }).first else { return installRoot }
+        return existing.deletingLastPathComponent()
+    }
+
     func setInstallRoot(_ url: URL) {
         guard url.isFileURL, !url.path.utf8.contains(0) else { show(LauncherError.unsafePath("install root")); return }
         installRoot = url.standardizedFileURL

@@ -275,7 +275,7 @@ struct RootView: View {
         .sheet(item: $gameSheet) { sheet in
             switch sheet {
             case .install(let id):
-                InstallSheet(game: Self.game(id), installRoot: model.installRoot)
+                InstallSheet(game: Self.game(id), installRoot: model.suggestedInstallRoot)
             case .voices(let id):
                 VoicePacksSheet(game: Self.game(id))
             case .setup(let id):
