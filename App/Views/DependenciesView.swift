@@ -91,7 +91,11 @@ private struct DependencyGroupRow: View {
 
     private var hasCatalog: Bool { model.runtimeCatalog != nil }
     private var status: RuntimeVersionGroup.Status {
-        group.status(selected: model.runtimeIsSelected, recommended: model.runtimeIsRecommended, hasCatalog: hasCatalog)
+        // Offer only updates the current setup can take: the Wine 11.22 surround helper waits for
+        // the Wine 11.22 bundle instead of showing an Update button that can't be pressed.
+        group.status(selected: model.runtimeIsSelected, recommended: { id in
+            model.runtimeIsRecommended(id) && (!hasCatalog || (try? model.runtimeVersionTarget(id)) != nil)
+        }, hasCatalog: hasCatalog)
     }
     private var active: RuntimeRow? { group.active(selected: model.runtimeIsSelected, hasCatalog: hasCatalog) }
     private var showsVersions: Bool { group.rows.count > 1 }
