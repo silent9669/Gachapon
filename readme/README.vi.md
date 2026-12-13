@@ -28,6 +28,7 @@
 - **Mã quà.** Mã mới của Genshin Impact, Honkai: Star Rail và Zenless Zone Zero được lấy từ Prydwen kèm ngày thêm. Một cú bấm mở trang đổi mã chính thức với mã đã điền sẵn.
 - **Mỗi trò chơi một trang.** Ảnh nền toàn cửa sổ, nút Chơi gọn và một menu ⋯ cho cài đặt, cập nhật, kiểm tra tệp, gói giọng nói, ảnh chụp màn hình, lịch sử Cầu Nguyện/Bước Nhảy/Tín hiệu, hồ sơ HoYoLAB và nhật ký. Có cả Petit Planet.
 - **Lịch sử Cầu Nguyện, Bước Nhảy và Tín hiệu.** Mở màn hình lịch sử trong game một lần, Gachapon đọc liên kết game đã lưu để hiện số lượt quay, pity và 5 sao theo từng banner. Liên kết không bao giờ được ghi vào nhật ký.
+- **Trạng thái Discord.** Hiện game bạn đang chơi trên Discord. Bật trong Cài đặt chơi với ID ứng dụng Discord của bạn. Với Zenless Zone Zero, Lịch sử Tín hiệu còn mở được trang lịch sử chính thức của HoYoLAB; chỉ cần đăng nhập một lần.
 - **Cài đặt có hướng dẫn.** Chọn vị trí, đồ họa và tùy chọn khởi chạy, gói giọng nói, rồi xem lại dung lượng và các thành phần cần thiết.
 - **Cài đặt chơi.** Chế độ Trò chơi, tay cầm, nhật ký phiên và việc máy Mac làm khi bạn chơi: không ngủ, ẩn ứng dụng khác và Gachapon, chạy Phím tắt. Ô của mỗi trò chơi mở cài đặt khởi chạy riêng (đồ họa, giới hạn khung hình, Retina, lớp phủ, tiện ích) và cài những gì còn thiếu.
 - **Thành phần phụ thuộc.** Một trang cho Wine, DXMT, D3DMetal và các tiện ích, mỗi mục có một dòng mô tả công dụng: phiên bản, cập nhật (gồm Wine 11.22 của MacGacha), ghim và dọn dẹp.

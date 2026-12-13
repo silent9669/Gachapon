@@ -28,6 +28,7 @@
 - **Redemption codes.** New Genshin Impact, Honkai: Star Rail and Zenless Zone Zero codes are picked up from Prydwen with the day they were added. One click opens the official redemption page with the code filled in.
 - **A page per game.** Full-window art, a compact Play button and one ⋯ menu for settings, updates, file checks, voice packs, screenshots, Wish/Warp/Signal history, HoYoLAB records and logs. Petit Planet is included.
 - **Wish, Warp and Signal history.** Open the history screen in the game once, and Gachapon reads the link the game saved to show your pulls, pity and 5-stars per banner. The link is never logged.
+- **Discord status.** Show the game you're playing in Discord. Turn it on in Play Settings with your Discord Application ID. For Zenless Zone Zero, Signal History can also open HoYoLAB's own records page; you sign in once.
 - **Guided install.** Installing a game walks you through location, graphics and launch options, voice packs and a review of size and needed dependencies.
 - **Play Settings.** Game Mode, controller, session logs and what your Mac does while you play: stay awake, hide other apps, hide Gachapon, run a Shortcut such as a Focus. Each game's tile opens its own launch settings (graphics, frame limit, Retina, overlay, extras) and sets up what it still needs.
 - **Dependencies.** One page for Wine, DXMT, D3DMetal and the extras, each with a line on what it does: versions, updates (including MacGacha's Wine 11.22 builds), pinning and Clean Up.
