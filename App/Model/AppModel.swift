@@ -251,6 +251,9 @@ final class AppModel {
     /// Active redemption codes from Prydwen, with the ones the user hasn't opened yet.
     let redeemCodes: RedeemCodeFeed
     var launchNotes: [String: LaunchNote] = [:]
+    /// Set when Play found files from the game's file list missing; the game page offers Verify Files.
+    var missingGameFiles: [String: GameFileCheck.Missing] = [:]
+    @ObservationIgnored let discordPresence = DiscordPresence()
     @ObservationIgnored var launchFailures: [String: LaunchFailureInfo] = [:]
     var recoveryNotices: [RecoveryNotice] = []
     var durableLaunchSettings: [String: LaunchSettings] = [:]
@@ -821,6 +824,13 @@ final class AppModel {
             await TemporaryDiagnosticBundle.discard(bundle)
         }
         catch { show(error) }
+    }
+
+    /// Where a new game goes: the chosen install folder, or else next to the games already installed.
+    var suggestedInstallRoot: URL {
+        guard defaults?.string(forKey: "installRoot") == nil,
+              let existing = gameRecords.values.map(\.installPath).sorted(by: { $0.path < $1.path }).first else { return installRoot }
+        return existing.deletingLastPathComponent()
     }
 
     func setInstallRoot(_ url: URL) {

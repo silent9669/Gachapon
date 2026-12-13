@@ -119,7 +119,8 @@ struct RuntimeInstallContext: Sendable {
         var selections = current.selections
         let value = RuntimeCatalogSelection(id: try SafeIdentifier(id), pinned: pinned ?? !runtimeIsRecommended(id))
         if let bundle = current.catalog.manifest.bundles.first(where: { $0.id.rawValue == id }) {
-            selections.bundles[bundle.backend] = value
+            // Helpers built for the old Wine move to the new bundle's compatible versions.
+            return try current.selectingBundle(id: bundle.id, pinned: value.pinned)
         } else if let helper = current.catalog.manifest.components.first(where: { $0.id.rawValue == id }),
             selections.helpers[helper.kind] != nil { selections.helpers[helper.kind] = value }
         else { throw LauncherError.io("Unknown runtime selection") }

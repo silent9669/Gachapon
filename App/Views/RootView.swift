@@ -275,7 +275,7 @@ struct RootView: View {
         .sheet(item: $gameSheet) { sheet in
             switch sheet {
             case .install(let id):
-                InstallSheet(game: Self.game(id), installRoot: model.installRoot)
+                InstallSheet(game: Self.game(id), installRoot: model.suggestedInstallRoot)
             case .voices(let id):
                 VoicePacksSheet(game: Self.game(id))
             case .setup(let id):
@@ -285,6 +285,20 @@ struct RootView: View {
             }
         }
         .modifier(RuntimeFlowSheets(active: gameSheet == nil))
+        .alert("Game files are missing", isPresented: Binding(get: { !model.missingGameFiles.isEmpty },
+            set: { if !$0 { model.missingGameFiles = [:] } }), presenting: model.missingGameFiles.first) { entry in
+            Button("Verify Files") { model.missingGameFiles = [:]; model.verifyGame(entry.key) }
+            Button("Cancel", role: .cancel) { model.missingGameFiles = [:] }
+        } message: { entry in
+            let name = Self.game(entry.key).name
+            if entry.value.count == 1 {
+                Text("\(entry.value.sample) isn't in the game folder, so \(name) can't start. Verify Files downloads it again (about \(ByteSize.text(entry.value.bytes))).",
+                    comment: "Missing game file alert; arguments are the file name, the game name and a size")
+            } else {
+                Text("\(entry.value.count) files, including \(entry.value.sample), aren't in the game folder, so \(name) can't start. Verify Files downloads them again (about \(ByteSize.text(entry.value.bytes))).",
+                    comment: "Missing game files alert; arguments are the count, one file name, the game name and a size")
+            }
+        }
         .alert("Something went wrong", isPresented: errorBinding, presenting: model.lastError) { _ in
             Button("OK", role: .cancel) { model.dismissError() }
         } message: { message in
@@ -401,6 +415,14 @@ struct RootView: View {
         case "setup": gameSheet = .setup(selectedID)
         case "rosetta": gameSheet = .rosetta(selectedID)
         default: break
+        }
+        // Starts the debug game once startup has reattached sessions, for launch testing.
+        if let id = defaults.string(forKey: "GachaponDebugLaunch") {
+            Task { @MainActor in
+                while model.isStarting { try? await Task.sleep(for: .milliseconds(200)) }
+                try? await Task.sleep(for: .seconds(2))
+                model.play(id)
+            }
         }
     }
 

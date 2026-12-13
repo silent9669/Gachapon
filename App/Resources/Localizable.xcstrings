@@ -836,6 +836,89 @@
         }
       }
     },
+    "%@ isn't in the game folder, so %@ can't start. Verify Files downloads it again (about %@)." : {
+      "comment" : "Missing game file alert; arguments are the file name, the game name and a size",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ fehlt im Spielordner, daher kann %2$@ nicht starten. „Dateien prüfen“ lädt die Datei erneut (etwa %3$@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ no está en la carpeta del juego, así que %2$@ no puede iniciarse. Verificar archivos lo vuelve a descargar (unos %3$@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ manque dans le dossier du jeu : %2$@ ne peut pas démarrer. Vérifier les fichiers le retélécharge (environ %3$@)."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ tidak ada di folder game sehingga %2$@ tidak bisa dimulai. Verifikasi File mengunduhnya lagi (sekitar %3$@)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ がゲームフォルダにないため、%2$@ を起動できません。「ファイルを検証」で再ダウンロードします（約 %3$@）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 파일이 게임 폴더에 없어 %2$@을(를) 시작할 수 없습니다. 파일 확인을 누르면 다시 다운로드합니다(약 %3$@)."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ não está na pasta do jogo, então %2$@ não pode iniciar. Verificar arquivos baixa-o novamente (cerca de %3$@)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файла %1$@ нет в папке игры, поэтому %2$@ не запускается. «Проверить файлы» загрузит его заново (около %3$@)."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มี %1$@ ในโฟลเดอร์เกม %2$@ จึงเริ่มไม่ได้ ตรวจสอบไฟล์จะดาวน์โหลดใหม่ (ประมาณ %3$@)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлу %1$@ немає в теці гри, тож %2$@ не запускається. «Перевірити файли» завантажить його знову (близько %3$@)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ không có trong thư mục game nên %2$@ không thể khởi động. Kiểm tra tệp sẽ tải lại tệp này (khoảng %3$@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏文件夹中缺少 %1$@，%2$@ 无法启动。“校验文件”会重新下载它（约 %3$@）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "遊戲檔案夾中缺少 %1$@，%2$@ 無法啟動。「驗證檔案」會重新下載它（約 %3$@）。"
+          }
+        }
+      }
+    },
     "%@ left" : {
       "comment" : "Estimated time remaining, e.g. 12 min left",
       "localizations" : {
@@ -1670,6 +1753,89 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已封鎖 %lld 個"
+          }
+        }
+      }
+    },
+    "%lld files, including %@, aren't in the game folder, so %@ can't start. Verify Files downloads them again (about %@)." : {
+      "comment" : "Missing game files alert; arguments are the count, one file name, the game name and a size",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Dateien, darunter %2$@, fehlen im Spielordner, daher kann %3$@ nicht starten. „Dateien prüfen“ lädt sie erneut (etwa %4$@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltan %1$lld archivos, entre ellos %2$@, en la carpeta del juego, así que %3$@ no puede iniciarse. Verificar archivos los vuelve a descargar (unos %4$@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld fichiers, dont %2$@, manquent dans le dossier du jeu : %3$@ ne peut pas démarrer. Vérifier les fichiers les retélécharge (environ %4$@)."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld file, termasuk %2$@, tidak ada di folder game sehingga %3$@ tidak bisa dimulai. Verifikasi File mengunduhnya lagi (sekitar %4$@)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ を含む %1$lld 個のファイルがゲームフォルダにないため、%3$@ を起動できません。「ファイルを検証」で再ダウンロードします（約 %4$@）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 등 %1$lld개 파일이 게임 폴더에 없어 %3$@을(를) 시작할 수 없습니다. 파일 확인을 누르면 다시 다운로드합니다(약 %4$@)."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld arquivos, incluindo %2$@, não estão na pasta do jogo, então %3$@ não pode iniciar. Verificar arquivos baixa-os novamente (cerca de %4$@)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld файлов, включая %2$@, нет в папке игры, поэтому %3$@ не запускается. «Проверить файлы» загрузит их заново (около %4$@)."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไฟล์ %1$lld ไฟล์ รวมถึง %2$@ ไม่อยู่ในโฟลเดอร์เกม %3$@ จึงเริ่มไม่ได้ ตรวจสอบไฟล์จะดาวน์โหลดใหม่ (ประมาณ %4$@)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld файлів, зокрема %2$@, немає в теці гри, тож %3$@ не запускається. «Перевірити файли» завантажить їх знову (близько %4$@)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld tệp, gồm %2$@, không có trong thư mục game nên %3$@ không thể khởi động. Kiểm tra tệp sẽ tải lại chúng (khoảng %4$@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏文件夹中缺少 %1$lld 个文件（包括 %2$@），%3$@ 无法启动。“校验文件”会重新下载它们（约 %4$@）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "遊戲檔案夾中缺少 %1$lld 個檔案（包括 %2$@），%3$@ 無法啟動。「驗證檔案」會重新下載它們（約 %4$@）。"
           }
         }
       }
@@ -3393,6 +3559,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple 的 DirectX on Metal，最快"
+          }
+        }
+      }
+    },
+    "Application ID" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anwendungs-ID"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID de aplicación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID d’application"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID Aplikasi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリケーション ID"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "애플리케이션 ID"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID do aplicativo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID приложения"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รหัสแอปพลิเคชัน"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID застосунку"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID ứng dụng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用程序 ID"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "應用程式 ID"
           }
         }
       }
@@ -8255,6 +8503,88 @@
         }
       }
     },
+    "Create an application at discord.com/developers, name it after the game, and paste its Application ID" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle eine Anwendung auf discord.com/developers, benenne sie nach dem Spiel und füge ihre Anwendungs-ID ein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea una aplicación en discord.com/developers, ponle el nombre del juego y pega su ID de aplicación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créez une application sur discord.com/developers, nommez-la comme le jeu et collez son ID d’application"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buat aplikasi di discord.com/developers, beri nama sesuai game, lalu tempel ID Aplikasinya"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "discord.com/developers でアプリケーションを作成し、ゲーム名を付けて、そのアプリケーション ID を貼り付けてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "discord.com/developers에서 애플리케이션을 만들고 게임 이름을 붙인 뒤 애플리케이션 ID를 붙여 넣으세요"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crie um aplicativo em discord.com/developers, dê o nome do jogo e cole o ID do aplicativo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создайте приложение на discord.com/developers, назовите его как игру и вставьте его ID"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สร้างแอปพลิเคชันที่ discord.com/developers ตั้งชื่อตามเกม แล้ววางรหัสแอปพลิเคชัน"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створіть застосунок на discord.com/developers, назвіть його як гру та вставте його ID"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo ứng dụng tại discord.com/developers, đặt tên theo game rồi dán ID ứng dụng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 discord.com/developers 创建应用程序，以游戏命名，然后粘贴其应用程序 ID"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 discord.com/developers 建立應用程式，以遊戲命名，然後貼上其應用程式 ID"
+          }
+        }
+      }
+    },
     "Current Pity" : {
       "localizations" : {
         "de" : {
@@ -9976,6 +10306,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "DirectX 12"
+          }
+        }
+      }
+    },
+    "Discord status" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord-Status"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado de Discord"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statut Discord"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status Discord"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord ステータス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord 상태"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status do Discord"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Статус Discord"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สถานะ Discord"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Статус Discord"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trạng thái Discord"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord 状态"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord 狀態"
           }
         }
       }
@@ -13102,6 +13514,88 @@
         }
       }
     },
+    "Game files are missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spieldateien fehlen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltan archivos del juego"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des fichiers du jeu sont manquants"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File game hilang"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームファイルが見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 파일이 없습니다"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltam arquivos do jogo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не хватает файлов игры"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไฟล์เกมหายไป"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бракує файлів гри"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiếu tệp trò chơi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少游戏文件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少遊戲檔案"
+          }
+        }
+      }
+    },
     "Game folder not found — connect its drive or locate it" : {
       "localizations" : {
         "de" : {
@@ -14495,6 +14989,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高影格率需要更快的晶片。"
+          }
+        }
+      }
+    },
+    "HoYoLAB" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB"
           }
         }
       }
@@ -20988,6 +21564,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開"
+          }
+        }
+      }
+    },
+    "Open HoYoLAB's Signal Search records and sign in once" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB-Signalsuche-Verlauf öffnen und einmal anmelden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el historial de Búsqueda de señales en HoYoLAB e inicia sesión una vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir l’historique de recherche de signaux sur HoYoLAB et se connecter une fois"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka riwayat Pencarian Sinyal di HoYoLAB dan masuk sekali"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB の信号探査記録を開いて一度ログイン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB 신호 탐색 기록을 열고 한 번 로그인"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir o histórico de Busca de Sinal no HoYoLAB e entrar uma vez"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть историю поиска сигналов на HoYoLAB и войти один раз"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดประวัติการค้นหาสัญญาณใน HoYoLAB และลงชื่อเข้าใช้ครั้งเดียว"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити історію пошуку сигналів на HoYoLAB і увійти один раз"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở lịch sử Tìm Kiếm Tín Hiệu trên HoYoLAB và đăng nhập một lần"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 HoYoLAB 的信号搜寻记录并登录一次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟 HoYoLAB 的信號搜尋紀錄並登入一次"
           }
         }
       }
