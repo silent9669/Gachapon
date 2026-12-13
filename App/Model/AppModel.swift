@@ -251,6 +251,8 @@ final class AppModel {
     /// Active redemption codes from Prydwen, with the ones the user hasn't opened yet.
     let redeemCodes: RedeemCodeFeed
     var launchNotes: [String: LaunchNote] = [:]
+    /// Set when Play found files from the game's file list missing; the game page offers Verify Files.
+    var missingGameFiles: [String: GameFileCheck.Missing] = [:]
     @ObservationIgnored var launchFailures: [String: LaunchFailureInfo] = [:]
     var recoveryNotices: [RecoveryNotice] = []
     var durableLaunchSettings: [String: LaunchSettings] = [:]

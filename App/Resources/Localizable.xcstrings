@@ -836,6 +836,89 @@
         }
       }
     },
+    "%@ isn't in the game folder, so %@ can't start. Verify Files downloads it again (about %@)." : {
+      "comment" : "Missing game file alert; arguments are the file name, the game name and a size",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ fehlt im Spielordner, daher kann %2$@ nicht starten. „Dateien prüfen“ lädt die Datei erneut (etwa %3$@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ no está en la carpeta del juego, así que %2$@ no puede iniciarse. Verificar archivos lo vuelve a descargar (unos %3$@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ manque dans le dossier du jeu : %2$@ ne peut pas démarrer. Vérifier les fichiers le retélécharge (environ %3$@)."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ tidak ada di folder game sehingga %2$@ tidak bisa dimulai. Verifikasi File mengunduhnya lagi (sekitar %3$@)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ がゲームフォルダにないため、%2$@ を起動できません。「ファイルを検証」で再ダウンロードします（約 %3$@）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 파일이 게임 폴더에 없어 %2$@을(를) 시작할 수 없습니다. 파일 확인을 누르면 다시 다운로드합니다(약 %3$@)."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ não está na pasta do jogo, então %2$@ não pode iniciar. Verificar arquivos baixa-o novamente (cerca de %3$@)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файла %1$@ нет в папке игры, поэтому %2$@ не запускается. «Проверить файлы» загрузит его заново (около %3$@)."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มี %1$@ ในโฟลเดอร์เกม %2$@ จึงเริ่มไม่ได้ ตรวจสอบไฟล์จะดาวน์โหลดใหม่ (ประมาณ %3$@)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлу %1$@ немає в теці гри, тож %2$@ не запускається. «Перевірити файли» завантажить його знову (близько %3$@)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ không có trong thư mục game nên %2$@ không thể khởi động. Kiểm tra tệp sẽ tải lại tệp này (khoảng %3$@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏文件夹中缺少 %1$@，%2$@ 无法启动。“校验文件”会重新下载它（约 %3$@）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "遊戲檔案夾中缺少 %1$@，%2$@ 無法啟動。「驗證檔案」會重新下載它（約 %3$@）。"
+          }
+        }
+      }
+    },
     "%@ left" : {
       "comment" : "Estimated time remaining, e.g. 12 min left",
       "localizations" : {
@@ -1670,6 +1753,89 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已封鎖 %lld 個"
+          }
+        }
+      }
+    },
+    "%lld files, including %@, aren't in the game folder, so %@ can't start. Verify Files downloads them again (about %@)." : {
+      "comment" : "Missing game files alert; arguments are the count, one file name, the game name and a size",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Dateien, darunter %2$@, fehlen im Spielordner, daher kann %3$@ nicht starten. „Dateien prüfen“ lädt sie erneut (etwa %4$@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltan %1$lld archivos, entre ellos %2$@, en la carpeta del juego, así que %3$@ no puede iniciarse. Verificar archivos los vuelve a descargar (unos %4$@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld fichiers, dont %2$@, manquent dans le dossier du jeu : %3$@ ne peut pas démarrer. Vérifier les fichiers les retélécharge (environ %4$@)."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld file, termasuk %2$@, tidak ada di folder game sehingga %3$@ tidak bisa dimulai. Verifikasi File mengunduhnya lagi (sekitar %4$@)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ を含む %1$lld 個のファイルがゲームフォルダにないため、%3$@ を起動できません。「ファイルを検証」で再ダウンロードします（約 %4$@）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 등 %1$lld개 파일이 게임 폴더에 없어 %3$@을(를) 시작할 수 없습니다. 파일 확인을 누르면 다시 다운로드합니다(약 %4$@)."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld arquivos, incluindo %2$@, não estão na pasta do jogo, então %3$@ não pode iniciar. Verificar arquivos baixa-os novamente (cerca de %4$@)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld файлов, включая %2$@, нет в папке игры, поэтому %3$@ не запускается. «Проверить файлы» загрузит их заново (около %4$@)."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไฟล์ %1$lld ไฟล์ รวมถึง %2$@ ไม่อยู่ในโฟลเดอร์เกม %3$@ จึงเริ่มไม่ได้ ตรวจสอบไฟล์จะดาวน์โหลดใหม่ (ประมาณ %4$@)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld файлів, зокрема %2$@, немає в теці гри, тож %3$@ не запускається. «Перевірити файли» завантажить їх знову (близько %4$@)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld tệp, gồm %2$@, không có trong thư mục game nên %3$@ không thể khởi động. Kiểm tra tệp sẽ tải lại chúng (khoảng %4$@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏文件夹中缺少 %1$lld 个文件（包括 %2$@），%3$@ 无法启动。“校验文件”会重新下载它们（约 %4$@）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "遊戲檔案夾中缺少 %1$lld 個檔案（包括 %2$@），%3$@ 無法啟動。「驗證檔案」會重新下載它們（約 %4$@）。"
           }
         }
       }
@@ -13098,6 +13264,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "遊戲設定"
+          }
+        }
+      }
+    },
+    "Game files are missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spieldateien fehlen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltan archivos del juego"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des fichiers du jeu sont manquants"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File game hilang"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームファイルが見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 파일이 없습니다"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltam arquivos do jogo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не хватает файлов игры"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไฟล์เกมหายไป"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бракує файлів гри"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiếu tệp trò chơi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少游戏文件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少遊戲檔案"
           }
         }
       }
