@@ -128,42 +128,49 @@ struct SupportView: View {
     private var checklistSection: some View {
         VStack(alignment: .leading, spacing: 14) {
             Label("Performance checklist", systemImage: "gauge.with.dots.needle.67percent").font(.headline)
+            let refresh = (model.connectedDisplays.first { $0.id == settings.display?.id } ?? model.connectedDisplays.first { $0.isMain })?.refreshRate
+            let redirected = HostsCheck.current()
+            // Two columns of wide rows: every name and value fits on one line.
             Grid(horizontalSpacing: 12, verticalSpacing: 12) {
                 GridRow {
-                row("Free on this volume", symbol: "internaldrive", good: (freeBytes ?? .max) > 20_000_000_000) {
-                    if let freeBytes { Text(freeBytes, format: .byteCount(style: .file)) } else { Text(verbatim: "–") }
-                }
-                row("Game Mode for games", symbol: "gamecontroller", good: model.gameModeEnabled) {
-                    Text(model.gameModeEnabled ? "On" : "Off")
-                }
-                row("Graphics", symbol: "cpu", good: true) {
-                    Text(verbatim: settings.backend == .d3dmetal ? "D3DMetal" : "DXMT")
-                }
-                row("Frame limit", symbol: "speedometer", good: true) {
-                    if let limit = settings.frameLimit { Text(limit, format: .number) } else { Text("Off") }
-                }
-                row("Retina resolution", symbol: "display", good: !settings.retina) {
-                    Text(settings.retina ? "On" : "Off")
-                }
+                    row("Free space", symbol: "internaldrive", good: (freeBytes ?? .max) > 20_000_000_000) {
+                        if let freeBytes { Text(freeBytes, format: .byteCount(style: .file)) } else { Text(verbatim: "–") }
+                    }
+                    row("Game Mode for games", symbol: "gamecontroller", good: model.gameModeEnabled) {
+                        Text(model.gameModeEnabled ? "On" : "Off")
+                    }
                 }
                 GridRow {
-                row("Low Power Mode", symbol: "battery.50percent", good: !ProcessInfo.processInfo.isLowPowerModeEnabled) {
-                    Text(ProcessInfo.processInfo.isLowPowerModeEnabled ? "On" : "Off")
+                    row("Graphics", symbol: "cpu", good: true) {
+                        Text(verbatim: settings.backend == .d3dmetal ? "D3DMetal" : "DXMT")
+                    }
+                    row("Frame limit", symbol: "speedometer", good: true) {
+                        if let limit = settings.frameLimit { Text(limit, format: .number) } else { Text("Off") }
+                    }
                 }
-                row("Performance overlay", symbol: "chart.xyaxis.line", good: true) {
-                    Text(settings.metalHUD ? "On" : "Off")
+                GridRow {
+                    row("Retina resolution", symbol: "display", good: !settings.retina) {
+                        Text(settings.retina ? "On" : "Off")
+                    }
+                    row("Low Power Mode", symbol: "battery.50percent", good: !ProcessInfo.processInfo.isLowPowerModeEnabled) {
+                        Text(ProcessInfo.processInfo.isLowPowerModeEnabled ? "On" : "Off")
+                    }
                 }
-                row("Memory", symbol: "memorychip", good: ProcessInfo.processInfo.physicalMemory >= 16 << 30) {
-                    Text(Int64(ProcessInfo.processInfo.physicalMemory), format: .byteCount(style: .memory))
+                GridRow {
+                    row("Performance overlay", symbol: "chart.xyaxis.line", good: true) {
+                        Text(settings.metalHUD ? "On" : "Off")
+                    }
+                    row("Memory", symbol: "memorychip", good: ProcessInfo.processInfo.physicalMemory >= 16 << 30) {
+                        Text(Int64(ProcessInfo.processInfo.physicalMemory), format: .byteCount(style: .memory))
+                    }
                 }
-                let refresh = (model.connectedDisplays.first { $0.id == settings.display?.id } ?? model.connectedDisplays.first { $0.isMain })?.refreshRate
-                row("Display refresh", symbol: "display.2", good: settings.frameLimit.map { FrameLimitPolicy.applies(limit: $0, refreshRate: refresh) } ?? true) {
-                    if let refresh { Text("\(Int(refresh.rounded())) Hz") } else { Text(verbatim: "–") }
-                }
-                let redirected = HostsCheck.current()
-                row("Hosts file", symbol: "network", good: redirected.isEmpty) {
-                    Text(redirected.isEmpty ? "Clean" : "\(redirected.count) blocked")
-                }
+                GridRow {
+                    row("Display refresh", symbol: "display.2", good: settings.frameLimit.map { FrameLimitPolicy.applies(limit: $0, refreshRate: refresh) } ?? true) {
+                        if let refresh { Text("\(Int(refresh.rounded())) Hz") } else { Text(verbatim: "–") }
+                    }
+                    row("Hosts file", symbol: "network", good: redirected.isEmpty) {
+                        Text(redirected.isEmpty ? "Clean" : "\(redirected.count) blocked")
+                    }
                 }
             }
             .frame(maxHeight: .infinity)
@@ -171,21 +178,18 @@ struct SupportView: View {
     }
 
     private func row<V: View>(_ title: LocalizedStringKey, symbol: String, good: Bool, @ViewBuilder value: () -> V) -> some View {
-        // A glass tile: the setting's symbol and status, its value large, its name below.
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Image(systemName: symbol).font(.title3).foregroundStyle(.secondary)
-                Spacer()
-                Image(systemName: good ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                    .foregroundStyle(good ? .green : .orange)
-                    .accessibilityHidden(true)
-            }
-            Spacer(minLength: 0)
-            value().font(.largeTitle.weight(.bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-            Text(title).font(.callout).foregroundStyle(.secondary).lineLimit(1)
+        // A glass row: symbol and name on the left, the value and its status on the right.
+        HStack(spacing: 12) {
+            Image(systemName: symbol).font(.title3).foregroundStyle(.secondary).frame(width: 26)
+            Text(title).font(.callout).lineLimit(1)
+            Spacer(minLength: 8)
+            value().font(.title3.weight(.semibold)).monospacedDigit().lineLimit(1)
+            Image(systemName: good ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .foregroundStyle(good ? .green : .orange)
+                .accessibilityHidden(true)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .glassEffect(.regular, in: .rect(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .combine)
     }
