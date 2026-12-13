@@ -83,12 +83,20 @@ struct TopBar: View {
         let selected = page == target
         return Button { page = target } label: {
             // PlayStation-style focus: the chosen item grows and glows, a white bar slides under it.
-            icon()
-                .symbolVariant(selected ? .fill : .none)
-                .scaleEffect(selected ? 1.14 : 1)
-                .shadow(color: .primary.opacity(selected ? 0.3 : 0), radius: 8)
+            // The chosen item also names itself, so the bar always says which page is open.
+            HStack(spacing: 8) {
+                icon()
+                    .symbolVariant(selected ? .fill : .none)
+                    .scaleEffect(selected ? 1.08 : 1)
+                    .shadow(color: .primary.opacity(selected ? 0.3 : 0), radius: 8)
+                if selected {
+                    label.font(.callout.weight(.semibold)).lineLimit(1).fixedSize()
+                        .transition(.opacity.combined(with: .scale(scale: 0.8, anchor: .leading)))
+                }
+            }
                 .opacity(selected ? 1 : 0.7)
-                .frame(width: 58, height: 52)
+                .padding(.horizontal, selected ? 12 : 0)
+                .frame(minWidth: 58, minHeight: 52)
                 .overlay(alignment: .bottom) {
                     if selected {
                         Capsule().fill(.primary).frame(width: 22, height: 3)
@@ -103,7 +111,7 @@ struct TopBar: View {
         .gamepadTarget(id) { page = target }
         .accessibilityLabel(label)
         .accessibilityAddTraits(selected ? .isSelected : [])
-        .modifier(HoverName(id: id, label: label, hovered: $hovered))
+        .modifier(HoverName(id: id, label: label, hovered: selected ? .constant(nil) : $hovered))
     }
 
     private var shortcuts: some View {
