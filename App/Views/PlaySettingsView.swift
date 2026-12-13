@@ -106,7 +106,7 @@ private struct PerGameCard: View {
     }
 }
 
-/// Ready, Set Up… with what's missing, or setup progress with Cancel.
+/// Install… for a game not installed yet, Ready, Set Up… with what's missing, or setup progress with Cancel.
 private struct GameSetupStatus: View {
     @Environment(AppModel.self) private var model
     let game: LauncherGame
@@ -127,6 +127,11 @@ private struct GameSetupStatus: View {
                     .buttonStyle(.glass)
                     .controlSize(.small)
             }
+        } else if model.gameRecord(game.id) == nil {
+            // Not installed yet: setup starts with the install guide, which also sets up what it needs.
+            Button("Install…") { setUp(game.id) }
+                .buttonStyle(.glassProminent)
+                .controlSize(.small)
         } else if let plan, !plan.items.isEmpty {
             Button("Set Up…") { setUp(game.id) }
                 .buttonStyle(.glassProminent)

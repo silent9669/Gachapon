@@ -17544,6 +17544,88 @@
         }
       }
     },
+    "Install…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installieren …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installer…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instal…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インストール…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установить…"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ติดตั้ง…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установити…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安裝…"
+          }
+        }
+      }
+    },
     "Jadeite" : {
       "comment" : "Runtime component name",
       "localizations" : {
@@ -19267,88 +19349,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "位置"
-          }
-        }
-      }
-    },
-    "Logs of what the game and Wine print while you play. They stay on this Mac and help with bug reports. When off, Gachapon keeps only what it needs to put game files back." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protokolle der Ausgaben von Spiel und Wine während des Spielens. Sie bleiben auf diesem Mac und helfen bei Fehlerberichten. Wenn deaktiviert, behält Gachapon nur, was zum Zurücklegen der Spieldateien nötig ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registros de lo que muestran el juego y Wine mientras juegas. Se quedan en este Mac y ayudan con los informes de errores. Si los desactivas, Gachapon solo guarda lo necesario para restaurar los archivos del juego."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Journaux de ce qu'affichent le jeu et Wine pendant que vous jouez. Ils restent sur ce Mac et facilitent les signalements de bugs. Lorsqu'ils sont désactivés, Gachapon ne conserve que le nécessaire pour remettre les fichiers du jeu en place."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log yang dihasilkan game dan Wine saat kamu bermain. Log tetap di Mac ini dan membantu laporan bug. Jika dinonaktifkan, Gachapon hanya menyimpan yang diperlukan untuk mengembalikan file game."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プレイ中にゲームとWineが出力するログです。このMac内にのみ保存され、不具合の報告に役立ちます。オフにすると、Gachaponはゲームファイルを元に戻すのに必要な情報のみを保持します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "플레이 중 게임과 Wine이 출력하는 로그입니다. 이 Mac에만 저장되며 버그 신고에 도움이 됩니다. 끄면 Gachapon는 게임 파일 복원에 필요한 정보만 보관합니다."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registros do que o jogo e o Wine exibem enquanto você joga. Eles ficam neste Mac e ajudam em relatórios de erros. Quando desativado, o Gachapon mantém apenas o necessário para devolver os arquivos do jogo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Журналы того, что игра и Wine выводят во время игры. Они хранятся только на этом Mac и помогают в отчётах об ошибках. Если выключено, Gachapon сохраняет только то, что нужно для возврата файлов игры."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "บันทึกข้อความที่เกมและ Wine แสดงขณะเล่น บันทึกจะอยู่บน Mac เครื่องนี้และช่วยในการรายงานบั๊ก เมื่อปิดไว้ Gachapon จะเก็บเฉพาะข้อมูลที่จำเป็นสำหรับคืนค่าไฟล์เกม"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Журнали того, що гра та Wine виводять під час гри. Вони зберігаються лише на цьому Mac і допомагають у звітах про помилки. Якщо вимкнено, Gachapon зберігає лише те, що потрібно для повернення файлів гри."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nhật ký những gì game và Wine xuất ra khi bạn chơi. Nhật ký chỉ lưu trên máy Mac này và giúp ích khi báo lỗi. Khi tắt, Gachapon chỉ giữ những gì cần để trả tệp game về chỗ cũ."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "游玩时游戏和 Wine 输出的日志。日志只保存在这台 Mac 上，有助于反馈问题。关闭后，Gachapon 只保留还原游戏文件所需的信息。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "遊玩時遊戲和 Wine 輸出的日誌。日誌只保存在這台 Mac 上，有助於回報問題。關閉後，Gachapon 只保留還原遊戲檔案所需的資訊。"
           }
         }
       }
