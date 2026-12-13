@@ -140,14 +140,6 @@ struct SettingsView: View {
                 note("Shows the games for this region's servers. A download or game in the other region keeps going when you switch. Mainland China is in beta: signing in hasn't been tested yet.")
             }
             Section {
-                Toggle("Save session logs", isOn: Binding(
-                    get: { model.sessionLogsEnabled },
-                    set: { model.sessionLogsEnabled = $0 }
-                ))
-            } footer: {
-                note("Logs of what the game and Wine print while you play. They stay on this Mac and help with bug reports. When off, Gachapon keeps only what it needs to put game files back.")
-            }
-            Section {
                 LabeledContent("Install games in") {
                     HStack(spacing: 8) {
                         Image(systemName: "folder")
