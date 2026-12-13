@@ -147,6 +147,8 @@ private struct GameSetupStatus: View {
 /// Keep awake, hide other apps and the user's own Shortcuts (such as Set Focus) around play.
 private struct WhilePlayingCard: View {
     @Bindable var boost: PlayBoost
+    @AppStorage("discordPresence") private var discordOn = false
+    @AppStorage("discordApplicationID") private var discordID = ""
 
     var body: some View {
         SettingsCard("While Playing", symbol: "moon.stars") {
@@ -157,6 +159,15 @@ private struct WhilePlayingCard: View {
             }
             SettingRow("When a game starts", symbol: "play.circle") { shortcutPicker("When a game starts", selection: $boost.settings.startShortcut) }
             SettingRow("When the game quits", symbol: "stop.circle") { shortcutPicker("When the game quits", selection: $boost.settings.endShortcut) }
+            SettingRow("Discord status", symbol: "bubble.left.and.text.bubble.right") {
+                HStack(spacing: 8) {
+                    TextField("Application ID", text: $discordID)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 150)
+                        .help("Create an application at discord.com/developers, name it after the game, and paste its Application ID")
+                    Toggle("Discord status", isOn: $discordOn).disabled(discordID.isEmpty)
+                }
+            }
         }
         .task { await boost.refreshShortcuts() }
     }

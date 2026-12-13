@@ -253,6 +253,7 @@ final class AppModel {
     var launchNotes: [String: LaunchNote] = [:]
     /// Set when Play found files from the game's file list missing; the game page offers Verify Files.
     var missingGameFiles: [String: GameFileCheck.Missing] = [:]
+    @ObservationIgnored let discordPresence = DiscordPresence()
     @ObservationIgnored var launchFailures: [String: LaunchFailureInfo] = [:]
     var recoveryNotices: [RecoveryNotice] = []
     var durableLaunchSettings: [String: LaunchSettings] = [:]
