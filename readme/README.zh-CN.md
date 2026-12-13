@@ -11,36 +11,21 @@
 [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-555555?style=for-the-badge)](README.ja.md)
 [![Tiếng Việt](https://img.shields.io/badge/Ti%E1%BA%BFng_Vi%E1%BB%87t-555555?style=for-the-badge)](README.vi.md)
 
-![Gachapon: Zenless Zone Zero page with the glass navigation bar](../assets/screenshots/launcher.jpg)
+![Gachapon：绝区零页面](../assets/screenshots/launcher.jpg)
 
-![Home](../assets/screenshots/home.jpg)
-
-![Play Settings](../assets/screenshots/play-settings.jpg)
-
-![Dependencies](../assets/screenshots/dependencies.jpg)
-
-![Diagnostics](../assets/screenshots/diagnostics.jpg)
+<table>
+<tr><td><img src="../assets/screenshots/home.jpg" alt="主页"></td><td><img src="../assets/screenshots/play-settings.jpg" alt="游玩设置"></td></tr>
+<tr><td><img src="../assets/screenshots/dependencies.jpg" alt="依赖项"></td><td><img src="../assets/screenshots/diagnostics.jpg" alt="诊断"></td></tr>
+</table>
 
 ## 功能
 
-- **Liquid Glass，一页一屏。**底部悬浮的玻璃栏在主页、游戏和各页面间切换。把指针放在按钮上即可看到名称。
-- **主页。**全宽横幅每五秒切换一个游戏，点“开始游戏”进入游戏页面。下方卡片显示今日游玩时间、按游戏分类的兑换码与每日签到，以及你的活跃度。
-- **兑换码。**从 Prydwen 获取原神、崩坏：星穹铁道和绝区零的新兑换码及其添加日期。点按一下即可打开官方兑换页面并自动填好兑换码。
-- **每个游戏一个页面。**全窗口美术图、小巧的“开始游戏”按钮和一个 ⋯ 菜单：设置、更新、校验文件、语音包、截图、祈愿/跃迁/调频记录、HoYoLAB 战绩和日志。也支持 Petit Planet。
-- **祈愿、跃迁和调频记录。**在游戏中打开一次记录页面，Gachapon 会读取游戏保存的链接，按卡池显示抽数、保底和五星。链接绝不会写入日志。
-- **Discord 状态。**在 Discord 中显示你正在玩的游戏。在游玩设置中填入你的 Discord 应用程序 ID 即可开启。绝区零的调频记录还可以打开 HoYoLAB 官方记录页，只需登录一次。
-- **引导式安装。**依次选择位置、图形与启动选项、语音包，最后确认大小和所需依赖项。
-- **游玩设置。**游戏模式、手柄、会话日志，以及游玩时 Mac 的行为：保持唤醒、隐藏其他 App 和 Gachapon、运行快捷指令。每个游戏的卡片打开它自己的启动设置（图形、帧率上限、Retina、性能浮层、附加功能），并安装缺少的组件。
-- **依赖项。** 在一个页面管理 Wine、DXMT、D3DMetal 和附加组件，每项都有一行用途说明：版本、更新（包括 MacGacha 的 Wine 11.22）、固定版本和清理。
-- **主题。** 九种可选配色主题，如 Catppuccin、Tokyo Night 和 Dracula。默认外观保持原生风格。
-- **手柄。** Gachapon 会自动识别手柄。L1/R1 切换页面，方向键移动高亮，×/A 确认，○/B 返回主页。
-- **数据保留在本地。** 游戏时长和设置不会离开你的 Mac。可备份设置或将游戏时长导出为 CSV。
-- **负载估算。** 每项设置旁的绿、黄、红圆点显示它对 Mac 的负担有多大。
-- **全程托管。** 从 HoYoverse 官方服务器安装、更新、修复和下载语音包，并管理 Wine、DXMT 与 D3DMetal。下载可暂停和继续。
-- **帮助与性能。** 在网上搜索游戏问题、查看已知问题、报告错误，并检查影响速度的因素，包括无法整除帧率上限的显示器刷新率，以及阻挡游戏的 `/etc/hosts` 条目。
-- **诊断。** 最近一次崩溃及其出错模块、事件统计、最近的游戏会话，以及可搜索、可筛选的事件列表。
-- **菜单栏 Quick Play。** 游戏运行时启动器只显示静态图片，不与游戏争用 GPU。
-- **可选扩展。** Metal 性能悬浮层、《原神》帧率解锁和环绕声，默认全部关闭。
+- **安装和游玩一站搞定。**简短的向导从 HoYoverse 官方服务器安装每款游戏；更新、修复和语音包也在这里。
+- **每款游戏单独设置。**为每款游戏设置图形（D3DMetal 或 DXMT）、帧率上限和附加功能，另有游戏模式、手柄和 Discord 状态。
+- **依赖库自动管理。**Wine、DXMT 和 D3DMetal 自动下载和更新，每一项都有一句话说明用途。
+- **祈愿、跃迁和调频记录。**根据游戏保存的链接，按卡池显示抽数、保底和五星。
+- **兑换码和签到。**每款游戏的新兑换码和每日签到都在主页。
+- **崩溃排查。**诊断页显示崩溃原因，并可导出附在问题报告里的诊断包。
 
 ## 安装
 

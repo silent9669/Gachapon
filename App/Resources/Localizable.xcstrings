@@ -28719,6 +28719,88 @@
         }
       }
     },
+    "Shows the game you're playing in Discord. Create an application at discord.com/developers, name it after the game, and paste its Application ID." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt in Discord, was du spielst. Erstelle eine Anwendung auf discord.com/developers, benenne sie nach dem Spiel und füge ihre Anwendungs-ID ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra en Discord el juego al que juegas. Crea una aplicación en discord.com/developers, ponle el nombre del juego y pega su ID de aplicación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche dans Discord le jeu en cours. Créez une application sur discord.com/developers, nommez-la comme le jeu et collez son ID d’application."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menampilkan game yang kamu mainkan di Discord. Buat aplikasi di discord.com/developers, beri nama sesuai game, lalu tempel ID Aplikasinya."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイ中のゲームを Discord に表示します。discord.com/developers でアプリケーションを作成し、ゲーム名を付けて、アプリケーション ID を貼り付けてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플레이 중인 게임을 Discord에 표시합니다. discord.com/developers에서 애플리케이션을 만들고 게임 이름을 붙인 뒤 애플리케이션 ID를 붙여 넣으세요."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra no Discord o jogo que você está jogando. Crie um aplicativo em discord.com/developers, dê o nome do jogo e cole o ID do aplicativo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает в Discord, во что вы играете. Создайте приложение на discord.com/developers, назовите его как игру и вставьте его ID."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แสดงเกมที่คุณกำลังเล่นใน Discord สร้างแอปพลิเคชันที่ discord.com/developers ตั้งชื่อตามเกม แล้ววางรหัสแอปพลิเคชัน"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показує в Discord, у що ви граєте. Створіть застосунок на discord.com/developers, назвіть його як гру та вставте його ID."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện game bạn đang chơi trên Discord. Tạo ứng dụng tại discord.com/developers, đặt tên theo game rồi dán ID ứng dụng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Discord 中显示你正在玩的游戏。在 discord.com/developers 创建应用程序，以游戏命名，然后粘贴其应用程序 ID。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Discord 中顯示你正在玩的遊戲。在 discord.com/developers 建立應用程式，以遊戲命名，然後貼上其應用程式 ID。"
+          }
+        }
+      }
+    },
     "Shows the games for this region's servers. A download or game in the other region keeps going when you switch. Mainland China is in beta: signing in hasn't been tested yet." : {
       "localizations" : {
         "de" : {

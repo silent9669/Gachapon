@@ -11,36 +11,21 @@
 [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-555555?style=for-the-badge)](README.ja.md)
 [![Tiếng Việt](https://img.shields.io/badge/Ti%E1%BA%BFng_Vi%E1%BB%87t-555555?style=for-the-badge)](README.vi.md)
 
-![Gachapon: Zenless Zone Zero page with the glass navigation bar](../assets/screenshots/launcher.jpg)
+![Gachapon: Seite von Zenless Zone Zero](../assets/screenshots/launcher.jpg)
 
-![Home](../assets/screenshots/home.jpg)
-
-![Play Settings](../assets/screenshots/play-settings.jpg)
-
-![Dependencies](../assets/screenshots/dependencies.jpg)
-
-![Diagnostics](../assets/screenshots/diagnostics.jpg)
+<table>
+<tr><td><img src="../assets/screenshots/home.jpg" alt="Start"></td><td><img src="../assets/screenshots/play-settings.jpg" alt="Spieleinstellungen"></td></tr>
+<tr><td><img src="../assets/screenshots/dependencies.jpg" alt="Abhängigkeiten"></td><td><img src="../assets/screenshots/diagnostics.jpg" alt="Diagnose"></td></tr>
+</table>
 
 ## Funktionen
 
-- **Liquid Glass, alles auf einem Bildschirm.** Eine schwebende Glasleiste unten wechselt zwischen Start, deinen Spielen und den Seiten der App. Bewege den Zeiger auf eine Taste, um ihren Namen zu sehen.
-- **Start.** Ein Banner über die ganze Breite wechselt alle fünf Sekunden das Spiel; Spielen öffnet die Seite des Spiels. Darunter: heutige Spielzeit, Codes pro Spiel mit täglichem Check-in und deine Aktivität.
-- **Codes.** Neue Codes für Genshin Impact, Honkai: Star Rail und Zenless Zone Zero kommen mit Datum von Prydwen. Ein Klick öffnet die offizielle Einlöseseite mit eingetragenem Code.
-- **Eine Seite pro Spiel.** Artwork im ganzen Fenster, eine kompakte Spielen-Taste und ein ⋯-Menü für Einstellungen, Updates, Dateiprüfung, Sprachpakete, Bildschirmfotos, Wunsch-/Sprung-/Signalverlauf, HoYoLAB-Einträge und Protokolle. Petit Planet ist dabei.
-- **Wunsch-, Sprung- und Signalverlauf.** Öffne den Verlauf einmal im Spiel, und Gachapon liest den gespeicherten Link und zeigt Züge, Pity und 5-Sterne pro Banner. Der Link wird nie protokolliert.
-- **Discord-Status.** Zeigt in Discord, was du spielst. Aktiviere ihn in den Spieleinstellungen mit deiner Discord-Anwendungs-ID. Für Zenless Zone Zero öffnet der Signalverlauf auch HoYoLABs eigene Verlaufsseite; du meldest dich einmal an.
-- **Geführte Installation.** Ort, Grafik und Startoptionen, Sprachpakete und eine Übersicht mit Größe und benötigten Abhängigkeiten.
-- **Spieleinstellungen.** Game Mode, Controller, Sitzungsprotokolle und was dein Mac beim Spielen tut: wach bleiben, andere Apps und Gachapon ausblenden, einen Kurzbefehl ausführen. Die Kachel jedes Spiels öffnet seine eigenen Startoptionen (Grafik, Bildratenlimit, Retina, Overlay, Extras) und richtet ein, was noch fehlt.
-- **Abhängigkeiten.** Eine Seite für Wine, DXMT, D3DMetal und die Extras, jeweils mit einer Zeile, wofür sie da sind: Versionen, Updates (inklusive MacGachas Wine 11.22), Fixieren und Aufräumen.
-- **Themen.** Neun optionale Farbthemen, etwa Catppuccin, Tokyo Night und Dracula. Standardmäßig bleibt der Look nativ.
-- **Controller.** Gachapon erkennt deinen Controller von selbst. L1/R1 wechseln die Seite, das Steuerkreuz bewegt die Markierung, Kreuz/A drückt sie und Kreis/B führt zurück zum Start.
-- **Deine Daten bleiben lokal.** Spielzeit und Einstellungen verlassen deinen Mac nie. Sichere deine Einstellungen oder exportiere die Spielzeit als CSV.
-- **Lastabschätzung.** Ein grüner, gelber oder roter Punkt neben jeder Einstellung zeigt, wie stark sie deinen Mac fordert.
-- **Alles verwaltet.** Installation, Updates, Reparatur und Sprachpakete von den offiziellen HoYoverse-Servern, dazu Wine, DXMT und D3DMetal. Downloads lassen sich pausieren.
-- **Hilfe & Leistung.** Probleme eines Spiels im Web suchen, bekannte Probleme lesen, einen Fehler melden und prüfen, was die Geschwindigkeit beeinflusst, etwa eine Bildwiederholrate, die nicht durch das Bildratenlimit teilbar ist, und `/etc/hosts`-Einträge, die das Spiel blockieren.
-- **Diagnose.** Der letzte Absturz mit dem verursachenden Modul, Ereigniszähler, letzte Spielsitzungen und eine durchsuch- und filterbare Ereignisliste.
-- **Quick Play in der Menüleiste.** Während du spielst, zeigt der Launcher Standbilder und nimmt dem Spiel keine GPU-Leistung weg.
-- **Optionale Extras.** Metal-Leistungs-Overlay, Genshin-Framerate-Freischaltung und Surround-Sound. Standardmäßig alles aus.
+- **Installieren und spielen an einem Ort.** Eine kurze Anleitung installiert jedes Spiel von den offiziellen HoYoverse-Servern; Updates, Reparaturen und Sprachpakete folgen.
+- **Einstellungen pro Spiel.** Grafik (D3DMetal oder DXMT), Bildratenlimit und Extras für jedes Spiel, dazu Spielmodus, Controller und Discord-Status.
+- **Bibliotheken werden verwaltet.** Wine, DXMT und D3DMetal laden und aktualisieren sich selbst, jeweils mit einer Zeile, wofür sie da sind.
+- **Wunsch-, Sprung- und Signalverlauf.** Züge, Pity und 5-Sterne pro Banner, gelesen aus dem Link, den das Spiel speichert.
+- **Codes und Check-in.** Neue Einlösecodes und der tägliche Check-in für jedes Spiel direkt auf der Startseite.
+- **Hilfe bei Abstürzen.** Die Diagnose zeigt, was abgestürzt ist, und exportiert ein Paket für Fehlerberichte.
 
 ## Installation
 

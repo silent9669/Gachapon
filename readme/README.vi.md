@@ -11,36 +11,21 @@
 [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-555555?style=for-the-badge)](README.ja.md)
 [![Tiếng Việt](https://img.shields.io/badge/Ti%E1%BA%BFng_Vi%E1%BB%87t-0078D4?style=for-the-badge)](README.vi.md)
 
-![Gachapon: Zenless Zone Zero page with the glass navigation bar](../assets/screenshots/launcher.jpg)
+![Gachapon: trang Zenless Zone Zero](../assets/screenshots/launcher.jpg)
 
-![Home](../assets/screenshots/home.jpg)
-
-![Play Settings](../assets/screenshots/play-settings.jpg)
-
-![Dependencies](../assets/screenshots/dependencies.jpg)
-
-![Diagnostics](../assets/screenshots/diagnostics.jpg)
+<table>
+<tr><td><img src="../assets/screenshots/home.jpg" alt="Trang chủ"></td><td><img src="../assets/screenshots/play-settings.jpg" alt="Cài đặt chơi"></td></tr>
+<tr><td><img src="../assets/screenshots/dependencies.jpg" alt="Thư viện"></td><td><img src="../assets/screenshots/diagnostics.jpg" alt="Chẩn đoán"></td></tr>
+</table>
 
 ## Tính năng
 
-- **Liquid Glass, mỗi trang một màn hình.** Thanh kính nổi ở dưới chuyển giữa Trang chủ, các trò chơi và các trang của ứng dụng. Di chuột lên nút để xem tên.
-- **Trang chủ.** Banner toàn chiều rộng đổi trò chơi mỗi năm giây; nút Chơi mở trang của trò chơi. Bên dưới là thời gian chơi hôm nay, mã đổi quà theo từng trò chơi kèm điểm danh hằng ngày, và hoạt động của bạn.
-- **Mã quà.** Mã mới của Genshin Impact, Honkai: Star Rail và Zenless Zone Zero được lấy từ Prydwen kèm ngày thêm. Một cú bấm mở trang đổi mã chính thức với mã đã điền sẵn.
-- **Mỗi trò chơi một trang.** Ảnh nền toàn cửa sổ, nút Chơi gọn và một menu ⋯ cho cài đặt, cập nhật, kiểm tra tệp, gói giọng nói, ảnh chụp màn hình, lịch sử Cầu Nguyện/Bước Nhảy/Tín hiệu, hồ sơ HoYoLAB và nhật ký. Có cả Petit Planet.
-- **Lịch sử Cầu Nguyện, Bước Nhảy và Tín hiệu.** Mở màn hình lịch sử trong game một lần, Gachapon đọc liên kết game đã lưu để hiện số lượt quay, pity và 5 sao theo từng banner. Liên kết không bao giờ được ghi vào nhật ký.
-- **Trạng thái Discord.** Hiện game bạn đang chơi trên Discord. Bật trong Cài đặt chơi với ID ứng dụng Discord của bạn. Với Zenless Zone Zero, Lịch sử Tín hiệu còn mở được trang lịch sử chính thức của HoYoLAB; chỉ cần đăng nhập một lần.
-- **Cài đặt có hướng dẫn.** Chọn vị trí, đồ họa và tùy chọn khởi chạy, gói giọng nói, rồi xem lại dung lượng và các thành phần cần thiết.
-- **Cài đặt chơi.** Chế độ Trò chơi, tay cầm, nhật ký phiên và việc máy Mac làm khi bạn chơi: không ngủ, ẩn ứng dụng khác và Gachapon, chạy Phím tắt. Ô của mỗi trò chơi mở cài đặt khởi chạy riêng (đồ họa, giới hạn khung hình, Retina, lớp phủ, tiện ích) và cài những gì còn thiếu.
-- **Thành phần phụ thuộc.** Một trang cho Wine, DXMT, D3DMetal và các tiện ích, mỗi mục có một dòng mô tả công dụng: phiên bản, cập nhật (gồm Wine 11.22 của MacGacha), ghim và dọn dẹp.
-- **Chủ đề.** Chín chủ đề màu tùy chọn như Catppuccin, Tokyo Night và Dracula. Giao diện mặc định vẫn giữ phong cách gốc.
-- **Tay cầm.** Gachapon tự nhận tay cầm. L1/R1 chuyển trang, phím D-pad di chuyển vùng chọn, X/A để bấm và O/B để về Trang chủ.
-- **Dữ liệu ở lại máy bạn.** Thời gian chơi và cài đặt không bao giờ rời khỏi máy Mac. Sao lưu cài đặt hoặc xuất thời gian chơi ra CSV.
-- **Ước tính tải.** Chấm xanh, vàng hoặc đỏ cạnh mỗi cài đặt cho biết mức độ nặng với máy Mac của bạn.
-- **Được quản lý giúp bạn.** Cài đặt, cập nhật, sửa chữa và gói giọng nói từ máy chủ chính thức của HoYoverse, cùng Wine, DXMT và D3DMetal. Có thể tạm dừng và tiếp tục tải xuống.
-- **Trợ giúp & Hiệu năng.** Tìm trên web các sự cố của trò chơi, đọc sự cố đã biết, báo lỗi và kiểm tra những gì ảnh hưởng tốc độ, gồm tần số quét không chia hết cho giới hạn khung hình và các mục `/etc/hosts` chặn trò chơi.
-- **Chẩn đoán.** Lần treo gần nhất kèm mô-đun gây lỗi, số sự kiện, các phiên chơi gần đây và danh sách sự kiện có tìm kiếm và bộ lọc.
-- **Quick Play trên thanh menu.** Trình khởi chạy chỉ hiện ảnh tĩnh khi bạn chơi, nên không tranh GPU với game.
-- **Tính năng tùy chọn.** Lớp phủ hiệu năng Metal, mở khóa tốc độ khung hình Genshin và âm thanh vòm. Tất cả đều tắt theo mặc định.
+- **Cài đặt và chơi ở một nơi.** Hướng dẫn ngắn cài từng game từ máy chủ chính thức của HoYoverse; cập nhật, sửa lỗi và gói giọng nói cũng ở đây.
+- **Cài đặt riêng cho từng game.** Đồ họa (D3DMetal hoặc DXMT), giới hạn khung hình và tiện ích cho từng game, cùng Game Mode, tay cầm và trạng thái Discord.
+- **Thư viện được lo sẵn.** Wine, DXMT và D3DMetal tự tải và tự cập nhật, mỗi thư viện có một dòng nói nó dùng để làm gì.
+- **Lịch sử Cầu Nguyện, Bước Nhảy và Tín hiệu.** Số lượt quay, pity và 5 sao theo từng banner, đọc từ liên kết game lưu lại.
+- **Mã quà và điểm danh.** Mã đổi thưởng mới và điểm danh hằng ngày cho từng game ngay trên Trang chủ.
+- **Hỗ trợ khi game crash.** Chẩn đoán cho biết thứ gì bị crash và xuất gói dữ liệu để đính kèm khi báo lỗi.
 
 ## Cài đặt
 
