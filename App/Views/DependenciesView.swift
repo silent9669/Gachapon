@@ -136,20 +136,20 @@ private struct DependencyGroupRow: View {
 
     private var removalTitle: String {
         guard let removing else { return "" }
-        return String(localized: "Remove \(removing.kindName) \(removing.version)?")
+        return String(localized: "Remove \(removing.kindName) \(DependencyText.display(removing.version))?")
     }
 
     private var main: some View {
         HStack(alignment: .center, spacing: 12) {
             DependencyIcon(familyID: group.id)
             VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(group.rows[0].kindName).font(.callout.weight(.semibold)).lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
-                    badge.lineLimit(1)
-                }
-                if let purpose = DependencyIcon.purpose(group.id) {
-                    Text(purpose).font(.caption).foregroundStyle(.secondary).lineLimit(1).help(Text(purpose))
+                // The name gets the whole line; the status shares the purpose line below it.
+                Text(group.rows[0].kindName).font(.callout.weight(.semibold)).lineLimit(1)
+                HStack(spacing: 6) {
+                    badge.lineLimit(1).fixedSize()
+                    if let purpose = DependencyIcon.purpose(group.id) {
+                        Text(purpose).font(.caption).foregroundStyle(.secondary).lineLimit(1).help(Text(purpose))
+                    }
                 }
                 detail
                     .lineLimit(2)
@@ -196,7 +196,8 @@ private struct DependencyGroupRow: View {
 
         var body: some View {
             if !games.isEmpty {
-                HStack(spacing: 4) {
+                // Stacked like avatars, so four games fit the fixed column.
+                HStack(spacing: games.count > 3 ? -4 : 4) {
                     ForEach(games) { game in
                         Group {
                             if let icon = model.gameArt[game.id]?.icon {
@@ -207,6 +208,7 @@ private struct DependencyGroupRow: View {
                         }
                         .frame(width: 18, height: 18)
                         .clipShape(.rect(cornerRadius: 5, style: .continuous))
+                        .overlay { RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(.background, lineWidth: games.count > 3 ? 1 : 0) }
                         .help(game.name)
                     }
                 }
@@ -296,7 +298,7 @@ private struct StorageSection: View {
         model.installedBundles.values.map { bundle in
             let row = model.rows.first { $0.id == bundle.id.rawValue }
             let name = row?.kindName ?? bundle.id.rawValue
-            let title = row.map { "\(name) \($0.version)" } ?? name
+            let title = row.map { "\(name) \(DependencyText.display($0.version))" } ?? name
             return (id: bundle.id.rawValue, name: name, title: title, size: sizes[bundle.id.rawValue] ?? 0)
         }
         .sorted { $0.title < $1.title }
@@ -645,7 +647,13 @@ private struct DependencyIcon: View {
 
 enum DependencyText {
     /// A bundle names its contents in the summary instead of a bare version.
-    static func name(_ row: RuntimeRow) -> String { row.summary ?? row.version }
+    static func name(_ row: RuntimeRow) -> String { display(row.summary ?? row.version) }
+    /// Catalog builds come from upstream MacGacha ("MacGacha Wine 11.22", "11.22-macgacha-1.2");
+    /// show them under Gachapon's name. Source and license links keep the upstream origin.
+    static func display(_ text: String) -> String {
+        text.replacingOccurrences(of: "-macgacha-", with: " Gachapon ", options: .caseInsensitive)
+            .replacingOccurrences(of: "MacGacha", with: "Gachapon", options: .caseInsensitive)
+    }
 
     /// The license (or the consent label) shown in row tooltips.
     static func license(_ row: RuntimeRow) -> String {
