@@ -2,6 +2,7 @@
 // Gachapon — see LICENSE and NOTICE.
 import LauncherCore
 import SwiftUI
+import WebKit
 
 /// Wish / Warp / Signal history for one game: pity, 5-stars and recent pulls per banner.
 struct WishHistoryView: View {
@@ -12,6 +13,14 @@ struct WishHistoryView: View {
     @State private var banner = ""
     @State private var loading = false
     @State private var failure: WishHistory.Failure?
+    @State private var showsHoYoLAB = false
+
+    /// HoYoLAB's own Signal Search record page (ZZZ Global). It uses the HoYoLAB sign-in that
+    /// WebKit keeps in its default store; Gachapon never reads those cookies.
+    static func hoyolabRecordURL(_ definition: GameDefinition?) -> URL? {
+        guard let definition, definition.family == .zzz, definition.region == .global else { return nil }
+        return URL(string: "https://act.hoyolab.com/zzz/event/gacha-record/index.html")
+    }
 
     private var definition: GameDefinition? { GameDefinition.find(game.id) }
     private var banners: [WishHistory.Banner] { definition.map { WishHistory.banners($0.family) } ?? [] }
@@ -26,14 +35,38 @@ struct WishHistoryView: View {
     }
 
     var body: some View {
+        if showsHoYoLAB, let url = Self.hoyolabRecordURL(definition) {
+            VStack(spacing: 12) {
+                HStack {
+                    Button("Back", systemImage: "chevron.left") { showsHoYoLAB = false }.buttonStyle(.glass)
+                    Spacer()
+                    Text("HoYoLAB").font(.headline)
+                    Spacer()
+                    Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                }
+                WebView(url: url).clipShape(.rect(cornerRadius: 14, style: .continuous))
+            }
+            .padding(20)
+            .frame(width: 900, height: 680)
+        } else {
+            history
+        }
+    }
+
+    private var history: some View {
         let selected = pulls.filter { $0.banner == banner }
         let pity = WishHistory.pity(selected)
-        VStack(alignment: .leading, spacing: 16) {
+        return VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 GameAvatar(game: game, art: model.gameArt[game.id], size: 40)
                 Text(Self.title(definition?.family)).font(.title2.weight(.semibold))
                 Spacer()
                 if loading { ProgressView().controlSize(.small) }
+                if Self.hoyolabRecordURL(definition) != nil {
+                    Button("HoYoLAB", systemImage: "globe") { showsHoYoLAB = true }
+                        .buttonStyle(.glass)
+                        .help("Open HoYoLAB's Signal Search records and sign in once")
+                }
                 Button("Refresh", systemImage: "arrow.clockwise") { Task { await refresh() } }
                     .buttonStyle(.glass)
                     .disabled(loading)

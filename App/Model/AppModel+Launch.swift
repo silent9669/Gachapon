@@ -147,6 +147,11 @@ import RuntimeManager
                 }
                 try await self.flushLaunchSettings()
                 guard let record = self.gameRecords[id] else { throw LauncherError.io("Game is not installed") }
+                let folder = record.installPath
+                if let missing = await Task.detached(operation: { GameFileCheck.missing(in: folder) }).value {
+                    self.missingGameFiles[id] = missing
+                    throw LauncherError.io("Game files are missing")
+                }
                 for await event in try await services.launch(game: game, record: record) {
                     if Task.isCancelled { return } // Detaches the observer; core supervision survives.
                     await self.handleLaunch(event, id: id)
@@ -175,8 +180,9 @@ import RuntimeManager
             await captureLog(id)
             observeGameWindow(id)
             await playBoost.gameStarted(id)
+            discordPresence.show(game: LauncherGame.all.first { $0.id == id }?.name ?? id, since: .now)
         case .ready: launchStates[id] = .ready; launchWindows.ready(gameID: id)
-        case .ended: recordVerifiedEnd(id); await playBoost.gameEnded(id)
+        case .ended: recordVerifiedEnd(id); await playBoost.gameEnded(id); discordPresence.clear()
         case .restored(let outcome):
             switch outcome {
             case .pending:

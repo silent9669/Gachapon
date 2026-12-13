@@ -157,7 +157,11 @@ private struct GameSnapshot: Sendable {
         return value
     }
 
-    func installGame(_ id: String, voices: Set<String>, at location: URL, approved: Bool) { beginGame(id, .install(voices, location, approved)) }
+    func installGame(_ id: String, voices: Set<String>, at location: URL, approved: Bool) {
+        // The library creates only the game's own folder; a new install root (~/Games/Gachapon) may not exist yet.
+        try? FileManager.default.createDirectory(at: location.deletingLastPathComponent(), withIntermediateDirectories: true)
+        beginGame(id, .install(voices, location, approved))
+    }
     func adoptGame(_ id: String, folder: URL, voices: Set<String>) { beginGame(id, .adopt(folder, voices)) }
     func updateGame(_ id: String) { beginGame(id, .update) }
     func resumeGame(_ id: String) { beginGame(id, .resume(false)) }

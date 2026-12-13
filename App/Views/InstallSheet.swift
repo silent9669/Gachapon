@@ -75,6 +75,7 @@ struct InstallSheet: View {
                             .foregroundStyle(.red)
                     }
                 }
+                Section { summary }
                 }
                 if step == .graphics { GameSettingsSections(game: game) }
                 if step == .voices {

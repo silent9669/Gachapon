@@ -28,6 +28,7 @@
 - **Codes.** Neue Codes für Genshin Impact, Honkai: Star Rail und Zenless Zone Zero kommen mit Datum von Prydwen. Ein Klick öffnet die offizielle Einlöseseite mit eingetragenem Code.
 - **Eine Seite pro Spiel.** Artwork im ganzen Fenster, eine kompakte Spielen-Taste und ein ⋯-Menü für Einstellungen, Updates, Dateiprüfung, Sprachpakete, Bildschirmfotos, Wunsch-/Sprung-/Signalverlauf, HoYoLAB-Einträge und Protokolle. Petit Planet ist dabei.
 - **Wunsch-, Sprung- und Signalverlauf.** Öffne den Verlauf einmal im Spiel, und Gachapon liest den gespeicherten Link und zeigt Züge, Pity und 5-Sterne pro Banner. Der Link wird nie protokolliert.
+- **Discord-Status.** Zeigt in Discord, was du spielst. Aktiviere ihn in den Spieleinstellungen mit deiner Discord-Anwendungs-ID. Für Zenless Zone Zero öffnet der Signalverlauf auch HoYoLABs eigene Verlaufsseite; du meldest dich einmal an.
 - **Geführte Installation.** Ort, Grafik und Startoptionen, Sprachpakete und eine Übersicht mit Größe und benötigten Abhängigkeiten.
 - **Spieleinstellungen.** Game Mode, Controller, Sitzungsprotokolle und was dein Mac beim Spielen tut: wach bleiben, andere Apps und Gachapon ausblenden, einen Kurzbefehl ausführen. Die Kachel jedes Spiels öffnet seine eigenen Startoptionen (Grafik, Bildratenlimit, Retina, Overlay, Extras) und richtet ein, was noch fehlt.
 - **Abhängigkeiten.** Eine Seite für Wine, DXMT, D3DMetal und die Extras, jeweils mit einer Zeile, wofür sie da sind: Versionen, Updates (inklusive MacGachas Wine 11.22), Fixieren und Aufräumen.

@@ -9,7 +9,8 @@ import LauncherCore
 
 @Suite(.serialized) struct DeliveryHostPolicyTests {
     @Test(arguments: ["https://hoyoverse.com/a", "https://cdn.hoyoverse.com/a", "https://yuanshen.com", "https://autopatchhk.yuanshen.com",
-        "https://starrails.com", "https://cdn.starrails.com", "https://zenlesszonezero.com", "https://cdn.zenlesszonezero.com", "https://CDN.HOYOVERSE.COM:8443/a"])
+        "https://starrails.com", "https://cdn.starrails.com", "https://zenlesszonezero.com", "https://cdn.zenlesszonezero.com", "https://CDN.HOYOVERSE.COM:8443/a",
+        "https://autopatchos.hygxbgd.com/download/update/manifests/x"])
     func acceptsDeliveryHosts(raw: String) {
         #expect(DeliveryHostPolicy.allows(URL(string: raw)!))
     }
@@ -18,6 +19,11 @@ import LauncherCore
         "https://user:pass@hoyoverse.com", "https://127.0.0.1", "https://[::1]", "file:///hoyoverse.com", "https://hoyoverse.com./", "https://notyuanshen.com"])
     func rejectsForeignHTTPUserinfoAndIP(raw: String) {
         #expect(!DeliveryHostPolicy.allows(URL(string: raw)!))
+    }
+
+    @Test func petitPlanetChinaDeliveryHostIsAllowed() {
+        #expect(DeliveryHostPolicy.allows(URL(string: "https://autopatchcn.hygxbgd.com/download/update/chunks/x")!, region: .mainlandChina))
+        #expect(!DeliveryHostPolicy.allows(URL(string: "https://hygxbgd.com.evil.test/a")!, region: .mainlandChina))
     }
 
     @Test func factoryBuildsPolicyClient() {
