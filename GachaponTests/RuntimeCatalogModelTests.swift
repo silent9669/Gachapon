@@ -438,3 +438,27 @@ private struct OfflineCatalogFixture {
         return Self(paths: paths, baseline: baseline, services: services, model: model)
     }
 }
+
+/// Choosing a bundle on another Wine version moves the selected helpers to versions built
+/// for it; otherwise the Wine 11.20 and 11.22 surround helpers block each other's bundle.
+@MainActor @Test(.timeLimit(.minutes(1))) func bundleUpdateMovesHelpersToTheNewWineVersion() async throws {
+    // A copy of RuntimeCatalog/runtime-catalog.json (revision 6, Wine 11.20 and 11.22).
+    let resource = try #require(Bundle(for: CatalogModelResources.self).url(forResource: "runtime-catalog-r6", withExtension: "json"))
+    let metadata = try Data(contentsOf: resource)
+    let url = try #require(Bundle.main.url(forResource: "runtime-manifest", withExtension: "json"))
+    let baseline = try RuntimeManifest.load(from: url)
+    let paths = AppPaths(root: FileManager.default.temporaryDirectory.appendingPathComponent("catalog-move-\(UUID().uuidString)"))
+    let services = FakeRuntimeServices()
+    services.state.withLock { $0.accepted = true }
+    let access = LiveRuntimeCatalogAccess(paths: paths, services: services, baseline: baseline, fetch: { metadata })
+    let model = AppModel(paths: paths, manifest: baseline, services: services, catalogAccess: access, defaults: nil)
+    await model.start()
+    await model.catalogRefreshTask?.value
+    let current = try #require(model.runtimeCatalog)
+    #expect(current.selections.helpers[.surroundAudio]?.id.rawValue == "surround-audio-wine-11.22-1")
+    let old = "d3dmetal-wine11.20-gptk4.0b3"
+    #expect(model.canUseRuntimeVersion(old))
+    let target = try model.runtimeVersionTarget(old)
+    #expect(target.selections.bundles[.d3dmetal]?.id.rawValue == old)
+    #expect(target.selections.helpers[.surroundAudio]?.id.rawValue.hasPrefix("surround-audio-wine-11.20") == true)
+}

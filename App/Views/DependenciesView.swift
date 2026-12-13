@@ -145,7 +145,8 @@ private struct DependencyGroupRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(group.rows[0].kindName).font(.callout.weight(.semibold)).lineLimit(1)
-                    badge
+                        .fixedSize(horizontal: true, vertical: false)
+                    badge.lineLimit(1)
                 }
                 if let purpose = DependencyIcon.purpose(group.id) {
                     Text(purpose).font(.caption).foregroundStyle(.secondary).lineLimit(1).help(Text(purpose))

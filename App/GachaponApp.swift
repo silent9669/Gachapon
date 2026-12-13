@@ -144,6 +144,17 @@ private struct QuickPlayMenu: View {
     }
     var replyToTermination: (Bool) -> Void = { NSApp.reply(toApplicationShouldTerminate: $0) }
 
+    #if DEBUG
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // Screenshots of either appearance without changing the system setting.
+        switch UserDefaults.standard.string(forKey: "GachaponDebugAppearance") {
+        case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
+        case "light": NSApp.appearance = NSAppearance(named: .aqua)
+        default: break
+        }
+    }
+    #endif
+
     func bind(_ model: AppModel) {
         retryRecoveries = { [weak model] in model?.retryRecoveriesOnActivation() }
         liveGameName = { [weak model] in model?.liveSessionGameName }
