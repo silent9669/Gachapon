@@ -11,36 +11,21 @@
 [![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-555555?style=for-the-badge)](readme/README.ja.md)
 [![Tiếng Việt](https://img.shields.io/badge/Ti%E1%BA%BFng_Vi%E1%BB%87t-555555?style=for-the-badge)](readme/README.vi.md)
 
-![Gachapon: Zenless Zone Zero page with the glass navigation bar](assets/screenshots/launcher.jpg)
+![Gachapon: Zenless Zone Zero page](assets/screenshots/launcher.jpg)
 
-![Home](assets/screenshots/home.jpg)
-
-![Play Settings](assets/screenshots/play-settings.jpg)
-
-![Dependencies](assets/screenshots/dependencies.jpg)
-
-![Diagnostics](assets/screenshots/diagnostics.jpg)
+<table>
+<tr><td><img src="assets/screenshots/home.jpg" alt="Home"></td><td><img src="assets/screenshots/play-settings.jpg" alt="Play Settings"></td></tr>
+<tr><td><img src="assets/screenshots/dependencies.jpg" alt="Dependencies"></td><td><img src="assets/screenshots/diagnostics.jpg" alt="Diagnostics"></td></tr>
+</table>
 
 ## Features
 
-- **Liquid Glass, one screen per page.** A floating glass bar at the bottom switches between Home, your games and the app's pages. Hover any button to see its name.
-- **Home.** A full-width banner switches between your games every five seconds; Play opens the game's page. Cards below show today's playtime, redemption codes per game with daily check-in, and your activity.
-- **Redemption codes.** New Genshin Impact, Honkai: Star Rail and Zenless Zone Zero codes are picked up from Prydwen with the day they were added. One click opens the official redemption page with the code filled in.
-- **A page per game.** Full-window art, a compact Play button and one ⋯ menu for settings, updates, file checks, voice packs, screenshots, Wish/Warp/Signal history, HoYoLAB records and logs. Petit Planet is included.
-- **Wish, Warp and Signal history.** Open the history screen in the game once, and Gachapon reads the link the game saved to show your pulls, pity and 5-stars per banner. The link is never logged.
-- **Discord status.** Show the game you're playing in Discord. Turn it on in Play Settings with your Discord Application ID. For Zenless Zone Zero, Signal History can also open HoYoLAB's own records page; you sign in once.
-- **Guided install.** Installing a game walks you through location, graphics and launch options, voice packs and a review of size and needed dependencies.
-- **Play Settings.** Game Mode, controller, session logs and what your Mac does while you play: stay awake, hide other apps, hide Gachapon, run a Shortcut such as a Focus. Each game's tile opens its own launch settings (graphics, frame limit, Retina, overlay, extras) and sets up what it still needs.
-- **Dependencies.** One page for Wine, DXMT, D3DMetal and the extras, each with a line on what it does: versions, updates (including MacGacha's Wine 11.22 builds), pinning and Clean Up.
-- **Themes.** Nine optional color themes, such as Catppuccin, Tokyo Night and Dracula. The default look stays native.
-- **Controller.** Gachapon finds your controller on its own. L1/R1 switch pages, the D-pad moves a highlight, Cross/A presses it and Circle/B goes back to Home.
-- **Your data stays local.** Playtime and settings never leave your Mac. Back up your settings or export your playtime as CSV.
-- **Load estimate.** A green, yellow or red dot beside each setting shows how hard it works your Mac.
-- **Managed for you.** Installs, updates, repairs and voice packs from HoYoverse's official servers, plus Wine, DXMT and D3DMetal. Downloads pause and resume.
-- **Help & Performance.** Search the web for a game's problems, read known issues, report a bug with your system info and check what affects speed, including a display refresh rate that doesn't divide the frame limit and `/etc/hosts` entries that block the game.
-- **Diagnostics.** The last crash with the module that caused it, event counts, recent game sessions and a searchable, filterable event list.
-- **Menu bar Quick Play.** The launcher shows still images while you play, so it never competes with the game for the GPU.
-- **Opt-in extras.** Metal performance overlay with frame rate, Genshin frame-rate unlock and Genshin surround sound. All off by default.
+- **Install and play in one place.** A short guide installs each game from HoYoverse's official servers; updates, repairs and voice packs follow.
+- **Settings per game.** Graphics (D3DMetal or DXMT), frame limit and extras for each game, plus Game Mode, controller and Discord status.
+- **Libraries handled for you.** Wine, DXMT and D3DMetal download and update on their own, each with a line on what it does.
+- **Wish, Warp and Signal history.** Pulls, pity and 5-stars per banner, read from the link the game saves.
+- **Codes and check-in.** New redemption codes and daily check-in for each game, right on Home.
+- **Crash help.** Diagnostics names what crashed and exports a bundle you can attach to a bug report.
 
 ## Install
 
