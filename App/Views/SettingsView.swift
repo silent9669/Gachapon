@@ -15,8 +15,7 @@ struct SettingsView: View {
     @AppStorage("reduceMotion") private var reduceMotionSetting = false
     @State private var language = InterfaceLanguageSettings()
     @AppStorage("appTheme") private var appTheme = AppTheme.system.rawValue
-    @AppStorage("discordPresence") private var discordOn = false
-    @AppStorage("discordApplicationID") private var discordID = ""
+    @AppStorage("discordPresence") private var discordOn = true
     @State private var importError = false
     /// `-GachaponDebugSettingsTab games` opens a tab directly, for screenshots.
     @State private var tab: String = {
@@ -142,13 +141,10 @@ struct SettingsView: View {
                 note("Shows the games for this region's servers. A download or game in the other region keeps going when you switch. Mainland China is in beta: signing in hasn't been tested yet.")
             }
             Section {
-                Toggle("Discord status", isOn: $discordOn).disabled(discordID.isEmpty)
+                Toggle("Discord status", isOn: $discordOn)
                     .onChange(of: discordOn) { model.discordPresence.refresh() }
-                TextField("Application ID", text: $discordID)
-                    .onChange(of: discordID) { model.discordPresence.refresh() }
-                Link("Create an Application…", destination: URL(string: "https://discord.com/developers/applications")!)
             } footer: {
-                note("Shows the game you're playing in Discord. Create an application at discord.com/developers, name it after the game, and paste its Application ID.")
+                note("Shows the game you're playing in your Discord status, like a game on Windows.")
             }
             Section {
                 LabeledContent("Install games in") {

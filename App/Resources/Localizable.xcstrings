@@ -3563,88 +3563,6 @@
         }
       }
     },
-    "Application ID" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anwendungs-ID"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID de aplicación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID d’application"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID Aplikasi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アプリケーション ID"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "애플리케이션 ID"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID do aplicativo"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID приложения"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "รหัสแอปพลิเคชัน"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID застосунку"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID ứng dụng"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "应用程序 ID"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "應用程式 ID"
-          }
-        }
-      }
-    },
     "Apply" : {
       "localizations" : {
         "de" : {
@@ -8499,170 +8417,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法為%@啟動網路輔助程式"
-          }
-        }
-      }
-    },
-    "Create an Application…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anwendung erstellen …"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crear una aplicación…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créer une application…"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buat Aplikasi…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アプリケーションを作成…"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "애플리케이션 만들기…"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Criar um aplicativo…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Создать приложение…"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "สร้างแอปพลิเคชัน…"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Створити застосунок…"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tạo ứng dụng…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "创建应用程序…"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "建立應用程式…"
-          }
-        }
-      }
-    },
-    "Create an application at discord.com/developers, name it after the game, and paste its Application ID" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erstelle eine Anwendung auf discord.com/developers, benenne sie nach dem Spiel und füge ihre Anwendungs-ID ein"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea una aplicación en discord.com/developers, ponle el nombre del juego y pega su ID de aplicación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créez une application sur discord.com/developers, nommez-la comme le jeu et collez son ID d’application"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buat aplikasi di discord.com/developers, beri nama sesuai game, lalu tempel ID Aplikasinya"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "discord.com/developers でアプリケーションを作成し、ゲーム名を付けて、そのアプリケーション ID を貼り付けてください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "discord.com/developers에서 애플리케이션을 만들고 게임 이름을 붙인 뒤 애플리케이션 ID를 붙여 넣으세요"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crie um aplicativo em discord.com/developers, dê o nome do jogo e cole o ID do aplicativo"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Создайте приложение на discord.com/developers, назовите его как игру и вставьте его ID"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "สร้างแอปพลิเคชันที่ discord.com/developers ตั้งชื่อตามเกม แล้ววางรหัสแอปพลิเคชัน"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Створіть застосунок на discord.com/developers, назвіть його як гру та вставте його ID"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tạo ứng dụng tại discord.com/developers, đặt tên theo game rồi dán ID ứng dụng"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 discord.com/developers 创建应用程序，以游戏命名，然后粘贴其应用程序 ID"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 discord.com/developers 建立應用程式，以遊戲命名，然後貼上其應用程式 ID"
           }
         }
       }
@@ -28801,84 +28555,84 @@
         }
       }
     },
-    "Shows the game you're playing in Discord. Create an application at discord.com/developers, name it after the game, and paste its Application ID." : {
+    "Shows the game you're playing in your Discord status, like a game on Windows." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt in Discord, was du spielst. Erstelle eine Anwendung auf discord.com/developers, benenne sie nach dem Spiel und füge ihre Anwendungs-ID ein."
+            "value" : "Zeigt in deinem Discord-Status, was du spielst – wie bei einem Spiel unter Windows."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra en Discord el juego al que juegas. Crea una aplicación en discord.com/developers, ponle el nombre del juego y pega su ID de aplicación."
+            "value" : "Muestra en tu estado de Discord el juego al que juegas, como un juego en Windows."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche dans Discord le jeu en cours. Créez une application sur discord.com/developers, nommez-la comme le jeu et collez son ID d’application."
+            "value" : "Affiche le jeu en cours dans votre statut Discord, comme un jeu sous Windows."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menampilkan game yang kamu mainkan di Discord. Buat aplikasi di discord.com/developers, beri nama sesuai game, lalu tempel ID Aplikasinya."
+            "value" : "Menampilkan game yang kamu mainkan di status Discord, seperti game di Windows."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プレイ中のゲームを Discord に表示します。discord.com/developers でアプリケーションを作成し、ゲーム名を付けて、アプリケーション ID を貼り付けてください。"
+            "value" : "プレイ中のゲームを Windows のゲームと同じように Discord のステータスに表示します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "플레이 중인 게임을 Discord에 표시합니다. discord.com/developers에서 애플리케이션을 만들고 게임 이름을 붙인 뒤 애플리케이션 ID를 붙여 넣으세요."
+            "value" : "Windows 게임처럼 플레이 중인 게임을 Discord 상태에 표시합니다."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra no Discord o jogo que você está jogando. Crie um aplicativo em discord.com/developers, dê o nome do jogo e cole o ID do aplicativo."
+            "value" : "Mostra no seu status do Discord o jogo que você está jogando, como um jogo no Windows."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывает в Discord, во что вы играете. Создайте приложение на discord.com/developers, назовите его как игру и вставьте его ID."
+            "value" : "Показывает в статусе Discord, во что вы играете, как игру на Windows."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แสดงเกมที่คุณกำลังเล่นใน Discord สร้างแอปพลิเคชันที่ discord.com/developers ตั้งชื่อตามเกม แล้ววางรหัสแอปพลิเคชัน"
+            "value" : "แสดงเกมที่คุณกำลังเล่นในสถานะ Discord เหมือนเกมบน Windows"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показує в Discord, у що ви граєте. Створіть застосунок на discord.com/developers, назвіть його як гру та вставте його ID."
+            "value" : "Показує в статусі Discord, у що ви граєте, як гру на Windows."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiện game bạn đang chơi trên Discord. Tạo ứng dụng tại discord.com/developers, đặt tên theo game rồi dán ID ứng dụng."
+            "value" : "Hiện game bạn đang chơi trong trạng thái Discord, giống game trên Windows."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 Discord 中显示你正在玩的游戏。在 discord.com/developers 创建应用程序，以游戏命名，然后粘贴其应用程序 ID。"
+            "value" : "像 Windows 上的游戏一样，在 Discord 状态中显示你正在玩的游戏。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 Discord 中顯示你正在玩的遊戲。在 discord.com/developers 建立應用程式，以遊戲命名，然後貼上其應用程式 ID。"
+            "value" : "像 Windows 上的遊戲一樣，在 Discord 狀態中顯示你正在玩的遊戲。"
           }
         }
       }

@@ -153,8 +153,7 @@ private struct GameSetupStatus: View {
 private struct WhilePlayingCard: View {
     @Bindable var boost: PlayBoost
     @Environment(AppModel.self) private var model
-    @AppStorage("discordPresence") private var discordOn = false
-    @AppStorage("discordApplicationID") private var discordID = ""
+    @AppStorage("discordPresence") private var discordOn = true
 
     var body: some View {
         SettingsCard("While Playing", symbol: "moon.stars") {
@@ -166,15 +165,8 @@ private struct WhilePlayingCard: View {
             SettingRow("When a game starts", symbol: "play.circle") { shortcutPicker("When a game starts", selection: $boost.settings.startShortcut) }
             SettingRow("When the game quits", symbol: "stop.circle") { shortcutPicker("When the game quits", selection: $boost.settings.endShortcut) }
             SettingRow("Discord status", symbol: "bubble.left.and.text.bubble.right") {
-                HStack(spacing: 8) {
-                    TextField("Application ID", text: $discordID)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: 150)
-                        .help("Create an application at discord.com/developers, name it after the game, and paste its Application ID")
-                    Toggle("Discord status", isOn: $discordOn).disabled(discordID.isEmpty)
-                        .onChange(of: discordOn) { model.discordPresence.refresh() }
-                        .onChange(of: discordID) { model.discordPresence.refresh() }
-                }
+                Toggle("Discord status", isOn: $discordOn)
+                    .onChange(of: discordOn) { model.discordPresence.refresh() }
             }
         }
         .task { await boost.refreshShortcuts() }

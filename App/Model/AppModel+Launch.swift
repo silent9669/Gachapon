@@ -180,7 +180,7 @@ import RuntimeManager
             await captureLog(id)
             observeGameWindow(id)
             await playBoost.gameStarted(id)
-            discordPresence.started(game: LauncherGame.all.first { $0.id == id }?.name ?? id)
+            if let family = GameDefinition.find(id)?.family { discordPresence.started(family: family) }
         case .ready: launchStates[id] = .ready; launchWindows.ready(gameID: id)
         case .ended: recordVerifiedEnd(id); await playBoost.gameEnded(id); discordPresence.ended()
         case .restored(let outcome):
