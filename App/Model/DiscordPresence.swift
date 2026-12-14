@@ -10,6 +10,15 @@ final class DiscordPresence: @unchecked Sendable {
     static var enabled: Bool { UserDefaults.standard.bool(forKey: "discordPresence") && clientID.allSatisfy(\.isNumber) && !clientID.isEmpty }
     private let queue = DispatchQueue(label: "gachapon.discord-presence")
     private var socket: Int32 = -1
+    /// The game being played (main thread), so turning the setting on mid-game shows it right away.
+    private var playing: (game: String, start: Date)?
+
+    func started(game: String) { playing = (game, .now); refresh() }
+    func ended() { playing = nil; clear() }
+    /// Applies the current setting: shows the running game when enabled, clears it otherwise.
+    func refresh() {
+        if let playing, Self.enabled { show(game: playing.game, since: playing.start) } else { clear() }
+    }
 
     /// Frame: little-endian opcode and length, then UTF-8 JSON.
     static func frame(op: UInt32, json: [String: Any]) -> Data? {
