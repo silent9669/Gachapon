@@ -152,6 +152,7 @@ private struct GameSetupStatus: View {
 /// Keep awake, hide other apps and the user's own Shortcuts (such as Set Focus) around play.
 private struct WhilePlayingCard: View {
     @Bindable var boost: PlayBoost
+    @Environment(AppModel.self) private var model
     @AppStorage("discordPresence") private var discordOn = false
     @AppStorage("discordApplicationID") private var discordID = ""
 
@@ -171,6 +172,8 @@ private struct WhilePlayingCard: View {
                         .frame(width: 150)
                         .help("Create an application at discord.com/developers, name it after the game, and paste its Application ID")
                     Toggle("Discord status", isOn: $discordOn).disabled(discordID.isEmpty)
+                        .onChange(of: discordOn) { model.discordPresence.refresh() }
+                        .onChange(of: discordID) { model.discordPresence.refresh() }
                 }
             }
         }

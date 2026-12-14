@@ -143,7 +143,10 @@ struct SettingsView: View {
             }
             Section {
                 Toggle("Discord status", isOn: $discordOn).disabled(discordID.isEmpty)
+                    .onChange(of: discordOn) { model.discordPresence.refresh() }
                 TextField("Application ID", text: $discordID)
+                    .onChange(of: discordID) { model.discordPresence.refresh() }
+                Link("Create an Application…", destination: URL(string: "https://discord.com/developers/applications")!)
             } footer: {
                 note("Shows the game you're playing in Discord. Create an application at discord.com/developers, name it after the game, and paste its Application ID.")
             }
