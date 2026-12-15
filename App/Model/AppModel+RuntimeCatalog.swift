@@ -129,23 +129,36 @@ struct RuntimeInstallContext: Sendable {
     func canUseRuntimeVersion(_ id: String) -> Bool {
         canChangeRuntimeCatalog && (try? runtimeVersionTarget(id)) != nil
     }
+    /// Helpers a bundle switch moves to the new Wine's compatible versions. Activation accepts
+    /// only installed selections, so they install together with the bundle.
+    func pairedRuntimeHelperIDs(for target: RuntimeCatalogSnapshot) -> [String] {
+        target.selections.helpers.compactMap { kind, selection in
+            runtimeCatalog?.selections.helpers[kind]?.id != selection.id ? selection.id.rawValue : nil
+        }.sorted()
+    }
     /// The row owns one captured target. Unrelated backend/helper pins survive.
     func useRuntimeVersion(_ id: String, pinned: Bool? = nil) {
         guard canChangeRuntimeCatalog, canBeginGameOrRuntimeOperation() else { return }
         do {
             let target = try runtimeVersionTarget(id, pinned: pinned)
-            captureRuntimeInstallContext(id, manifest: target.catalog.manifest)
+            let ids = [id] + pairedRuntimeHelperIDs(for: target).filter { $0 != id }
+            for id in ids { captureRuntimeInstallContext(id, manifest: target.catalog.manifest) }
             runtimeCatalogMutationID = id; catalogSelectionGeneration = UUID()
-            if case .installed = runtimeSetupItemState(id) {
+            let missing = ids.filter { if case .installed = runtimeSetupItemState($0) { false } else { true } }
+            if missing.isEmpty {
                 beginRuntimeCatalogActivation(target, id: id)
                 return
             }
-            guard let context = runtimeInstallContexts[id] else { throw LauncherError.io("Unknown runtime installation") }
-            let components = context.bundle.map { bundle in context.manifest.components.filter { bundle.components.contains($0.id) } } ?? [context.component]
+            let requirements = try missing.map { id -> RuntimeSetupRequirement in
+                guard let context = runtimeInstallContexts[id] else { throw LauncherError.io("Unknown runtime installation") }
+                let components = context.bundle.map { bundle in context.manifest.components.filter { bundle.components.contains($0.id) } } ?? [context.component]
+                return RuntimeSetupRequirement(item: .init(id: id,
+                    name: context.bundle?.displayName ?? Self.kindName(context.component.kind), size: RuntimeSetupPlan.total(components.map(\.size))),
+                    components: components)
+            }
             let key = "catalog-" + id
-            let plan = RuntimeSetupPlan(gameID: key, items: [.init(id: id,
-                name: context.bundle?.displayName ?? Self.kindName(context.component.kind), size: RuntimeSetupPlan.total(components.map(\.size)))],
-                needsAppleTerms: components.contains { $0.consent != nil && runtimeConsentAccepted[$0.id.rawValue] != true })
+            let plan = RuntimeSetupPlan(gameID: key, items: requirements.map(\.item),
+                needsAppleTerms: requirements.flatMap(\.components).contains { $0.consent != nil && runtimeConsentAccepted[$0.id.rawValue] != true })
             catalogActivationTargets[key] = target
             runtimeSetupChains[key] = RuntimeSetupChain(plan: plan)
             advanceRuntimeSetups()
@@ -174,7 +187,8 @@ struct RuntimeInstallContext: Sendable {
         }
     }
     func revokeCatalogSetupActivation(_ id: String) {
-        guard runtimeCatalogMutationID == id else { return }
+        // The cancelled item can be a helper installed beside the selected bundle.
+        guard runtimeCatalogMutationID != nil else { return }
         for key in catalogActivationTargets.keys {
             guard runtimeSetupChains[key]?.plan.items.contains(where: { $0.id == id }) == true else { continue }
             cancelledCatalogSetups.insert(key)
