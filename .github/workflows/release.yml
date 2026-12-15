@@ -117,3 +117,25 @@ jobs:
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --latest \
             --title "Gachapon $VERSION" --target "$SHA" --notes-file "$RELEASE_NOTES" "${assets[@]}"
           echo "Published v$VERSION." >> "$GITHUB_STEP_SUMMARY"
+
+      # Casks/gachapon.rb on main is the Homebrew tap (brew tap silent9669/gachapon <repo URL>).
+      # GITHUB_TOKEN commits don't trigger CI, so this never starts another release.
+      - name: Update the Homebrew cask
+        if: steps.version.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          sha=$(awk '{print $1}' "out/Gachapon-$VERSION.dmg.sha256")
+          [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || { echo "error: bad DMG checksum" >&2; exit 1; }
+          api="repos/$GITHUB_REPOSITORY/contents/Casks/gachapon.rb"
+          cask="$RUNNER_TEMP/gachapon.rb"
+          gh api "$api?ref=main" --jq .content | base64 --decode > "$cask"
+          blob=$(gh api "$api?ref=main" --jq .sha)
+          sed -E -i '' -e "s/^  version \"[^\"]+\"$/  version \"$VERSION\"/" -e "s/^  sha256 \"[0-9a-f]{64}\"$/  sha256 \"$sha\"/" "$cask"
+          if ! grep -qx "  version \"$VERSION\"" "$cask" || ! grep -qx "  sha256 \"$sha\"" "$cask"; then
+            echo "error: Casks/gachapon.rb has no version/sha256 line to update" >&2; exit 1
+          fi
+          gh api -X PUT "$api" -f message="Homebrew cask: Gachapon $VERSION" -f branch=main -f sha="$blob" \
+            -f content="$(base64 < "$cask" | tr -d '\n')" > /dev/null
+          echo "Updated the Homebrew cask to $VERSION." >> "$GITHUB_STEP_SUMMARY"

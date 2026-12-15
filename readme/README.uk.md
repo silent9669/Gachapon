@@ -37,6 +37,14 @@
 xattr -dr com.apple.quarantine /Applications/Gachapon.app
 ```
 
+Або встановіть через Homebrew і продовжте з кроку 2:
+
+```bash
+brew tap silent9669/gachapon https://github.com/silent9669/Gachapon
+brew trust silent9669/gachapon
+brew install --cask gachapon
+```
+
 Потрібен Mac з Apple Silicon і macOS 27 або новіша. Якщо Rosetta 2 немає, її запропонують встановити під час першого запуску. Оновлення надходять через **Перевірити оновлення…** в меню застосунку.
 
 ## Допомога
