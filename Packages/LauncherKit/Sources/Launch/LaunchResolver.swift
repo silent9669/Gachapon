@@ -73,7 +73,7 @@ public enum LaunchResolver {
         let surroundRequested = settings.surroundSound && offersSurroundSound(recipe.game, backend: settings.backend, runtimeBundleID: runtimeBundleID)
         let module = componentRoots[.surroundAudio].map { SurroundAudio.modulePath.resolved(against: $0) }
         let surroundActive = surroundRequested && module != nil && gameModeRuntime?.gameID == recipe.game && gameModeRuntime?.surroundModule == module
-        let helper = (gameModeEnabled || surroundActive) ? gameModeRuntime : nil
+        let helper = (gameModeEnabled || surroundActive || gameModeRuntime?.discordDetection == true) ? gameModeRuntime : nil
         if let helper {
             guard helper.gameID == recipe.game, helper.runtimeProfileID == nil || helper.runtimeProfileID == runtimeBundleID else {
                 throw LauncherError.io("Game Mode compatibility profile does not match the selected runtime")

@@ -39,18 +39,23 @@ enum GameModeSweep {
             for game in GameDefinition.all {
                 let group = try SafeRelativePath("\(bundle)/\(SafeIdentifier(game.id))")
                 guard try isDirectory(group, fs: fs) else { continue }
-                for stage in try children(group, fs: fs) {
-                    let name = stage.components.last!
-                    if (name.hasPrefix(".incoming-") || name.hasPrefix(".removing-")), try isDirectory(stage, fs: fs) { try deleting(fs, stage) }
+                let discord = try SafeRelativePath("\(group)/\(game.discordBundlePath)")
+                let discordParent = try SafeRelativePath(discord.components.dropLast().joined(separator: "/"))
+                for parent in discordParent == group ? [group] : [group, discordParent] {
+                    guard try isDirectory(parent, fs: fs) else { continue }
+                    for stage in try children(parent, fs: fs) {
+                        let name = stage.components.last!
+                        if (name.hasPrefix(".incoming-") || name.hasPrefix(".removing-")), try isDirectory(stage, fs: fs) { try deleting(fs, stage) }
+                    }
                 }
-                // Retain title-named helpers for old sessions, but reclaim both
-                // generations when their runtime source no longer exists.
-                for name in [game.id, game.gameApplicationName] {
-                    let app = try SafeRelativePath("\(group)/\(name).app")
+                // Retain title-named and Discord-named helpers for old sessions, but
+                // reclaim every generation when their runtime source no longer exists.
+                for app in [try SafeRelativePath("\(group)/\(game.id).app"), try SafeRelativePath("\(group)/\(game.gameApplicationName).app"), discord] {
                     if try isDirectory(app, fs: fs) {
                         try reclaim(app: app, container: group, bundleID: id, runtimes: runtimes, fs: fs, deleting: deleting)
                     }
                 }
+                if discordParent != group, try isDirectory(discordParent, fs: fs), try children(discordParent, fs: fs).isEmpty { try deleting(fs, discordParent) }
                 if try isDirectory(group, fs: fs), try children(group, fs: fs).isEmpty { try deleting(fs, group) }
             }
             if try children(bundle, fs: fs).isEmpty { try deleting(fs, bundle) }

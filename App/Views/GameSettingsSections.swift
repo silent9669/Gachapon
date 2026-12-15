@@ -253,6 +253,8 @@ struct GameSettingsSections: View {
             toggleRow("Retina resolution", settings.wrappedValue.retina ? PerformanceEstimate.retinaLevel(mac: mac) : .light,
                 isOn: settings.retina)
             toggleRow("Performance overlay", .light, isOn: settings.metalHUD)
+            toggleRow("Discord quests", .light, isOn: settings.discordDetection)
+                .help("Discord shows the game as verified and counts quests. Game Mode stays off for this game.")
             if model.offersSurround(for: game.id) {
                 toggleRow("Surround sound", .light, isOn: settings.surroundSound)
             }
