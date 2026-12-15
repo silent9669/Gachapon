@@ -17,15 +17,15 @@ import TestSupport
         }
     }
 
-    @Test func controllerModeDefaultsToPlayStationAndToleratesOldOrUnknownValues() async throws {
-        #expect(GlobalLaunchSettings().controllerMode == .playStation)
+    @Test func controllerModeDefaultsToAutomaticAndToleratesUnknownValues() async throws {
+        #expect(GlobalLaunchSettings().controllerMode == .automatic)
         #expect(try JSONDecoder().decode(GlobalLaunchSettings.self,
-            from: Data(#"{"sessionLogsEnabled":false}"#.utf8)).controllerMode == .playStation)
+            from: Data(#"{"sessionLogsEnabled":false}"#.utf8)).controllerMode == .automatic)
         let unknown = try JSONDecoder().decode(GlobalLaunchSettings.self,
             from: Data(#"{"sessionLogsEnabled":false,"controllerMode":"nonsense"}"#.utf8))
         #expect(try JSONDecoder().decode(GlobalLaunchSettings.self,
-            from: Data(#"{"controllerMode":"automatic"}"#.utf8)).controllerMode == .playStation)
-        #expect(unknown.controllerMode == .playStation)
+            from: Data(#"{"controllerMode":"playStation"}"#.utf8)).controllerMode == .playStation)
+        #expect(unknown.controllerMode == .automatic)
         #expect(!unknown.sessionLogsEnabled)
         let roundTrip = try JSONDecoder().decode(GlobalLaunchSettings.self,
             from: JSONEncoder().encode(GlobalLaunchSettings(controllerMode: .xbox)))

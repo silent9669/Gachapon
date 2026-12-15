@@ -13,9 +13,9 @@ struct GameWindowDetectorTests {
             GameWindowInfo(ownerPID: 20, width: 0, height: 480),
             GameWindowInfo(ownerPID: 30, width: 640, height: 0)
         ] }
-        #expect(await detector.hasVisibleWindow(ownerPIDs: [10]))
-        #expect(await !detector.hasVisibleWindow(ownerPIDs: [20, 30, 40]))
-        #expect(await !detector.hasVisibleWindow(ownerPIDs: []))
+        #expect(await detector.visibleWindowOwner(ownerPIDs: [10, 20]) == 10)
+        #expect(await detector.visibleWindowOwner(ownerPIDs: [20, 30, 40]) == nil)
+        #expect(await detector.visibleWindowOwner(ownerPIDs: []) == nil)
     }
 
     @Test func gameWindowMarksReadyAndMinimizes() async {
@@ -31,6 +31,8 @@ struct GameWindowDetectorTests {
         await actions.waitForMinimize()
         #expect(ready.withLock { $0 } == 1)
         #expect(provider.seenPIDs.withLock { $0 } == [101])
+        // The game comes to the front, so a controller works without clicking its window.
+        #expect(actions.focused == [101])
         coordinator.ready(gameID: "genshin")
         #expect(actions.minimizations == 1)
         coordinator.ended(gameID: "genshin")
@@ -47,6 +49,7 @@ struct GameWindowDetectorTests {
         await actions.waitForMinimize()
         #expect(actions.minimizations == 1)
         #expect(ready.withLock { $0 } == 0)
+        #expect(actions.focused.isEmpty)
         coordinator.ended(gameID: "genshin")
         #expect(actions.restorations == 1)
     }
@@ -93,9 +96,9 @@ struct GameWindowDetectorTests {
 final class NativeWindowProvider: GameWindowProviding, Sendable {
     let visible = Mutex(false)
     let seenPIDs = Mutex(Set<Int32>())
-    func hasVisibleWindow(ownerPIDs: Set<Int32>) async -> Bool {
+    func visibleWindowOwner(ownerPIDs: Set<Int32>) async -> Int32? {
         seenPIDs.withLock { $0 = ownerPIDs }
-        return visible.withLock { $0 }
+        return visible.withLock { $0 } ? ownerPIDs.min() : nil
     }
 }
 
@@ -109,6 +112,8 @@ final class NativeWindowProvider: GameWindowProviding, Sendable {
         continuations.forEach { $0.resume() }
     }
     func restore() { restorations += 1 }
+    var focused: [Int32] = []
+    func focus(pid: Int32) { focused.append(pid) }
     func waitForMinimize() async {
         guard minimizations == 0 else { return }
         await withCheckedContinuation { waiters.append($0) }

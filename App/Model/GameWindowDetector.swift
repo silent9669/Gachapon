@@ -11,7 +11,8 @@ struct GameWindowInfo: Sendable {
 }
 
 protocol GameWindowProviding: Sendable {
-    func hasVisibleWindow(ownerPIDs: Set<Int32>) async -> Bool
+    /// The process that owns a visible window, nil while none of `ownerPIDs` shows one.
+    func visibleWindowOwner(ownerPIDs: Set<Int32>) async -> Int32?
 }
 
 /// Queries public window geometry and ownership only; window titles and image
@@ -23,11 +24,11 @@ struct GameWindowDetector: GameWindowProviding {
         self.windows = windows
     }
 
-    func hasVisibleWindow(ownerPIDs: Set<Int32>) async -> Bool {
-        guard !ownerPIDs.isEmpty else { return false }
-        return await windows().contains {
+    func visibleWindowOwner(ownerPIDs: Set<Int32>) async -> Int32? {
+        guard !ownerPIDs.isEmpty else { return nil }
+        return await windows().first {
             ownerPIDs.contains($0.ownerPID) && $0.width > 0 && $0.height > 0
-        }
+        }?.ownerPID
     }
 
     private static func onScreenWindows() async -> [GameWindowInfo] {
@@ -49,6 +50,8 @@ struct GameWindowDetector: GameWindowProviding {
 @MainActor protocol LaunchWindowActions: AnyObject {
     func minimize()
     func restore()
+    /// Brings the game to the front, so its controller and keyboard input work without a click.
+    func focus(pid: Int32)
 }
 
 @MainActor final class SystemLaunchWindowActions: LaunchWindowActions {
@@ -63,6 +66,11 @@ struct GameWindowDetector: GameWindowProviding {
         launcherWindow?.deminiaturize(nil)
         NSApp.activate()
         launcherWindow = nil
+    }
+
+    func focus(pid: Int32) {
+        // Gachapon is active (Play was just pressed), so it can hand activation to the game.
+        NSRunningApplication(processIdentifier: pid)?.activate(from: .current, options: [])
     }
 }
 
@@ -95,12 +103,13 @@ struct GameWindowDetector: GameWindowProviding {
             do {
                 while !Task.isCancelled {
                     let pids = await processIDs()
-                    let visible = await detector.hasVisibleWindow(ownerPIDs: Set(pids))
+                    let owner = await detector.visibleWindowOwner(ownerPIDs: Set(pids))
                     guard !Task.isCancelled, self?.active?.generation == generation else { return }
-                    if visible {
+                    if let owner {
                         await markReady()
                         guard !Task.isCancelled, self?.active?.generation == generation else { return }
                         self?.ready(gameID: gameID)
+                        self?.actions.focus(pid: owner)
                         return
                     }
                     try await sleep(.milliseconds(500))
