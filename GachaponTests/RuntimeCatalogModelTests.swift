@@ -479,4 +479,13 @@ private struct OfflineCatalogFixture {
     let target = try model.runtimeVersionTarget(old)
     #expect(target.selections.bundles[.d3dmetal]?.id.rawValue == old)
     #expect(target.selections.helpers[.surroundAudio]?.id.rawValue.hasPrefix("surround-audio-wine-11.20") == true)
+    // Activation accepts only installed selections, so the moved helper installs with the bundle
+    // (the 1.1.0 D3DMetal update failed at activation without it).
+    let helper = try #require(target.selections.helpers[.surroundAudio]?.id.rawValue)
+    #expect(model.pairedRuntimeHelperIDs(for: target).contains(helper))
+    var events = services.installEvents.stream.makeAsyncIterator()
+    model.useRuntimeVersion(old)
+    #expect(await events.next() == old)
+    let items = try #require(model.runtimeSetupChains["catalog-" + old]?.plan.items.map(\.id))
+    #expect(items.first == old && items.contains(helper))
 }
