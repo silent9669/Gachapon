@@ -22,6 +22,25 @@ import SwiftUI
         return NSApp.keyWindow === window && window.attachedSheet == nil
     }
 
+    /// In a sheet, Cross/A presses its default button and Circle/B cancels, like Return and Escape.
+    /// Returns false when no launcher sheet is frontmost.
+    func pressInSheet(_ button: GamepadButton) -> Bool {
+        guard let sheet = window?.attachedSheet, NSApp.keyWindow === sheet else { return false }
+        let key: (characters: String, code: UInt16)? = switch button {
+        case .confirm: ("\r", 36)
+        case .back: ("\u{1b}", 53)
+        default: nil
+        }
+        guard let key else { return true }
+        for type in [NSEvent.EventType.keyDown, .keyUp] {
+            guard let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: sheet.windowNumber, context: nil, characters: key.characters,
+                charactersIgnoringModifiers: key.characters, isARepeat: false, keyCode: key.code) else { continue }
+            NSApp.postEvent(event, atStart: false)
+        }
+        return true
+    }
+
     func register(_ id: String, frame: CGRect) {
         frames[id] = frame
         // With a controller connected something is always highlighted, Play first when it is there.
@@ -123,20 +142,21 @@ private struct GamepadTargetModifier: ViewModifier {
         content
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { focus?.register(id, frame: $0) }
             .onDisappear { focus?.unregister(id) }
-            // Like Apple's Games app: the focused control lifts, brightens and casts a soft shadow
-            // over a pill-shaped glow that follows its own size; no outline.
+            // The focused control lifts inside an accent ring that follows its own size, so it
+            // reads from across the room on light and dark art alike.
             .background {
                 if lifted {
                     GeometryReader { geo in
-                        RoundedRectangle(cornerRadius: min(geo.size.height / 2, 12), style: .continuous)
-                            .fill(.white.opacity(0.16))
-                            .padding(-5)
+                        let shape = RoundedRectangle(cornerRadius: min(geo.size.height / 2 + 6, 16), style: .continuous)
+                        shape.fill(Color.accentColor.opacity(0.18))
+                            .overlay(shape.strokeBorder(Color.accentColor, lineWidth: 2.5))
+                            .shadow(color: Color.accentColor.opacity(0.55), radius: 10)
+                            .padding(-6)
                     }
                 }
             }
-            .scaleEffect(lifted && !reduced ? 1.04 : 1)
+            .scaleEffect(lifted && !reduced ? 1.05 : 1)
             .brightness(lifted ? 0.06 : 0)
-            .shadow(color: .black.opacity(lifted ? 0.35 : 0), radius: lifted ? 10 : 0, y: lifted ? 5 : 0)
             .zIndex(lifted ? 1 : 0)
             .animation(reduced ? nil : .easeOut(duration: 0.12), value: lifted)
     }
@@ -166,8 +186,8 @@ private struct GamepadWindowReader: NSViewRepresentable {
 struct GamepadChrome: ViewModifier {
     private func hint(_ label: Text, _ symbols: String...) -> some View {
         HStack(spacing: 6) {
-            ForEach(symbols, id: \.self) { Image(systemName: $0).font(.title2).symbolRenderingMode(.hierarchical) }
-            label.font(.body.weight(.semibold)).lineLimit(1)
+            ForEach(symbols, id: \.self) { Image(systemName: $0).font(.title3).symbolRenderingMode(.hierarchical) }
+            label.font(.callout.weight(.semibold)).lineLimit(1)
         }
         .fixedSize()
         .foregroundStyle(.white)
@@ -182,16 +202,17 @@ struct GamepadChrome: ViewModifier {
             .overlay(alignment: .bottom) {
                 if gamepad.controllerName != nil {
                     let glyphs = gamepad.glyphs
-                    HStack(spacing: 22) {
+                    HStack(spacing: 18) {
                         hint(Text("Move"), "dpad")
                         hint(Text("Pages"), glyphs.previousPage, glyphs.nextPage)
                         hint(Text("Select"), glyphs.confirm)
                         hint(Text("Home"), glyphs.back)
                     }
-                    .padding(.horizontal, 24).padding(.vertical, 12)
+                    .padding(.horizontal, 18).padding(.vertical, 9)
                     .background(.black.opacity(0.45), in: .capsule)
                     .glassEffect(.regular, in: .capsule)
-                    .padding(.bottom, 18)
+                    // Above the navigation bar (64 pt tall, 14 pt off the bottom), never over it.
+                    .padding(.bottom, 92)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                     .transition(.move(edge: .bottom).combined(with: .opacity))

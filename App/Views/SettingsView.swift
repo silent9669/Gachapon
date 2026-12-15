@@ -296,6 +296,7 @@ private struct LanguageRestartRow: View {
 extension ControllerMode {
     var optionTitle: String {
         switch self {
+        case .automatic: String(localized: "Automatic")
         case .playStation: "PlayStation"
         case .xbox: "Xbox"
         }

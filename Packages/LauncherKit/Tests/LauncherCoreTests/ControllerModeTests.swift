@@ -4,9 +4,13 @@ import LauncherCore
 import Testing
 
 @Suite(.timeLimit(.minutes(1))) struct ControllerModeTests {
-    @Test func onlyXboxUsesTheXInputRoute() {
-        #expect(ControllerMode.allCases == [.playStation, .xbox])
-        #expect(!ControllerMode.playStation.usesXInputCompatibility)
-        #expect(ControllerMode.xbox.usesXInputCompatibility)
+    @Test func automaticUsesXInputOnlyWhereANativePadCantVibrate() {
+        #expect(ControllerMode.allCases == [.automatic, .playStation, .xbox])
+        for family in GameFamily.allCases {
+            #expect(!ControllerMode.playStation.usesXInputCompatibility(for: family))
+            #expect(ControllerMode.xbox.usesXInputCompatibility(for: family))
+            #expect(ControllerMode.automatic.usesXInputCompatibility(for: family) == (family == .zzz))
+        }
+        #expect(!ControllerMode.automatic.usesXInputCompatibility(for: nil))
     }
 }

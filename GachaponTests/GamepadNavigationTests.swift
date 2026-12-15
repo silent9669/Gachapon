@@ -54,7 +54,8 @@ struct GamepadNavigationTests {
         let games = ["genshin", "starrail", "zzz"]
         #expect(RootView.adjacentPage(.home, forward: true, games: games) == .game("genshin"))
         #expect(RootView.adjacentPage(.home, forward: false, games: games) == .home)
-        #expect(RootView.adjacentPage(.game("zzz"), forward: true, games: games) == .tool(.dependencies))
+        #expect(RootView.adjacentPage(.game("zzz"), forward: true, games: games) == .tool(.play))
+        #expect(RootView.adjacentPage(.tool(.play), forward: true, games: games) == .tool(.dependencies))
         #expect(RootView.adjacentPage(.tool(.diagnostics), forward: true, games: games) == .tool(.diagnostics))
         #expect(RootView.adjacentPage(.game("starrail"), forward: false, games: games) == .game("genshin"))
     }

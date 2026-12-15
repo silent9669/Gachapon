@@ -848,7 +848,7 @@ import TestSupport
         }
     }
 
-    @Test(arguments: [(ControllerMode.playStation, false), (ControllerMode.xbox, true)])
+    @Test(arguments: [(ControllerMode.playStation, false), (ControllerMode.xbox, true), (ControllerMode.automatic, false)])
     func controllerModeSelectsWineBusDeviceMode(mode: ControllerMode, expected: Bool) async throws {
         let f = try await ManagerFixture.make()
         try await BlockingIO.run {

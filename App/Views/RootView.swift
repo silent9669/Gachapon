@@ -350,7 +350,7 @@ struct RootView: View {
 
     /// L1/R1 step through the pages, Circle/B returns Home, the D-pad and Cross/A drive the highlight.
     private func handleGamepad(_ button: GamepadButton) {
-        guard let focus = gamepadFocus, focus.accepts else { return }
+        guard let focus = gamepadFocus, !focus.pressInSheet(button), focus.accepts else { return }
         switch button {
         case .previousPage, .nextPage:
             page = Self.adjacentPage(page, forward: button == .nextPage, games: model.visibleGames.map(\.id))
@@ -360,9 +360,9 @@ struct RootView: View {
         }
     }
 
-    /// Rail order: Home, the games, then the tool pages. Stops at both ends.
+    /// Bar order: Home, the games, then the tool pages. Stops at both ends.
     nonisolated static func adjacentPage(_ page: Page, forward: Bool, games: [String]) -> Page {
-        let order = [Page.home] + games.map { Page.game($0) } + [.tool(.dependencies), .tool(.support), .tool(.diagnostics)]
+        let order = [Page.home] + games.map { Page.game($0) } + [.tool(.play), .tool(.dependencies), .tool(.support), .tool(.diagnostics)]
         let index = order.firstIndex(of: page) ?? 0
         return order[min(max(index + (forward ? 1 : -1), 0), order.count - 1)]
     }
@@ -551,7 +551,8 @@ private struct SoundHapticsDriver: ViewModifier {
     func body(content: Content) -> some View {
         content.task(id: liveGames.sorted() + [model.controllerMode.rawValue]) {
             defer { haptics.stop() }
-            guard model.controllerMode == .playStation, let id = liveGames.sorted().first else { return }
+            guard let id = liveGames.sorted().first,
+                !model.controllerMode.usesXInputCompatibility(for: GameDefinition.find(id)?.family) else { return }
             while !Task.isCancelled {
                 if !haptics.running {
                     for pid in await model.gameProcessIDs(id) where haptics.start(pid: pid) { break }

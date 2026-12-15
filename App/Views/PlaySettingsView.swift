@@ -22,6 +22,7 @@ struct PlaySettingsView: View {
                     }
                     SettingRow("Controller", symbol: "logo.playstation") {
                         Picker("Controller", selection: Binding(get: { model.controllerMode }, set: { model.controllerMode = $0 })) {
+                            Text(verbatim: ControllerMode.automatic.optionTitle).tag(ControllerMode.automatic)
                             Text(verbatim: ControllerMode.playStation.optionTitle).tag(ControllerMode.playStation)
                             Text(verbatim: ControllerMode.xbox.optionTitle).tag(ControllerMode.xbox)
                         }

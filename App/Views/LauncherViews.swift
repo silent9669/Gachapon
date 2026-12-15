@@ -82,8 +82,7 @@ struct TopBar: View {
     private func item<Icon: View>(_ target: Page, id: String, label: Text, @ViewBuilder icon: () -> Icon) -> some View {
         let selected = page == target
         return Button { page = target } label: {
-            // PlayStation-style focus: the chosen item grows and glows, a white bar slides under it.
-            // The chosen item also names itself, so the bar always says which page is open.
+            // The chosen item names itself on a pill that slides to it and fits its name.
             HStack(spacing: 8) {
                 icon()
                     .symbolVariant(selected ? .fill : .none)
@@ -95,13 +94,15 @@ struct TopBar: View {
                 }
             }
                 .opacity(selected ? 1 : 0.7)
-                .padding(.horizontal, selected ? 12 : 0)
+                .padding(.leading, selected ? 8 : 0)
+                .padding(.trailing, selected ? 16 : 0)
                 .frame(minWidth: 58, minHeight: 52)
-                .overlay(alignment: .bottom) {
+                .background {
                     if selected {
-                        Capsule().fill(.primary).frame(width: 22, height: 3)
+                        Capsule()
+                            .fill(.primary.opacity(0.1))
+                            .overlay(Capsule().strokeBorder(.primary.opacity(0.12), lineWidth: 0.5))
                             .matchedGeometryEffect(id: "selection", in: namespace)
-                            .offset(y: 4)
                     }
                 }
                 .contentShape(.capsule)

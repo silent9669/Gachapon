@@ -104,10 +104,10 @@ struct AppModelLaunchTests {
         #expect(next.launchSettings(for: "genshin") == .defaults(for: "genshin"))
     }
 
-    @Test func controllerModeDefaultsPlayStationAndRoundTrips() async throws {
+    @Test func controllerModeDefaultsAutomaticAndRoundTrips() async throws {
         let fixture = try LaunchModelFixture(); defer { fixture.remove() }
         await fixture.model.reattachOnStart()
-        #expect(fixture.model.controllerMode == .playStation)
+        #expect(fixture.model.controllerMode == .automatic)
         fixture.model.controllerMode = .xbox
         try await fixture.model.flushLaunchSettings()
         let next = fixture.makeModel()

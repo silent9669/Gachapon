@@ -224,7 +224,7 @@ public actor LaunchManager {
                 events.yield(.note(.fpsUnlockUnavailable))
                 event("FPS unlock unavailable", game: game.id, metadata: ["reason": "riskNotAcknowledged"])
             }
-            let dualSenseAsXInput = globalSettings.controllerMode.usesXInputCompatibility
+            let dualSenseAsXInput = globalSettings.controllerMode.usesXInputCompatibility(for: game.family)
             let logsEnabled = globalSettings.sessionLogsEnabled
             event("Launch started", game: game.id, metadata: ["backend": settings.backend.rawValue,
                 "buildVerification": unverified ? "unverified" : "verified",
