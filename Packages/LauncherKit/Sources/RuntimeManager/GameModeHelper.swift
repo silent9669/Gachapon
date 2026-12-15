@@ -19,8 +19,12 @@ public struct GameModeOptions: Sendable, Equatable {
     public let gameModeEnabled: Bool
     public let surroundModule: URL?
     public let runtimeProfileID: String?
-    public init(gameModeEnabled: Bool = true, surroundModule: URL? = nil, runtimeProfileID: String? = nil) {
-        self.gameModeEnabled = gameModeEnabled; self.surroundModule = surroundModule; self.runtimeProfileID = runtimeProfileID
+    /// Names the helper after the game's Discord executable so Discord detects it as the verified game.
+    /// macOS only labels registered `.app` bundles as games, so this helper never gets Game Mode.
+    public let discordDetection: Bool
+    public init(gameModeEnabled: Bool = true, surroundModule: URL? = nil, runtimeProfileID: String? = nil, discordDetection: Bool = false) {
+        self.gameModeEnabled = gameModeEnabled && !discordDetection; self.surroundModule = surroundModule
+        self.runtimeProfileID = runtimeProfileID; self.discordDetection = discordDetection
     }
 }
 
@@ -28,13 +32,16 @@ public struct GameModeRuntime: Sendable, Equatable {
     public let gameModeEnabled: Bool
     public let surroundModule: URL?
     public let runtimeProfileID: String?
+    public let discordDetection: Bool
     public let gameID: String
     public let root: URL
     public let wineBinary: URL
     public let wineserver: URL
     public var loader: URL { root.appendingPathComponent("MacOS/wine", isDirectory: false) }
-    public init(game: GameDefinition, root: URL, wineBinary: URL, wineserver: URL, gameModeEnabled: Bool = true, surroundModule: URL? = nil, runtimeProfileID: String? = nil) {
+    public init(game: GameDefinition, root: URL, wineBinary: URL, wineserver: URL, gameModeEnabled: Bool = true, surroundModule: URL? = nil, runtimeProfileID: String? = nil,
+        discordDetection: Bool = false) {
         self.gameModeEnabled = gameModeEnabled; self.surroundModule = surroundModule; self.runtimeProfileID = runtimeProfileID
+        self.discordDetection = discordDetection
         gameID = game.id
         self.root = URL(fileURLWithPath: root.path, isDirectory: true)
         self.wineBinary = URL(fileURLWithPath: wineBinary.path, isDirectory: false)
@@ -111,10 +118,12 @@ public struct GameModeHelper: GameModeProviding {
             defer { withExtendedLifetime(lease) {} }
             let fs = try ContainedFileSystem(root: paths.root).pinRoot()
             let plan = try self.plan(bundle: bundle, game: game, icon: icon, fs: fs, options: options)
-            let destination = try appPath(bundle.id, game: game)
+            let destination = try appPath(bundle.id, game: game, discord: options.discordDetection)
             let helper = try result(destination: destination, game: game, command: plan.command, options: plan.options)
+            // Launch Services registers only `.app` bundles; a Discord-named helper runs unregistered.
+            let register = { if !options.discordDetection { try registration.register(destination.resolved(against: paths.root)) } }
             if (try? verify(helper, destination: destination, plan: plan, fs: fs)) != nil {
-                try registration.register(destination.resolved(against: paths.root))
+                try register()
                 return helper
             }
             let pins = try RuntimeRemovalLease(paths: paths, componentIDs: componentIDs)
@@ -123,7 +132,8 @@ public struct GameModeHelper: GameModeProviding {
             // Old sessions keep these links until their pins and journal drain.
             let legacy = try SafeRelativePath("\(RuntimeJSONFile.relativePath(paths.runtimes, root: paths.root))/GameMode/\(bundle.id)/MacGacha Game.app")
             try fs.removeItem(at: legacy)
-            let titleNamed = try SafeRelativePath("\(destination.components.dropLast().joined(separator: "/"))/\(game.gameApplicationName).app")
+            let group = try groupPath(bundle.id, game: game)
+            let titleNamed = try SafeRelativePath("\(group)/\(game.gameApplicationName).app")
             if titleNamed != destination { try fs.removeItem(at: titleNamed) }
             let incoming = try SafeRelativePath("\(destination.components.dropLast().joined(separator: "/"))/.incoming-\(UUID().uuidString)")
             do {
@@ -140,7 +150,7 @@ public struct GameModeHelper: GameModeProviding {
                 // Shared executable inodes must never be re-signed or modified; the icon patch is a separate file.
                 try fs.publishDirectory(at: incoming, to: destination)
                 try verify(helper, destination: destination, plan: plan, fs: fs)
-                try registration.register(destination.resolved(against: paths.root))
+                try register()
                 try fs.removeItem(at: incoming)
                 return helper
             } catch {
@@ -155,7 +165,9 @@ public struct GameModeHelper: GameModeProviding {
         let icon = try await icons.icon(for: game)
         try await BlockingIO.run {
             let fs = try ContainedFileSystem(root: paths.root).pinRoot()
-            try verify(helper, destination: appPath(bundle.id, game: game), plan: plan(bundle: bundle, game: game, icon: icon, fs: fs, options: GameModeOptions(gameModeEnabled: helper.gameModeEnabled, surroundModule: helper.surroundModule, runtimeProfileID: helper.runtimeProfileID)), fs: fs)
+            try verify(helper, destination: appPath(bundle.id, game: game, discord: helper.discordDetection), plan: plan(bundle: bundle, game: game, icon: icon, fs: fs,
+                options: GameModeOptions(gameModeEnabled: helper.gameModeEnabled, surroundModule: helper.surroundModule, runtimeProfileID: helper.runtimeProfileID,
+                    discordDetection: helper.discordDetection)), fs: fs)
         }
     }
 
@@ -308,12 +320,17 @@ public struct GameModeHelper: GameModeProviding {
          "LSSupportsGameMode": gameModeEnabled, "LSUIElement": true, "CFBundleDevelopmentRegion": "en",
          "CFBundleLocalizations": GameModePrivacy.descriptions.keys.sorted(), GameModePrivacy.key: GameModePrivacy.english]
     }
-    private func appPath(_ id: SafeIdentifier, game: GameDefinition) throws -> SafeRelativePath {
-        try SafeRelativePath("\(RuntimeJSONFile.relativePath(paths.runtimes, root: paths.root))/GameMode/\(id)/\(SafeIdentifier(game.id))/\(SafeIdentifier(game.id)).app")
+    private func groupPath(_ id: SafeIdentifier, game: GameDefinition) throws -> SafeRelativePath {
+        try SafeRelativePath("\(RuntimeJSONFile.relativePath(paths.runtimes, root: paths.root))/GameMode/\(id)/\(SafeIdentifier(game.id))")
+    }
+    private func appPath(_ id: SafeIdentifier, game: GameDefinition, discord: Bool) throws -> SafeRelativePath {
+        let group = try groupPath(id, game: game)
+        return try SafeRelativePath(discord ? "\(group)/\(game.discordBundlePath)" : "\(group)/\(SafeIdentifier(game.id)).app")
     }
     private func result(destination: SafeRelativePath, game: GameDefinition, command: String, options: GameModeOptions) throws -> GameModeRuntime {
         let root = try SafeRelativePath("\(destination)/Contents").resolved(against: paths.root)
-        return GameModeRuntime(game: game, root: root, wineBinary: root.appendingPathComponent("MacOS/\(command)"), wineserver: root.appendingPathComponent("bin/wineserver"), gameModeEnabled: options.gameModeEnabled, surroundModule: options.surroundModule, runtimeProfileID: options.runtimeProfileID)
+        return GameModeRuntime(game: game, root: root, wineBinary: root.appendingPathComponent("MacOS/\(command)"), wineserver: root.appendingPathComponent("bin/wineserver"), gameModeEnabled: options.gameModeEnabled, surroundModule: options.surroundModule, runtimeProfileID: options.runtimeProfileID,
+            discordDetection: options.discordDetection)
     }
     static func remove(bundleID: SafeIdentifier, paths: AppPaths, fs: ContainedFileSystem) throws {
         try fs.removeItem(at: SafeRelativePath("\(RuntimeJSONFile.relativePath(paths.runtimes, root: paths.root))/GameMode/\(bundleID)"))

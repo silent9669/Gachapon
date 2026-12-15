@@ -12,16 +12,19 @@ private final class FakeGameMode: GameModeProviding, Sendable {
     let helper: GameModeRuntime
     let prepareFails: Bool
     let validationFails: Bool
-    let calls = Mutex((prepare: 0, validate: 0, game: Optional<String>.none))
+    let calls = Mutex((prepare: 0, validate: 0, game: Optional<String>.none, options: Optional<GameModeOptions>.none))
     init(paths: AppPaths, prepareFails: Bool = false, validationFails: Bool = false) {
         let root = paths.runtimes.appendingPathComponent("GameMode/bundle-a/starrail/starrail.app/Contents")
         helper = GameModeRuntime(game: GameDefinition.find("starrail")!, root: root, wineBinary: root.appendingPathComponent("MacOS/wine-wrapper"), wineserver: root.appendingPathComponent("bin/wineserver"))
         self.prepareFails = prepareFails; self.validationFails = validationFails
     }
     func prepare(bundle: InstalledRuntimeBundle, game: GameDefinition, componentIDs: [String], options: GameModeOptions) async throws -> GameModeRuntime {
-        calls.withLock { $0.prepare += 1; $0.game = game.id }
+        calls.withLock { $0.prepare += 1; $0.game = game.id; $0.options = options }
         if prepareFails { throw LauncherError.io("Synthetic private path must not reach logs") }
-        return helper
+        guard options.discordDetection else { return helper }
+        let root = helper.root.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Games/StarRail.exe/Contents")
+        return GameModeRuntime(game: game, root: root, wineBinary: root.appendingPathComponent("MacOS/wine-wrapper"),
+            wineserver: root.appendingPathComponent("bin/wineserver"), gameModeEnabled: false, discordDetection: true)
     }
     func validate(_ helper: GameModeRuntime, bundle: InstalledRuntimeBundle) async throws {
         calls.withLock { $0.validate += 1 }
@@ -68,6 +71,27 @@ private final class FakeGameMode: GameModeProviding, Sendable {
         let reason = ["disabled": "disabled", "prepareFailure": "helperPreparationFailed", "validationFailure": "helperValidationFailed"]
         if let reason = reason[mode] { #expect(text.contains(reason)) }
         else { #expect(text.contains("Game Mode helper selected")) }
+    }
+
+    /// The per-game Discord switch uses its own helper even with Game Mode off globally.
+    @Test(arguments: [false, true]) func discordDetectionUsesDiscordNamedHelper(gameModeOn: Bool) async throws {
+        let f = try await ManagerFixture.make()
+        let provider = FakeGameMode(paths: f.paths)
+        try await BlockingIO.run {
+            try GlobalLaunchSettingsStore(paths: f.paths).save(GlobalLaunchSettings(gameModeEnabled: gameModeOn))
+            var settings = LaunchSettings.defaults(for: f.game.id); settings.discordDetection = true
+            try LaunchSettingsStore(paths: f.paths).save(settings, for: f.game.id)
+        }
+        let manager = f.manager(gameMode: provider), events = ManagerEvents()
+        let consumer = await f.consume(manager, events: events)
+        await events.waitForRunning()
+        let call = try #require(f.spawner.calls.first)
+        #expect(provider.calls.withLock { $0.options?.discordDetection } == true)
+        #expect(provider.calls.withLock { $0.options?.gameModeEnabled } == false)
+        #expect(call.executable.path.hasSuffix("/starrail/Games/StarRail.exe/Contents/MacOS/wine-wrapper"))
+        #expect(call.environment["WINELOADER"]?.hasSuffix("/Games/StarRail.exe/Contents/MacOS/wine") == true)
+        try await f.end(manager); await consumer.value
+        try await f.assertOriginalRestored()
     }
 
     @Test(arguments: ["legacy", "titleNamed", "ascii"]) func reattachmentUsesPersistedMirrorWithoutPreparingAgain(layout: String) async throws {

@@ -10146,6 +10146,170 @@
         }
       }
     },
+    "Discord quests" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord-Quests"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misiones de Discord"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quêtes Discord"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misi Discord"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord クエスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord 퀘스트"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missões do Discord"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задания Discord"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เควสต์ Discord"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завдання Discord"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhiệm vụ Discord"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord 任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord 任務"
+          }
+        }
+      }
+    },
+    "Discord shows the game as verified and counts quests. Game Mode stays off for this game." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord zeigt das Spiel als verifiziert an und zählt Quests. Der Spielmodus bleibt für dieses Spiel aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord muestra el juego como verificado y cuenta las misiones. El modo de juego queda desactivado para este juego."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord affiche le jeu comme vérifié et compte les quêtes. Le mode Jeu reste désactivé pour ce jeu."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord menampilkan game sebagai terverifikasi dan menghitung misi. Mode Game tetap nonaktif untuk game ini."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord がゲームを認証済みとして表示し、クエストを計測します。このゲームではゲームモードはオフのままです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord가 게임을 인증됨으로 표시하고 퀘스트를 집계합니다. 이 게임에서는 게임 모드가 꺼집니다."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Discord mostra o jogo como verificado e conta as missões. O Modo Jogo fica desativado para este jogo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord показывает игру как подтверждённую и засчитывает задания. Игровой режим для этой игры отключён."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord แสดงเกมว่ายืนยันแล้วและนับเควสต์ โหมดเกมจะปิดสำหรับเกมนี้"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord показує гру як підтверджену й зараховує завдання. Ігровий режим для цієї гри вимкнено."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord hiển thị game là đã xác minh và tính nhiệm vụ. Chế độ Game sẽ tắt cho game này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord 会将游戏显示为已验证并计入任务进度。此游戏将不使用游戏模式。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord 會將遊戲顯示為已驗證並計入任務進度。此遊戲將不使用遊戲模式。"
+          }
+        }
+      }
+    },
     "Discord status" : {
       "localizations" : {
         "de" : {

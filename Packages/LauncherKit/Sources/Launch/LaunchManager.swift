@@ -248,9 +248,10 @@ public actor LaunchManager {
             let surroundModule = surroundRequested ? selection.componentRoots[.surroundAudio].map { SurroundAudio.modulePath.resolved(against: $0) } : nil
             guard !surroundRequested || surroundModule != nil else { throw LauncherError.io("Missing surround component root") }
             var helper: GameModeRuntime?
-            if globalSettings.gameModeEnabled || surroundRequested, let gameMode {
+            if globalSettings.gameModeEnabled || surroundRequested || settings.discordDetection, let gameMode {
                 do { helper = try await gameMode.prepare(bundle: bundle, game: game, componentIDs: ids,
-                    options: GameModeOptions(gameModeEnabled: globalSettings.gameModeEnabled, surroundModule: surroundModule, runtimeProfileID: selection.runtimeProfileID)) }
+                    options: GameModeOptions(gameModeEnabled: globalSettings.gameModeEnabled, surroundModule: surroundModule, runtimeProfileID: selection.runtimeProfileID,
+                        discordDetection: settings.discordDetection)) }
                 catch {
                     event("Game Mode unavailable; using normal Wine", game: game.id, metadata: ["reason": "helperPreparationFailed"])
                 }
@@ -278,7 +279,7 @@ public actor LaunchManager {
             if let candidate = helper, let gameMode {
                 do {
                     try await gameMode.validate(candidate, bundle: bundle)
-                    event(globalSettings.gameModeEnabled ? "Game Mode helper selected" : "Surround audio helper selected", game: game.id)
+                    event(candidate.discordDetection ? "Discord detection helper selected" : globalSettings.gameModeEnabled ? "Game Mode helper selected" : "Surround audio helper selected", game: game.id)
                 } catch {
                     helper = nil
                     previewChoice = try LaunchResolver.resolve(recipe: recipe, settings: settings, installRoot: installRoot, prefix: prefix,
@@ -292,7 +293,7 @@ public actor LaunchManager {
                 events.yield(.note(.surroundUnavailable))
                 event("Surround audio skipped; using normal Wine audio", game: game.id, metadata: ["reason": "helperUnavailable"])
             }
-            if !globalSettings.gameModeEnabled && !surroundActive { helper = nil }
+            if !globalSettings.gameModeEnabled && !surroundActive && helper?.discordDetection != true { helper = nil }
             let preview = previewChoice
             guard try await read(game: game.id) == nil else { throw LauncherError.busy("Launch recovery is required") }
             let provenance = sessionProvenance

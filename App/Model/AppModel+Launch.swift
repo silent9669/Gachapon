@@ -180,7 +180,8 @@ import RuntimeManager
             await captureLog(id)
             observeGameWindow(id)
             await playBoost.gameStarted(id)
-            if let family = GameDefinition.find(id)?.family { discordPresence.started(family: family) }
+            // Discord detects a Discord-named helper itself as the verified game; Rich Presence would only duplicate it.
+            if let family = GameDefinition.find(id)?.family, !launchSettings(for: id).discordDetection { discordPresence.started(family: family) }
         case .ready: launchStates[id] = .ready; launchWindows.ready(gameID: id)
         case .ended: recordVerifiedEnd(id); await playBoost.gameEnded(id); discordPresence.ended()
         case .restored(let outcome):

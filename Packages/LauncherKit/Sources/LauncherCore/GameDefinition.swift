@@ -33,6 +33,16 @@ public struct GameDefinition: Sendable, Hashable, Identifiable {
         case .petitPlanet: "PetitPlanet.exe"
         }
     }
+    /// The helper folder Discord's game detection matches (a path suffix of a running app's bundle,
+    /// from Discord's detectable-games list); Global and CN share one verified Discord application.
+    public var discordBundlePath: String {
+        switch family {
+        case .genshin: "GenshinImpact.exe"
+        case .starrail: "Games/StarRail.exe"
+        case .zzz: "ZenlessZoneZero Game/ZenlessZoneZero.exe"
+        case .petitPlanet: "PetitPlanet.exe"
+        }
+    }
     public var dataDirectoryName: String { String(executableName.dropLast(4)) + "_Data" }
     /// Folder names are edition identities, independent of the interface language.
     public var defaultInstallDirectoryName: String {
