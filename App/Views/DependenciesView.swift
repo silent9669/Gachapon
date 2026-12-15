@@ -21,6 +21,7 @@ struct DependenciesView: View {
             } else {
                 VStack(alignment: .leading, spacing: 16) {
                     StorageSection()
+                    PerformanceSection()
                     // Two full-height glass columns that fit without scrolling.
                     HStack(alignment: .top, spacing: 16) {
                         panel { categorySections(in: [.runtimes, .extras]) }
@@ -37,6 +38,11 @@ struct DependenciesView: View {
         .navigationTitle("Dependencies")
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .toolbar {
+            ToolbarItem {
+                Button("Update All", systemImage: "arrow.down.circle") { model.updateAllRuntimes() }
+                    .disabled(model.availableRuntimeUpdates.isEmpty || !model.pendingRuntimeUpdates.isEmpty || model.runtimeCatalogMutationID != nil)
+                    .help("Install every dependency update")
+            }
             ToolbarItem {
                 Button("Refresh", systemImage: "arrow.clockwise") {
                     Task { await model.refreshRuntimes() }
@@ -88,14 +94,13 @@ private struct DependencyGroupRow: View {
     @State private var removing: RuntimeRow?
     @State private var expanded = false
     @State private var size: Int64?
+    @State private var showsDetails = false
 
     private var hasCatalog: Bool { model.runtimeCatalog != nil }
     private var status: RuntimeVersionGroup.Status {
         // Offer only updates the current setup can take: the Wine 11.22 surround helper waits for
         // the Wine 11.22 bundle instead of showing an Update button that can't be pressed.
-        group.status(selected: model.runtimeIsSelected, recommended: { id in
-            model.runtimeIsRecommended(id) && (!hasCatalog || (try? model.runtimeVersionTarget(id)) != nil)
-        }, hasCatalog: hasCatalog)
+        group.status(selected: model.runtimeIsSelected, recommended: model.runtimeOffersUpdate, hasCatalog: hasCatalog)
     }
     private var active: RuntimeRow? { group.active(selected: model.runtimeIsSelected, hasCatalog: hasCatalog) }
     private var showsVersions: Bool { group.rows.count > 1 }
@@ -136,6 +141,9 @@ private struct DependencyGroupRow: View {
         } message: {
             Text("Games that use this version won't start until you install it again.")
         }
+        .sheet(isPresented: $showsDetails) {
+            DependencyDetails(group: group, active: activeRowForMenu, size: size)
+        }
     }
 
     private var removalTitle: String {
@@ -170,7 +178,7 @@ private struct DependencyGroupRow: View {
                 .frame(width: 62, alignment: .trailing)
             actions
                 .frame(minWidth: 84, alignment: .trailing)
-            ActiveMenu(row: activeRowForMenu, remove: { removing = activeRowForMenu }, reveal: bundleFolder)
+            ActiveMenu(row: activeRowForMenu, remove: { removing = activeRowForMenu }, reveal: bundleFolder, details: { showsDetails = true })
                 .frame(width: 24)
         }
     }
@@ -183,20 +191,7 @@ private struct DependencyGroupRow: View {
         @Environment(AppModel.self) private var model
         let familyID: String
 
-        private var games: [LauncherGame] {
-            model.visibleGames.filter { game in
-                guard let family = GameDefinition.find(game.id)?.family else { return false }
-                switch familyID {
-                case "bundle-dxmt": return model.launchSettings(for: game.id).backend == .dxmt
-                case "bundle-d3dmetal": return model.launchSettings(for: game.id).backend == .d3dmetal
-                case "component-jadeite": return family == .starrail
-                case "component-genshinFps": return family == .genshin
-                case "component-surroundAudio": return family == .genshin
-                case "component-steamShim", "component-crypt32Fix": return family != .starrail
-                default: return false
-                }
-            }
-        }
+        private var games: [LauncherGame] { DependencyUsers.games(familyID, model: model) }
 
         var body: some View {
             if !games.isEmpty {
@@ -285,6 +280,116 @@ private struct DependencyGroupRow: View {
             }
         }
         .controlSize(.small)
+    }
+}
+
+/// The games a dependency family serves.
+@MainActor enum DependencyUsers {
+    static func games(_ familyID: String, model: AppModel) -> [LauncherGame] {
+        model.visibleGames.filter { game in
+            guard let family = GameDefinition.find(game.id)?.family else { return false }
+            switch familyID {
+            case "bundle-dxmt": return model.launchSettings(for: game.id).backend == .dxmt
+            case "bundle-d3dmetal": return model.launchSettings(for: game.id).backend == .d3dmetal
+            case "component-jadeite": return family == .starrail
+            case "component-genshinFps": return family == .genshin
+            case "component-surroundAudio": return family == .genshin
+            case "component-steamShim", "component-crypt32Fix": return family != .starrail
+            default: return false
+            }
+        }
+    }
+}
+
+/// Everything about one dependency in one place: the version in use, its size, the games
+/// using it and what it contains, each part with a link to its license.
+private struct DependencyDetails: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let group: RuntimeVersionGroup
+    let active: RuntimeRow
+    let size: Int64?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 12) {
+                DependencyIcon(familyID: group.id)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(active.kindName).font(.title3.weight(.semibold))
+                    if let purpose = DependencyIcon.purpose(group.id) { Text(purpose).foregroundStyle(.secondary) }
+                }
+            }
+            Form {
+                LabeledContent("Version", value: DependencyText.name(active))
+                if let size { LabeledContent("Size", value: ByteSize.text(size)) }
+                let games = DependencyUsers.games(group.id, model: model)
+                if !games.isEmpty {
+                    LabeledContent("Used by", value: games.map(\.name).formatted(.list(type: .and)))
+                }
+                let parts = model.runtimeParts(active.id)
+                if !parts.isEmpty {
+                    Section("Included") {
+                        ForEach(parts) { part in
+                            LabeledContent(DependencyText.display(part.name)) {
+                                if let url = part.licenseURL { Link(part.license, destination: url) } else { Text(part.license) }
+                            }
+                        }
+                    }
+                }
+            }
+            .formStyle(.grouped)
+            .scrollDisabled(true)
+            HStack {
+                Spacer()
+                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(20)
+        .frame(width: 440)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+// MARK: - Performance
+
+/// Each game's measured frame rate and GPU time per graphics layer, from its last five sessions.
+/// The faster layer is highlighted, so the choice comes from this Mac's own numbers.
+private struct PerformanceSection: View {
+    @Environment(AppModel.self) private var model
+    /// Every graphics setup worth comparing; ZZZ also runs a DirectX 12 renderer on D3DMetal.
+    private static let setups: [(backend: RuntimeBackend, directX12: Bool, name: String)] =
+        [(.d3dmetal, true, "D3DMetal DX12"), (.d3dmetal, false, "D3DMetal"), (.dxmt, false, "DXMT")]
+
+    private func results(_ game: String) -> [(String, (fps: Double, gpuMilliseconds: Double, sessions: Int))] {
+        Self.setups.compactMap { setup in model.performance(for: game, backend: setup.backend, directX12: setup.directX12).map { (setup.name, $0) } }
+    }
+
+    private var games: [LauncherGame] { model.visibleGames.filter { !results($0.id).isEmpty } }
+
+    var body: some View {
+        if !games.isEmpty {
+            HStack(alignment: .top, spacing: 24) {
+                Label("Performance", systemImage: "gauge.with.dots.needle.67percent").font(.headline)
+                ForEach(games) { game in
+                    let results = results(game.id)
+                    let fastest = results.count > 1 ? results.max { $0.1.fps < $1.1.fps }?.0 : nil
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(game.name).font(.callout.weight(.semibold)).lineLimit(1)
+                        ForEach(results, id: \.0) { name, result in
+                            Text(StatusText.joined(StatusText.joined(name, String(localized: "\(Int(result.fps.rounded())) FPS")),
+                                String(localized: "GPU \(result.gpuMilliseconds.formatted(.number.precision(.fractionLength(1)))) ms")))
+                                .detailStyle().monospacedDigit()
+                                .foregroundStyle(name == fastest ? AnyShapeStyle(.green) : AnyShapeStyle(.secondary))
+                                .help(String(localized: "Sessions measured: \(result.sessions)"))
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+            .glassEffect(.regular, in: .rect(cornerRadius: 20, style: .continuous))
+        }
     }
 }
 
@@ -427,9 +532,12 @@ private struct ActiveMenu: View {
     let row: RuntimeRow
     let remove: () -> Void
     let reveal: URL?
+    let details: () -> Void
 
     var body: some View {
         Menu {
+            Button("Details…", systemImage: "info.circle", action: details)
+            Divider()
             if model.runtimeCatalog != nil && model.runtimeIsSelected(row.id) {
                 if !model.runtimeIsPinned(row.id) {
                     Button("Keep This Version", systemImage: "pin") { model.useRuntimeVersion(row.id, pinned: true) }
