@@ -23,11 +23,16 @@ enum LoadLevel: Int, Comparable, Sendable, CaseIterable {
 /// The parts of this Mac that decide how much load it takes. Injected so the estimate is a pure function.
 struct MacProfile: Sendable, Equatable {
     /// Apple's chip families, from the base chip up to the Ultra.
-    enum Tier: Int, Sendable { case base, pro, max, ultra }
+    enum Tier: Int, Sendable, Comparable {
+        case base, pro, max, ultra
+        static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
+    }
 
     var tier: Tier
     var memoryGB: Int
     var lowPowerMode: Bool
+    /// The chip's marketing name, for example "Apple M3 Pro".
+    var name = ""
 
     /// Relative GPU headroom in units of "one 1080p picture at 60 frames per second".
     var capacity: Double {
@@ -55,7 +60,7 @@ struct MacProfile: Sendable, Equatable {
         sysctlbyname("machdep.cpu.brand_string", &buffer, &size, nil, 0)
         let brand = String(decoding: buffer.prefix { $0 != 0 }, as: UTF8.self)
         return MacProfile(tier: tier(brand: brand), memoryGB: Int(processInfo.physicalMemory / (1 << 30)),
-            lowPowerMode: processInfo.isLowPowerModeEnabled)
+            lowPowerMode: processInfo.isLowPowerModeEnabled, name: brand)
     }
 }
 

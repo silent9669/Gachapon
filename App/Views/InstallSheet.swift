@@ -77,7 +77,7 @@ struct InstallSheet: View {
                 }
                 Section { summary }
                 }
-                if step == .graphics { GameSettingsSections(game: game) }
+                if step == .graphics { GameSettingsSections(game: game, showsSetup: false) }
                 if step == .voices {
                 Section {
                     ForEach(definition?.voices ?? [], id: \.code) { voice in
@@ -123,6 +123,11 @@ struct InstallSheet: View {
             .padding(.vertical, 16)
         }
         .frame(width: 560, height: 540)
+        // A new game starts from what plays smoothest on this Mac; the graphics step can change it.
+        .onAppear {
+            let advice = model.setupAdvice(for: game.id)
+            if !advice.changes.isEmpty { try? model.saveLaunchSettings(advice.settings, for: game.id) }
+        }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
             guard case .success(let folder) = result else { return }
             switch pickMode {

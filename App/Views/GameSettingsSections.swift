@@ -10,8 +10,11 @@ import SwiftUI
 struct GameSettingsSections: View {
     @Environment(AppModel.self) private var model
     let game: LauncherGame
+    /// The install sheet applies the recommendation itself, so it hides Set Up.
+    var showsSetup = true
 
     @State private var showsFpsRisk = false
+    @State private var showsSetupSheet = false
     @State private var customFpsTarget = false
     @State private var mac = MacProfile.current()
 
@@ -159,7 +162,17 @@ struct GameSettingsSections: View {
         VStack(alignment: .leading, spacing: 6) {
         StripPanel(title: "Settings") {
             PanelContent(height: 26) {
-                LoadSummary(estimate: PerformanceEstimate.estimate(settings.wrappedValue, mac: mac, genshinTarget: genshinTarget), compact: true)
+                HStack {
+                    LoadSummary(estimate: PerformanceEstimate.estimate(settings.wrappedValue, mac: mac, genshinTarget: genshinTarget), compact: true)
+                    Spacer(minLength: 8)
+                    if showsSetup {
+                        Button("Set Up…") { showsSetupSheet = true }
+                            .buttonStyle(.mgQuiet)
+                            .controlSize(.small)
+                            .help("Recommended settings and dependencies for this Mac")
+                            .gamepadTarget("setting-setup") { showsSetupSheet = true }
+                    }
+                }
             }
             PanelRow(height: 28) {
                 Text("Graphics")
@@ -278,6 +291,7 @@ struct GameSettingsSections: View {
         }
         }
         .onAppear { customFpsTarget = model.genshinFpsTarget(for: game.id) != 120 }
+        .sheet(isPresented: $showsSetupSheet) { RuntimeSetupSheet(game: game) }
         .sheet(isPresented: $showsFpsRisk) {
             FpsRiskSheet(gameName: game.name) {
                 model.acknowledgeGenshinFpsRisk()
