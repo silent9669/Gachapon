@@ -37,6 +37,14 @@
 xattr -dr com.apple.quarantine /Applications/Gachapon.app
 ```
 
+Hoặc cài bằng Homebrew rồi làm tiếp từ bước 2:
+
+```bash
+brew tap silent9669/gachapon https://github.com/silent9669/Gachapon
+brew trust silent9669/gachapon
+brew install --cask gachapon
+```
+
 Cần Mac Apple Silicon với macOS 27 trở lên. Nếu chưa có Rosetta 2, ứng dụng sẽ đề nghị cài khi mở lần đầu. Cập nhật qua **Kiểm tra cập nhật…** trong menu ứng dụng.
 
 ## Trợ giúp
