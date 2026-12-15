@@ -167,7 +167,12 @@ final class AppModel {
     var runtimeCatalog: RuntimeCatalogSnapshot?
     var runtimeCatalogUnavailable = false
     var runtimeCatalogRefreshing = false
-    var runtimeCatalogMutationID: String?
+    var runtimeCatalogMutationID: String? {
+        // After the current mutation's own cleanup, so the next update starts from a settled model.
+        didSet { if runtimeCatalogMutationID == nil, !pendingRuntimeUpdates.isEmpty { Task { self.advanceRuntimeUpdates() } } }
+    }
+    /// Update All's remaining versions, applied one at a time.
+    var pendingRuntimeUpdates: [String] = []
     @ObservationIgnored let catalogAccess: (any RuntimeCatalogAccess)?
     @ObservationIgnored var catalogRefreshTask: Task<Void, Never>?
     @ObservationIgnored var catalogMutationTask: Task<Void, Never>?
@@ -182,6 +187,10 @@ final class AppModel {
     @ObservationIgnored var regionLoadTasks: [Region: Task<Void, Never>] = [:]
     @ObservationIgnored var regionLoadingEnabled = true
     @ObservationIgnored let defaults: UserDefaults?
+    /// Measured sessions, newest last (`performanceSamples` in defaults).
+    var performanceSamples: [PerformanceSample] = []
+    /// When each running game started and on which graphics layer, for its measurement at the end.
+    @ObservationIgnored var performanceStarts: [String: (date: Date, backend: String, directX12: Bool)] = [:]
     @ObservationIgnored let purgeableSpace: any PurgeableSpaceProbe
     @ObservationIgnored let gameServices: any GameServices
     @ObservationIgnored var gameTask: Task<Void, Never>?
@@ -331,6 +340,7 @@ final class AppModel {
         self.paths = paths; self.manifest = manifest; self.gameServices = gameServices; self.purgeableSpace = purgeable
         self.services = services ?? LiveRuntimeServices(paths: paths)
         self.defaults = defaults; self.now = now
+        performanceSamples = Self.loadPerformanceSamples(defaults)
         self.playBoost = PlayBoost(defaults: defaults ?? UserDefaults(suiteName: "gachapon.ephemeral") ?? .standard)
         self.redeemCodes = RedeemCodeFeed(defaults: defaults ?? UserDefaults(suiteName: "gachapon.ephemeral") ?? .standard)
         let preferred = Self.persistedRegion(defaults: defaults, locale: locale)

@@ -44,6 +44,24 @@ import RuntimeManager
 
     }
 
+    @Test func updateAllInstallsEachOfferedUpdateThenClearsTheQueue() async throws {
+        let f = try await CatalogModelFixture.make()
+        await f.model.refreshRuntimeCatalog(force: true)
+        var settings = f.model.launchSettings(for: "genshin"); settings.backend = .d3dmetal
+        f.model.launchSettingsCache["genshin"] = settings
+        #expect(f.model.availableRuntimeUpdates == [f.revision3.id.rawValue])
+        var events = f.services.installEvents.stream.makeAsyncIterator()
+        f.model.updateAllRuntimes()
+        #expect(f.model.runtimeCatalogMutationID == f.revision3.id.rawValue)
+        #expect(await events.next() == f.revision3.id.rawValue)
+        try f.publish(f.revision3)
+        f.services.emit(.phase(.completed))
+        try await catalogWait { f.model.runtimeCatalogMutationID == nil && f.model.pendingRuntimeUpdates.isEmpty }
+        #expect(f.model.runtimeCatalog?.selectedHelper(for: .surroundAudio)?.id == f.revision3.id)
+        #expect(f.model.availableRuntimeUpdates.isEmpty)
+        #expect(f.model.runtimeParts(f.revision3.id.rawValue).map(\.id) == [f.revision3.id.rawValue])
+    }
+
     @Test(arguments: [false, true]) func failedOrCancelledSetupKeepsOldSelection(cancel: Bool) async throws {
         let f = try await CatalogModelFixture.make()
         await f.model.refreshRuntimeCatalog(force: true)
