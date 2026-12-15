@@ -169,10 +169,14 @@ final class AppModel {
     var runtimeCatalogRefreshing = false
     var runtimeCatalogMutationID: String? {
         // After the current mutation's own cleanup, so the next update starts from a settled model.
-        didSet { if runtimeCatalogMutationID == nil, !pendingRuntimeUpdates.isEmpty { Task { self.advanceRuntimeUpdates() } } }
+        didSet {
+            if runtimeCatalogMutationID == nil, !pendingRuntimeUpdates.isEmpty || setupAfterRuntimeUpdates != nil { Task { self.advanceRuntimeUpdates() } }
+        }
     }
     /// Update All's remaining versions, applied one at a time.
     var pendingRuntimeUpdates: [String] = []
+    /// A game whose setup continues with its missing components once Update All finishes.
+    var setupAfterRuntimeUpdates: String?
     @ObservationIgnored let catalogAccess: (any RuntimeCatalogAccess)?
     @ObservationIgnored var catalogRefreshTask: Task<Void, Never>?
     @ObservationIgnored var catalogMutationTask: Task<Void, Never>?
