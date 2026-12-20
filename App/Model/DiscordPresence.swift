@@ -15,6 +15,7 @@ final class DiscordPresence: @unchecked Sendable {
         case .starrail: "1121201675240210523"
         case .zzz: "1257819671114289184"
         case .petitPlanet: "1555078804370890823"
+        case .honkaiImpact: "1124351937098301590"
         }
     }
     static var enabled: Bool { UserDefaults.standard.object(forKey: "discordPresence") as? Bool ?? true }

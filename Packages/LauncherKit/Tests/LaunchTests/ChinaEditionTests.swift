@@ -38,17 +38,17 @@ import TestSupport
     @Test func definitionsAndRecipesCoverExactlyTheSameEditions() {
         #expect(Set(Recipes.games) == Set(GameDefinition.all.map(\.id)))
         #expect(Set(LaunchLogFiles.games) == Set(GameDefinition.all.map(\.id)))
-        #expect(GameDefinition.all.count == 8)
-        #expect(Set(GameDefinition.all.map(\.biz)).count == 8)
-        #expect(Set(GameDefinition.all.map(\.gameID)).count == 8)
+        #expect(GameDefinition.all.count == 10)
+        #expect(Set(GameDefinition.all.map(\.biz)).count == 10)
+        #expect(Set(GameDefinition.all.map(\.gameID)).count == 10)
     }
 
-    @Test(arguments: ["genshin-cn", "starrail-cn", "zzz-cn"])
+    @Test(arguments: ["genshin-cn", "starrail-cn", "zzz-cn", "petitplanet-cn", "honkai-cn"])
     func mainlandDefinitionsAndResolution(id: String) throws {
         let game = try #require(GameDefinition.find(id))
         let recipe = try #require(Recipes.recipe(for: id))
         #expect(game.region == .mainlandChina)
-        #expect(game.voices.map(\.code) == ["zh-cn", "en-us", "ja-jp", "ko-kr"])
+        #expect(game.voices.map(\.code) == (game.family == .honkaiImpact ? [] : ["zh-cn", "en-us", "ja-jp", "ko-kr"]))
         #expect(recipe.verifiedBuilds.isEmpty)
         let global = try #require(GameDefinition.all.first { $0.family == game.family && $0.region == .global })
         #expect(global.defaultInstallDirectoryName != game.defaultInstallDirectoryName)
@@ -89,6 +89,13 @@ import TestSupport
             #expect(game.defaultInstallDirectoryName == "星布谷地")
             #expect(recipe.executable.description == "PetitPlanet.exe" && recipe.wrapper == .steamShim && recipe.timeoutFix)
             #expect(value.blockedHosts.isEmpty && !recipe.supportsDirectX12)
+        case .honkaiImpact:
+            #expect(game.biz == "bh3_cn" && game.gameID == "osvnlOc0S8")
+            #expect(game.defaultInstallDirectoryName == "崩坏3" && global.defaultInstallDirectoryName == "Honkai Impact 3rd")
+            #expect(recipe.executable.description == "BH3.exe" && recipe.wrapper == .jadeite && !recipe.timeoutFix)
+            #expect(recipe.hidden.map(\.description) == ["BH3_Data/Plugins/crashreport.exe", "BH3_Data/Plugins/vulkan-1.dll"])
+            #expect(value.blockedHosts.isEmpty && !recipe.supportsDirectX12 && !value.preparation.nvidiaKeys)
+            #expect(game.discordBundlePath == "HonkaiImpact3rd/BH3.exe")
         }
         if game.family != .starrail { #expect(value.copyIfPresent.first?.source.description == "HoYoKProtect.sys") }
         let product: String = switch game.family {
@@ -96,6 +103,7 @@ import TestSupport
         case .starrail: "崩坏：星穹铁道"
         case .zzz: "绝区零"
         case .petitPlanet: "星布谷地"
+        case .honkaiImpact: "崩坏3"
         }
         #expect(recipe.gameLogPaths.map(\.description) == ["AppData/LocalLow/miHoYo/\(product)/Player.log", "AppData/LocalLow/miHoYo/\(product)/output_log.txt"])
         var off = settings; off.compatibilityPatches = false

@@ -1,6 +1,6 @@
 <p align="center"><img src="../assets/icon.png" width="112" alt="Gachapon icon"></p>
 <h1 align="center">Gachapon</h1>
-<p align="center">Mac で『原神』『崩壊：スターレイル』『ゼンレスゾーンゼロ』を遊ぼう。<br>Apple Silicon 向けのネイティブな Liquid Glass ランチャー。</p>
+<p align="center">Mac で『原神』『崩壊：スターレイル』『ゼンレスゾーンゼロ』『崩壊3rd』『Petit Planet』を遊ぼう。<br>Apple Silicon 向けのネイティブな Liquid Glass ランチャー。</p>
 
 [![English](https://img.shields.io/badge/English-555555?style=for-the-badge)](../README.md)
 [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-555555?style=for-the-badge)](README.ru.md)

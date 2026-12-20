@@ -26,6 +26,13 @@ import LauncherCore
         #expect(!DeliveryHostPolicy.allows(URL(string: "https://hygxbgd.com.evil.test/a")!, region: .mainlandChina))
     }
 
+    @Test func honkaiImpactDeliveryHostsStayInTheirRegion() {
+        #expect(DeliveryHostPolicy.allows(URL(string: "https://autopatchglb.honkaiimpact3.com/ptpublic/rel/chunk/manifests/x")!))
+        #expect(DeliveryHostPolicy.allows(URL(string: "https://autopatchcn.bh3.com/ptpublic/rel/chunk/chunks/x")!, region: .mainlandChina))
+        #expect(!DeliveryHostPolicy.allows(URL(string: "https://autopatchcn.bh3.com/ptpublic/rel/chunk/chunks/x")!))
+        #expect(!DeliveryHostPolicy.allows(URL(string: "https://bh3.com.evil.test/a")!, region: .mainlandChina))
+    }
+
     @Test func factoryBuildsPolicyClient() {
         let client = DeliveryHostPolicy.makeHTTPClient()
         client.invalidate()
