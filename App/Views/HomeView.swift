@@ -93,6 +93,7 @@ private struct TodayCard: View {
 /// not opened) are marked; a click opens the official redemption page with the code filled in.
 private struct CodesCard: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.motionReduced) private var reduced
     @State private var selectedID: String?
     @State private var showsAll = false
 
@@ -112,7 +113,7 @@ private struct CodesCard: View {
                     ForEach(games, id: \.0.id) { candidate, family in
                         let selected = candidate.id == game.id
                         let count = model.redeemCodes.newCount(family.family)
-                        Button { withAnimation(.snappy) { selectedID = candidate.id } } label: {
+                        Button { withAnimation(reduced ? nil : .snappy) { selectedID = candidate.id } } label: {
                             HStack(spacing: 6) {
                                 GameAvatar(game: candidate, art: model.gameArt[candidate.id], size: 22)
                                 if count > 0 {

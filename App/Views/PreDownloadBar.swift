@@ -54,7 +54,7 @@ struct PreDownloadBar: View {
             }
         }
         .foregroundStyle(.white)
-        .animation(.smooth(duration: 0.25), value: overlay.state)
+        .motionAnimation(.smooth(duration: 0.25), value: overlay.state)
     }
 
     private var version: String { overlay.info.version ?? "" }
