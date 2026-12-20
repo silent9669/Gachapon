@@ -24,7 +24,7 @@ struct LocalImage: View {
                 }
             }
             .clipped()
-            .animation(.easeOut(duration: 0.25), value: image != nil)
+            .motionAnimation(.easeOut(duration: 0.25), value: image != nil)
             .task(id: url) { image = await Self.load(url) }
     }
 
@@ -106,7 +106,7 @@ struct TopBar: View {
                     }
                 }
                 .contentShape(.capsule)
-                .animation(.spring(duration: 0.35, bounce: 0.3), value: selected)
+                .motionAnimation(.spring(duration: 0.35, bounce: 0.3), value: selected)
         }
         .buttonStyle(.plain)
         .gamepadTarget(id) { page = target }
@@ -169,7 +169,7 @@ struct HoverName: ViewModifier {
                         .allowsHitTesting(false)
                 }
             }
-            .animation(.easeOut(duration: 0.15), value: hovered == id)
+            .motionAnimation(.easeOut(duration: 0.15), value: hovered == id)
     }
 }
 
@@ -234,7 +234,7 @@ struct GameAvatarTile: View {
                 in: .rect(cornerRadius: size * 0.28, style: .continuous))
             .overlay(alignment: .bottomTrailing) { RailBadgeView(badge: badge) }
             .scaleEffect(hovered ? 1.05 : 1)
-            .animation(.spring(duration: 0.25), value: hovered)
+            .motionAnimation(.spring(duration: 0.25), value: hovered)
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }

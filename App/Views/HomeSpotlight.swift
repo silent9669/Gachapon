@@ -7,6 +7,7 @@ import SwiftUI
 struct HomeSpotlight: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayTimeStore.self) private var playTime
+    @Environment(\.motionReduced) private var reduced
     @Binding var page: Page
     let images: ArtImageCache
     @State private var focusedID: String?
@@ -35,8 +36,13 @@ struct HomeSpotlight: View {
                     .shadow(color: .black.opacity(0.4), radius: 8)
                     .id(focused.id)
                     .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
+                // Opens the game's page, which plays an installed game and installs any other.
                 Button { page = .game(focused.id) } label: {
-                    Label("Play", systemImage: "play.fill").font(.headline).padding(.horizontal, 10).frame(minHeight: 36)
+                    Group {
+                        if model.gameRecord(focused.id) != nil { Label("Play", systemImage: "play.fill") }
+                        else { Label("Install", systemImage: "arrow.down.circle") }
+                    }
+                    .font(.headline).padding(.horizontal, 10).frame(minHeight: 36)
                 }
                 .buttonStyle(.glassProminent)
                 .buttonBorderShape(.capsule)
@@ -48,9 +54,11 @@ struct HomeSpotlight: View {
         // The art sits behind the layout, so its aspect-fill size never moves the avatars.
         .background { backdrop }
         .clipShape(.rect(cornerRadius: 28, style: .continuous))
-        .animation(.smooth(duration: 0.35), value: focused.id)
-        // Rotates to the next game every five seconds; picking one restarts the timer.
+        .motionAnimation(.smooth(duration: 0.35), value: focused.id)
+        // Rotates to the next game every five seconds; picking one restarts the timer. Reduced
+        // motion (or a running game) keeps the focused game still.
         .task(id: focused.id) {
+            guard !reduced else { return }
             do { try await Task.sleep(for: .seconds(5)) } catch { return }
             let games = model.visibleGames
             guard let index = games.firstIndex(where: { $0.id == focused.id }), games.count > 1 else { return }
@@ -93,6 +101,6 @@ struct HomeSpotlight: View {
                 .accessibilityLabel(game.name)
             }
         }
-        .animation(.spring(duration: 0.45, bounce: 0.3), value: focused.id)
+        .motionAnimation(.spring(duration: 0.45, bounce: 0.3), value: focused.id)
     }
 }

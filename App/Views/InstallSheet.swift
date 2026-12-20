@@ -9,6 +9,7 @@ import UniformTypeIdentifiers
 struct InstallSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.motionReduced) private var reduced
     let game: LauncherGame
     @State private var location: URL
     @State private var voices: Set<String> = ["en-us"]
@@ -225,13 +226,13 @@ struct InstallSheet: View {
             .buttonStyle(.mgSecondary)
             .keyboardShortcut(.cancelAction)
         if step != .location {
-            Button("Back") { withAnimation(.snappy) { step = Step(rawValue: step.rawValue - 1) ?? .location } }
+            Button("Back") { withAnimation(reduced ? nil : .snappy) { step = Step(rawValue: step.rawValue - 1) ?? .location } }
                 .buttonStyle(.mgSecondary)
         }
         if step == .review {
             installButton
         } else {
-            Button("Next") { withAnimation(.snappy) { step = Step(rawValue: step.rawValue + 1) ?? .review } }
+            Button("Next") { withAnimation(reduced ? nil : .snappy) { step = Step(rawValue: step.rawValue + 1) ?? .review } }
                 .buttonStyle(.mgPrimary)
                 .keyboardShortcut(.defaultAction)
                 .disabled(step == .voices && voices.isEmpty || step == .location && { if case .failed(_, false) = check { true } else { false } }())

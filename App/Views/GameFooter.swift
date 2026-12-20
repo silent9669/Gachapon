@@ -106,7 +106,7 @@ struct GameFooter: View {
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .animation(.smooth(duration: 0.25), value: action)
+        .motionAnimation(.smooth(duration: 0.25), value: action)
         .confirmationDialog("Continue in parts?", isPresented: $confirmingParts) {
             Button("Continue in Parts") {
                 // Another game may have started meanwhile; approving now would only fail as busy.

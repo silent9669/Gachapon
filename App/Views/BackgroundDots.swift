@@ -23,7 +23,7 @@ struct BackgroundDots: View {
             }
         }
         .opacity(hovered ? 1 : 0)
-        .animation(.easeOut(duration: 0.2), value: hovered)
+        .motionAnimation(.easeOut(duration: 0.2), value: hovered)
         // A generous zone finds the dots before they appear; the shape keeps it hoverable while they're hidden.
         .padding(.horizontal, 40)
         .padding(.vertical, 14)
