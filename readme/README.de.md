@@ -21,7 +21,7 @@
 ## Funktionen
 
 - **Installieren und spielen an einem Ort.** Eine kurze Anleitung installiert jedes Spiel von den offiziellen HoYoverse-Servern; Updates, Reparaturen und Sprachpakete folgen.
-- **Einstellungen pro Spiel.** Grafik (D3DMetal oder DXMT), Bildratenlimit und Extras für jedes Spiel, dazu Spielmodus, Controller und Discord-Status.
+- **Einstellungen pro Spiel, für dich abgestimmt.** Grafik (D3DMetal oder DXMT), Bildratenlimit, Grafik im Spiel und Vollbild für jedes Spiel, dazu Spielmodus, Controller und Discord-Status. „Optimieren“ stellt alles danach ein, wie jedes Spiel auf deinem Mac tatsächlich lief.
 - **Bibliotheken werden verwaltet.** Wine, DXMT und D3DMetal laden und aktualisieren sich selbst, jeweils mit einer Zeile, wofür sie da sind.
 - **Wunsch-, Sprung- und Signalverlauf.** Züge, Pity und 5-Sterne pro Banner, gelesen aus dem Link, den das Spiel speichert.
 - **Codes und Check-in.** Neue Einlösecodes und der tägliche Check-in für jedes Spiel direkt auf der Startseite.

@@ -21,7 +21,7 @@
 ## Fonctionnalités
 
 - **Installer et jouer au même endroit.** Un court guide installe chaque jeu depuis les serveurs officiels de HoYoverse ; mises à jour, réparations et packs de voix suivent.
-- **Réglages par jeu.** Graphismes (D3DMetal ou DXMT), limite d’images et extras pour chaque jeu, plus le mode Jeu, la manette et le statut Discord.
+- **Réglages par jeu, ajustés pour vous.** Graphismes (D3DMetal ou DXMT), limite d’images, graphismes du jeu et plein écran pour chaque jeu, plus le mode Jeu, la manette et le statut Discord. « Optimiser » règle tout d’après la façon dont chaque jeu a vraiment tourné sur votre Mac.
 - **Bibliothèques gérées pour vous.** Wine, DXMT et D3DMetal se téléchargent et se mettent à jour seuls, chacun avec une ligne sur son rôle.
 - **Historique des vœux, sauts et signaux.** Tirages, pity et 5 étoiles par bannière, lus depuis le lien enregistré par le jeu.
 - **Codes et connexion quotidienne.** Les nouveaux codes et la connexion quotidienne de chaque jeu, directement sur l’accueil.

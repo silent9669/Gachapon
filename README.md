@@ -21,7 +21,7 @@
 ## Features
 
 - **Install and play in one place.** A short guide installs each game from HoYoverse's official servers; updates, repairs and voice packs follow.
-- **Settings per game.** Graphics (D3DMetal or DXMT), frame limit and extras for each game, plus Game Mode, controller and Discord status.
+- **Settings per game, tuned for you.** Graphics (D3DMetal or DXMT), frame limit, in-game graphics and fullscreen for each game, plus Game Mode, controller and Discord status. Optimize sets them all from how each game actually ran on your Mac.
 - **Libraries handled for you.** Wine, DXMT and D3DMetal download and update on their own, each with a line on what it does.
 - **Wish, Warp and Signal history.** Pulls, pity and 5-stars per banner, read from the link the game saves.
 - **Codes and check-in.** New redemption codes and daily check-in for each game, right on Home.
