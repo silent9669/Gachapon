@@ -21,7 +21,7 @@
 ## Funktionen
 
 - **Installieren und spielen an einem Ort.** Eine kurze Anleitung installiert jedes Spiel von den offiziellen HoYoverse-Servern; Updates, Reparaturen und Sprachpakete folgen.
-- **Einstellungen pro Spiel.** Grafik (D3DMetal oder DXMT), Bildratenlimit und Extras für jedes Spiel, dazu Spielmodus, Controller und Discord-Status.
+- **Einstellungen pro Spiel, für dich abgestimmt.** Grafik (D3DMetal oder DXMT), Bildratenlimit, Grafik im Spiel und Vollbild für jedes Spiel, dazu Spielmodus, Controller und Discord-Status. „Optimieren“ stellt alles danach ein, wie jedes Spiel auf deinem Mac tatsächlich lief.
 - **Bibliotheken werden verwaltet.** Wine, DXMT und D3DMetal laden und aktualisieren sich selbst, jeweils mit einer Zeile, wofür sie da sind.
 - **Wunsch-, Sprung- und Signalverlauf.** Züge, Pity und 5-Sterne pro Banner, gelesen aus dem Link, den das Spiel speichert.
 - **Codes und Check-in.** Neue Einlösecodes und der tägliche Check-in für jedes Spiel direkt auf der Startseite.
@@ -59,7 +59,7 @@ Gachapon ist inoffiziell und steht in keiner Verbindung zu HoYoverse (COGNOSPHER
 
 ## Danksagung
 
-[Wine](https://www.winehq.org) und CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) von 3Shain · [jadeite](https://codeberg.org/mkrsym1/jadeite) von mkrsym1 · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) von 34736384 (MIT), dessen Methode die Framerate-Freischaltung nutzt · Valves Proton, Quelle des Steam-Shims · dbc-hbin für die Wine-11.20-+-D3DMetal-Builds · an-anime-team und Michael Nelson für die Korrektur des Absturzes in Festlandchina · Apple für D3DMetal und das Game Porting Toolkit zu Apples Bedingungen, die die App dich akzeptieren lässt.
+[Wine](https://www.winehq.org) und CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) von 3Shain · [jadeite](https://codeberg.org/mkrsym1/jadeite) von mkrsym1 · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) von 34736384 (MIT), dessen Methode die Framerate-Freischaltung nutzt · [Collapse Launcher](https://github.com/CollapseLauncher/Collapse) (MIT), dessen dokumentierte Einstellungsformate die Grafik im Spiel nutzt · Valves Proton, Quelle des Steam-Shims · dbc-hbin für die Wine-11.20-+-D3DMetal-Builds · an-anime-team und Michael Nelson für die Korrektur des Absturzes in Festlandchina · Apple für D3DMetal und das Game Porting Toolkit zu Apples Bedingungen, die die App dich akzeptieren lässt.
 
 ## Lizenz
 

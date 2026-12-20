@@ -21,7 +21,7 @@
 ## Возможности
 
 - **Установка и игра в одном месте.** Короткий мастер устанавливает каждую игру с официальных серверов HoYoverse; обновления, восстановление и озвучка — там же.
-- **Настройки для каждой игры.** Графика (D3DMetal или DXMT), ограничение кадров и дополнения для каждой игры, а также игровой режим, контроллер и статус в Discord.
+- **Настройки для каждой игры — под ваш Mac.** Графика (D3DMetal или DXMT), ограничение кадров, графика в игре и полноэкранный режим для каждой игры, а также игровой режим, контроллер и статус в Discord. «Оптимизировать» настраивает всё по тому, как каждая игра реально работала на вашем Mac.
 - **Библиотеки — без хлопот.** Wine, DXMT и D3DMetal скачиваются и обновляются сами, у каждой есть строка о том, зачем она нужна.
 - **История молитв, прыжков и сигналов.** Крутки, гарант и 5★ по баннерам — по ссылке, которую сохраняет игра.
 - **Коды и отметки.** Новые коды обмена и ежедневная отметка для каждой игры прямо на главной.
@@ -59,7 +59,7 @@ Gachapon — неофициальный проект, не связанный с
 
 ## Благодарности
 
-[Wine](https://www.winehq.org) и CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) (3Shain) · [jadeite](https://codeberg.org/mkrsym1/jadeite) (mkrsym1) · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) (34736384, MIT): его метод использует разблокировка частоты кадров · Proton от Valve — источник прослойки Steam · dbc-hbin за сборки Wine 11.20 + D3DMetal · an-anime-team и Michael Nelson за исправление сбоя в материковом Китае · Apple за D3DMetal и Game Porting Toolkit на условиях Apple, которые приложение просит принять.
+[Wine](https://www.winehq.org) и CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) (3Shain) · [jadeite](https://codeberg.org/mkrsym1/jadeite) (mkrsym1) · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) (34736384, MIT): его метод использует разблокировка частоты кадров · [Collapse Launcher](https://github.com/CollapseLauncher/Collapse) (MIT), чьи описанные форматы настроек использует графика в игре · Proton от Valve — источник прослойки Steam · dbc-hbin за сборки Wine 11.20 + D3DMetal · an-anime-team и Michael Nelson за исправление сбоя в материковом Китае · Apple за D3DMetal и Game Porting Toolkit на условиях Apple, которые приложение просит принять.
 
 ## Лицензия
 

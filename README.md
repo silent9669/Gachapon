@@ -21,7 +21,7 @@
 ## Features
 
 - **Install and play in one place.** A short guide installs each game from HoYoverse's official servers; updates, repairs and voice packs follow.
-- **Settings per game.** Graphics (D3DMetal or DXMT), frame limit and extras for each game, plus Game Mode, controller and Discord status.
+- **Settings per game, tuned for you.** Graphics (D3DMetal or DXMT), frame limit, in-game graphics and fullscreen for each game, plus Game Mode, controller and Discord status. Optimize sets them all from how each game actually ran on your Mac.
 - **Libraries handled for you.** Wine, DXMT and D3DMetal download and update on their own, each with a line on what it does.
 - **Wish, Warp and Signal history.** Pulls, pity and 5-stars per banner, read from the link the game saves.
 - **Codes and check-in.** New redemption codes and daily check-in for each game, right on Home.
@@ -59,7 +59,7 @@ Gachapon is unofficial and not affiliated with HoYoverse (COGNOSPHERE) or Apple 
 
 ## Credits
 
-[Wine](https://www.winehq.org) and CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) by 3Shain · [jadeite](https://codeberg.org/mkrsym1/jadeite) by mkrsym1 · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) by 34736384 (MIT), whose method the frame-rate unlock uses · Valve's Proton, source of the Steam shim · dbc-hbin for the Wine 11.20 + D3DMetal builds · an-anime-team and Michael Nelson for the Mainland China crash fix · Apple for D3DMetal and the Game Porting Toolkit, under Apple's terms, which the app asks you to accept.
+[Wine](https://www.winehq.org) and CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) by 3Shain · [jadeite](https://codeberg.org/mkrsym1/jadeite) by mkrsym1 · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) by 34736384 (MIT), whose method the frame-rate unlock uses · [Collapse Launcher](https://github.com/CollapseLauncher/Collapse) (MIT), whose documented settings formats the in-game graphics use · Valve's Proton, source of the Steam shim · dbc-hbin for the Wine 11.20 + D3DMetal builds · an-anime-team and Michael Nelson for the Mainland China crash fix · Apple for D3DMetal and the Game Porting Toolkit, under Apple's terms, which the app asks you to accept.
 
 ## License
 

@@ -21,7 +21,7 @@
 ## 功能
 
 - **安装和游玩一站搞定。**简短的向导从 HoYoverse 官方服务器安装每款游戏；更新、修复和语音包也在这里。
-- **每款游戏单独设置。**为每款游戏设置图形（D3DMetal 或 DXMT）、帧率上限和附加功能，另有游戏模式、手柄和 Discord 状态。
+- **每款游戏单独设置，自动调优。**为每款游戏设置图形（D3DMetal 或 DXMT）、帧率上限、游戏内画质和全屏，另有游戏模式、手柄和 Discord 状态。“优化”会根据每款游戏在你的 Mac 上的实际运行情况一次设好。
 - **依赖库自动管理。**Wine、DXMT 和 D3DMetal 自动下载和更新，每一项都有一句话说明用途。
 - **祈愿、跃迁和调频记录。**根据游戏保存的链接，按卡池显示抽数、保底和五星。
 - **兑换码和签到。**每款游戏的新兑换码和每日签到都在主页。
@@ -59,7 +59,7 @@ Gachapon 是非官方项目，与 HoYoverse（COGNOSPHERE）及 Apple Inc. 无�
 
 ## 致谢
 
-[Wine](https://www.winehq.org) 与 CodeWeavers · 3Shain 的 [DXMT](https://github.com/3Shain/dxmt) · mkrsym1 的 [jadeite](https://codeberg.org/mkrsym1/jadeite) · 34736384 的 [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock)（MIT），帧率解锁采用其方法 · Valve 的 Proton，Steam 垫片的来源 · dbc-hbin 提供的 Wine 11.20 + D3DMetal 构建 · an-anime-team 与 Michael Nelson 对中国大陆崩溃问题的修复 · Apple 的 D3DMetal 和 Game Porting Toolkit，适用 Apple 的条款，应用会请你接受。
+[Wine](https://www.winehq.org) 与 CodeWeavers · 3Shain 的 [DXMT](https://github.com/3Shain/dxmt) · mkrsym1 的 [jadeite](https://codeberg.org/mkrsym1/jadeite) · 34736384 的 [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock)（MIT），帧率解锁采用其方法 · [Collapse Launcher](https://github.com/CollapseLauncher/Collapse)（MIT），游戏内画质使用其公开的设置格式 · Valve 的 Proton，Steam 垫片的来源 · dbc-hbin 提供的 Wine 11.20 + D3DMetal 构建 · an-anime-team 与 Michael Nelson 对中国大陆崩溃问题的修复 · Apple 的 D3DMetal 和 Game Porting Toolkit，适用 Apple 的条款，应用会请你接受。
 
 ## 许可证
 

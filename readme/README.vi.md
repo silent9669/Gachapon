@@ -21,7 +21,7 @@
 ## Tính năng
 
 - **Cài đặt và chơi ở một nơi.** Hướng dẫn ngắn cài từng game từ máy chủ chính thức của HoYoverse; cập nhật, sửa lỗi và gói giọng nói cũng ở đây.
-- **Cài đặt riêng cho từng game.** Đồ họa (D3DMetal hoặc DXMT), giới hạn khung hình và tiện ích cho từng game, cùng Game Mode, tay cầm và trạng thái Discord.
+- **Cài đặt riêng cho từng game, tối ưu cho bạn.** Đồ họa (D3DMetal hoặc DXMT), giới hạn khung hình, đồ họa trong game và toàn màn hình cho từng game, cùng Game Mode, tay cầm và trạng thái Discord. Nút Tối ưu chỉnh tất cả theo cách mỗi game thực sự chạy trên máy Mac của bạn.
 - **Thư viện được lo sẵn.** Wine, DXMT và D3DMetal tự tải và tự cập nhật, mỗi thư viện có một dòng nói nó dùng để làm gì.
 - **Lịch sử Cầu Nguyện, Bước Nhảy và Tín hiệu.** Số lượt quay, pity và 5 sao theo từng banner, đọc từ liên kết game lưu lại.
 - **Mã quà và điểm danh.** Mã đổi thưởng mới và điểm danh hằng ngày cho từng game ngay trên Trang chủ.
@@ -59,7 +59,7 @@ Gachapon là dự án không chính thức, không liên kết với HoYoverse (
 
 ## Ghi công
 
-[Wine](https://www.winehq.org) và CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) của 3Shain · [jadeite](https://codeberg.org/mkrsym1/jadeite) của mkrsym1 · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) của 34736384 (MIT), phương pháp của dự án này được dùng cho tính năng mở khóa tốc độ khung hình · Proton của Valve, nguồn của lớp giả lập Steam · dbc-hbin cho bản dựng Wine 11.20 + D3DMetal · an-anime-team và Michael Nelson cho bản sửa lỗi treo ở Trung Quốc đại lục · Apple cho D3DMetal và Game Porting Toolkit, theo điều khoản của Apple mà ứng dụng yêu cầu bạn chấp nhận.
+[Wine](https://www.winehq.org) và CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) của 3Shain · [jadeite](https://codeberg.org/mkrsym1/jadeite) của mkrsym1 · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) của 34736384 (MIT), phương pháp của dự án này được dùng cho tính năng mở khóa tốc độ khung hình · [Collapse Launcher](https://github.com/CollapseLauncher/Collapse) (MIT), có định dạng cài đặt mà tính năng đồ họa trong game sử dụng · Proton của Valve, nguồn của lớp giả lập Steam · dbc-hbin cho bản dựng Wine 11.20 + D3DMetal · an-anime-team và Michael Nelson cho bản sửa lỗi treo ở Trung Quốc đại lục · Apple cho D3DMetal và Game Porting Toolkit, theo điều khoản của Apple mà ứng dụng yêu cầu bạn chấp nhận.
 
 ## Giấy phép
 
