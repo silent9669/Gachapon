@@ -41,6 +41,13 @@ import RuntimeManager
         #expect(defaults.string(forKey: "region") == Region.mainlandChina.rawValue)
     }
 
+    @Test func honkaiImpactUsesJadeiteNotTheSteamShim() {
+        let model = model()
+        #expect(DependencyUsers.games("component-jadeite", model: model).map(\.id) == ["starrail", "honkai"])
+        #expect(!DependencyUsers.games("component-steamShim", model: model).contains { $0.id == "honkai" })
+        #expect(!DependencyUsers.games("component-crypt32Fix", model: model).contains { $0.id == "honkai" })
+    }
+
     @Test func visibleGamesHaveEditionNamesOrderAndSharedTints() throws {
         let model = model()
         #expect(LauncherGame.all.map(\.id) == GameDefinition.all.map(\.id))
