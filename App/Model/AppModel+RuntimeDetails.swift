@@ -43,6 +43,10 @@ import RuntimeManager
             setupAfterRuntimeUpdates = nil
             installRecommended(for: game)
         }
+        if runtimeCatalogMutationID == nil, pendingRuntimeUpdates.isEmpty, let games = setUpAfterRuntimeUpdates {
+            setUpAfterRuntimeUpdates = nil
+            setUpRuntimes(for: games)
+        }
     }
 
     /// What a dependency row installs: the bundle's components, or the component itself.

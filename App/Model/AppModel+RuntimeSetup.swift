@@ -167,12 +167,12 @@ enum RuntimeSetupItemState {
         }
     }
 
-    /// True while at least one visible game still needs a recommended setup.
-    var canSetUpAll: Bool { visibleGames.contains { runtimeSetupPlan(for: $0.id) != nil } }
-
     /// Queues every visible game with a plan and starts the first. A failure stops the queue.
-    func setUpAllRuntimes() {
-        setUpAllQueue = visibleGames.map(\.id).filter { runtimeSetupPlan(for: $0) != nil }
+    func setUpAllRuntimes() { setUpRuntimes(for: visibleGames.map(\.id)) }
+
+    /// Queues these games when they have a plan, in order, and starts the first.
+    func setUpRuntimes(for games: [String]) {
+        setUpAllQueue = games.filter { runtimeSetupPlan(for: $0) != nil }
         advanceSetUpAll()
     }
 

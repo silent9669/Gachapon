@@ -43,6 +43,10 @@ public struct GameDefinition: Sendable, Hashable, Identifiable {
         case .petitPlanet: "PetitPlanet.exe"
         }
     }
+    /// The game's own settings in the Windows registry: Unity's company and product names.
+    public var registryKey: String {
+        "HKCU\\Software\\\(family == .starrail && region == .global ? "Cognosphere" : "miHoYo")\\\(unityLogProductName)"
+    }
     public var dataDirectoryName: String { String(executableName.dropLast(4)) + "_Data" }
     /// Folder names are edition identities, independent of the interface language.
     public var defaultInstallDirectoryName: String {

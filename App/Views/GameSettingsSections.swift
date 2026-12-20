@@ -55,6 +55,15 @@ struct GameSettingsSections: View {
         )
     }
 
+    static func name(of level: GameGraphicsLevel) -> String {
+        switch level {
+        case .lowest: String(localized: "Lowest", comment: "In-game graphics quality level")
+        case .low: String(localized: "Low", comment: "In-game graphics quality level")
+        case .medium: String(localized: "Medium", comment: "In-game graphics quality level")
+        case .high: String(localized: "High", comment: "In-game graphics quality level")
+        }
+    }
+
     private static func name(of display: String) -> String {
         display.isEmpty ? String(localized: "Unnamed Display") : display
     }
@@ -260,6 +269,45 @@ struct GameSettingsSections: View {
                     }
                     .labelsHidden()
                     .fixedSize()
+                }
+            }
+            if let kind = LaunchResolver.gameGraphicsSettings(game.id) {
+                if kind != .screenOnly {
+                    PanelRow(height: 28) {
+                        cell("In-game graphics", settings.wrappedValue.gameGraphics.map { $0 == .high ? .heavy : $0 == .medium ? .moderate : .light } ?? .light)
+                    } control: {
+                        Picker("In-game graphics", selection: settings.gameGraphics) {
+                            Text("Game's own").tag(GameGraphicsLevel?.none)
+                            ForEach(GameGraphicsLevel.allCases, id: \.self) { Text(Self.name(of: $0)).tag(GameGraphicsLevel?.some($0)) }
+                        }
+                        .labelsHidden()
+                        .fixedSize()
+                    }
+                }
+                PanelRow(height: 28) {
+                    Text("Fullscreen")
+                } control: {
+                    Picker("Fullscreen", selection: settings.fullscreen) {
+                        Text("Game's own").tag(Bool?.none)
+                        Text("On").tag(Bool?.some(true))
+                        Text("Off").tag(Bool?.some(false))
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                }
+                if settings.wrappedValue.gameGraphics != nil || settings.wrappedValue.fullscreen != nil {
+                    PanelRow(height: 28) {
+                        Spacer()
+                    } control: {
+                        // The game's saved values come back the next time it starts.
+                        Button("Restore In-Game Settings") {
+                            var value = settings.wrappedValue
+                            value.gameGraphics = nil; value.fullscreen = nil
+                            settings.wrappedValue = value
+                        }
+                        .buttonStyle(.mgQuiet)
+                        .controlSize(.small)
+                    }
                 }
             }
             perGameToggle

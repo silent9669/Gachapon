@@ -119,7 +119,7 @@ struct RuntimeSetupSheet: View {
         .onAppear { if advice == nil { advice = model.setupAdvice(for: game.id, mac: mac) } }
     }
 
-    private static func describe(_ change: GameSetupAdvice.Change) -> (LocalizedStringKey, String, String) {
+    static func describe(_ change: GameSetupAdvice.Change) -> (LocalizedStringKey, String, String) {
         let limit = { (value: Int?) in value.map { $0.formatted() } ?? String(localized: "Off") }
         let onOff = { (value: Bool) in value ? String(localized: "On") : String(localized: "Off") }
         switch change {
@@ -127,14 +127,20 @@ struct RuntimeSetupSheet: View {
         case .frameLimit(let from, let to): return ("Frame limit", limit(from), limit(to))
         case .retina(let from, let to): return ("Retina resolution", onOff(from), onOff(to))
         case .unlock(let from, let to): return ("Unlock frame rate", onOff(from), onOff(to))
+        case .gameGraphics(let from, let to):
+            let level = { (value: GameGraphicsLevel?) in value.map(GameSettingsSections.name(of:)) ?? String(localized: "Game's own") }
+            return ("In-game graphics", level(from), level(to))
+        case .fullscreen(let from, let to):
+            let mode = { (value: Bool?) in value.map(onOff) ?? String(localized: "Game's own") }
+            return ("Fullscreen", mode(from), mode(to))
         }
     }
 
-    private static func change(_ from: String, _ to: String) -> String {
+    static func change(_ from: String, _ to: String) -> String {
         String(localized: "\(from) → \(to)", comment: "A setting's current and recommended value")
     }
 
-    private static func name(_ setup: GraphicsSetup) -> String {
+    static func name(_ setup: GraphicsSetup) -> String {
         switch (setup.backend, setup.directX12) {
         case (.d3dmetal, true): String(localized: "D3DMetal DX12", comment: "Graphics backend name with ZZZ's DirectX 12 renderer")
         case (.d3dmetal, false): String(localized: "D3DMetal", comment: "Graphics backend name; usually not translated")

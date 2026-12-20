@@ -13,6 +13,17 @@ struct PerformanceSample: Codable, Equatable, Sendable {
     let gpuMilliseconds: Double
     /// Zenless Zone Zero's DirectX 12 renderer on D3DMetal; absent in samples saved before it was recorded.
     var directX12: Bool? = nil
+    /// The frame rate the session was held to (nil: the game's own limit); absent in older samples.
+    var frameLimit: Int? = nil
+    /// The game's own graphics level Gachapon set (`GameGraphicsLevel`), nil when the game kept its own.
+    var graphicsLevel: String? = nil
+
+    /// Whether the session ran at its limit, so the setup could have gone faster. Without a limit
+    /// from Gachapon, a session near 60 most likely ran at the game's own.
+    var capped: Bool {
+        let limit = Double(frameLimit ?? 60)
+        return fps >= 0.9 * limit && (frameLimit != nil || fps <= 1.05 * limit)
+    }
 }
 
 /// Measures a finished session with `metalperftrace`, which reads frame timing the system already
@@ -30,7 +41,8 @@ enum GamePerformance {
 
     /// The game's busiest Metal layer in an `overview --json` report. Frames shown on glass and
     /// frames macOS skipped (a covered window) both count, so FPS is what the game rendered.
-    static func sample(from json: Data, game: String, backend: String, directX12: Bool = false, date: Date) -> PerformanceSample? {
+    static func sample(from json: Data, game: String, backend: String, directX12: Bool = false, frameLimit: Int? = nil,
+        graphicsLevel: String? = nil, date: Date) -> PerformanceSample? {
         guard let processes = try? JSONSerialization.jsonObject(with: json) as? [[String: Any]] else { return nil }
         var best: (frames: Double, active: Double, gpu: Double, gpuCount: Double)?
         for process in processes {
@@ -49,7 +61,7 @@ enum GamePerformance {
         }
         guard let best, best.active >= 30, best.gpuCount > 0 else { return nil }
         return PerformanceSample(game: game, backend: backend, date: date, seconds: best.active,
-            fps: best.frames / best.active, gpuMilliseconds: best.gpu / best.gpuCount, directX12: directX12)
+            fps: best.frames / best.active, gpuMilliseconds: best.gpu / best.gpuCount, directX12: directX12, frameLimit: frameLimit, graphicsLevel: graphicsLevel)
     }
 
     /// Collects the range into a private temporary folder, summarizes Wine's processes and removes the trace.

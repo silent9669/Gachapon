@@ -829,3 +829,41 @@ private func frameRateFPS(_ arguments: [String]) -> Int? {
     if data.last == 0 { data.removeLast() }
     return (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["FPS"] as? Int
 }
+
+extension LaunchPreparationTests {
+    @Test func gameSettingsAreBackedUpOnceAndRestored() async throws {
+        try await BlockingIO.run {
+            let temp = try TempDir(), fixture = try await PreparationFixture(root: temp.url)
+            let key = "HKCU\\Software\\miHoYo\\ZenlessZoneZero"
+            let stored = Mutex(3)
+            let runner = FakeProcessRunner { call in
+                if call.arguments == ["reg", "query", key] {
+                    return ProcessResult(exitCode: 0, stdout: Data("    Screenmanager Fullscreen mode_h3630240806    REG_DWORD    0x\(stored.withLock { $0 })\n".utf8), stderr: Data())
+                }
+                if call.arguments.prefix(3) == ["reg", "add", key], let value = call.arguments.last(where: { Int($0) != nil }).flatMap(Int.init) {
+                    stored.withLock { $0 = value }
+                }
+                return preparationSuccess()
+            }
+            let backup = try SafeRelativePath("Prefixes/genshin-dxmt/.macgacha-game-settings.json")
+            func prepare(_ fullscreen: Bool?) async throws {
+                try await fixture.preparer(runner).ensure(prefix: fixture.prefix, wineBinary: fixture.wine,
+                    request: PreparationRequest(retina: false, steamShim: nil, dxmtExtras: [], nvidiaKeys: false,
+                        gameGraphics: GameGraphicsRequest(registryKey: key, settings: .screenOnly, level: nil, fullscreen: fullscreen)))
+            }
+            try await prepare(true)
+            let saved = try fixture.fs.itemType(at: backup)
+            #expect(stored.withLock { $0 } == 1 && saved != nil)
+            try await prepare(nil)
+            let removed = try fixture.fs.itemType(at: backup)
+            #expect(stored.withLock { $0 } == 3 && removed == nil)
+            #expect(runner.invocations.last?.arguments == ["-w"])
+            // Nothing set and nothing saved: the game's key isn't even read.
+            let quiet = FakeProcessRunner()
+            try await fixture.preparer(quiet).ensure(prefix: fixture.prefix, wineBinary: fixture.wine,
+                request: PreparationRequest(retina: false, steamShim: nil, dxmtExtras: [], nvidiaKeys: false,
+                    gameGraphics: GameGraphicsRequest(registryKey: key, settings: .screenOnly, level: nil, fullscreen: nil)))
+            #expect(!quiet.invocations.contains { $0.arguments.contains(key) })
+        }
+    }
+}
