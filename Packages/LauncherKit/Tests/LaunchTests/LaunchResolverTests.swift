@@ -34,7 +34,19 @@ private func resolve(_ game: String, settings: LaunchSettings? = nil, components
     #expect(value.copyIfPresent.first?.source.description == "HoYoKProtect.sys")
     #expect(value.copyIfPresent.first?.toSystem32 == "HoYoKProtect.sys")
     #expect(value.requiredComponents == [.steamShim])
-    #expect(value.preparation == PreparationRequest(retina: false, steamShim: roots[.steamShim], dxmtExtras: [], nvidiaKeys: false, windowsVersion: .win11))
+    #expect(value.preparation == PreparationRequest(retina: false, steamShim: roots[.steamShim], dxmtExtras: [], nvidiaKeys: false, windowsVersion: .win11,
+        gameGraphics: GameGraphicsRequest(registryKey: "HKCU\\Software\\miHoYo\\Genshin Impact", settings: .genshin, level: nil, fullscreen: nil)))
+}
+
+@Test func gameSettingsFollowEachGamesOwnKey() throws {
+    var settings = LaunchSettings.defaults(for: "starrail"); settings.gameGraphics = .low; settings.fullscreen = true
+    #expect(LaunchResolver.gameGraphicsRequest("starrail", settings: settings) == GameGraphicsRequest(
+        registryKey: "HKCU\\Software\\Cognosphere\\Star Rail", settings: .starRail, level: .low, fullscreen: true))
+    // Games without known graphics settings only get the screen values.
+    #expect(LaunchResolver.gameGraphicsRequest("zzz-cn", settings: settings) == GameGraphicsRequest(
+        registryKey: "HKCU\\Software\\miHoYo\\绝区零", settings: .screenOnly, level: nil, fullscreen: true))
+    let data = try JSONEncoder().encode(settings)
+    #expect(try JSONDecoder().decode(LaunchSettings.self, from: data) == settings)
 }
 
 @Test(arguments: ["genshin", "starrail", "zzz"], [RuntimeBackend.dxmt, .d3dmetal]) func metalHUDIsOptIn(game: String, backend: RuntimeBackend) throws {

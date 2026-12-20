@@ -178,8 +178,25 @@ public enum LaunchResolver {
                 starRailFrameRate: offersStarRailUnlock(recipe.game) ? (settings.unlockFPS ? .unlock120 : .restore) : nil,
                 starRailRegion: starRail ? (GameDefinition.find(recipe.game)?.region ?? .global) : .global,
                 windowsVersion: [GameFamily.genshin, .zzz, .petitPlanet].contains(GameDefinition.find(recipe.game)?.family ?? .starrail) ? .win11 : nil,
-                dualSenseAsXInput: dualSenseAsXInput),
+                dualSenseAsXInput: dualSenseAsXInput, gameGraphics: gameGraphicsRequest(recipe.game, settings: settings)),
             requiredComponents: requiredComponents, componentCopies: componentCopies, displayFallback: displayFallback, fpsInjector: fpsInjector)
+    }
+
+    /// Which of the game's own settings Gachapon can set: graphics for Genshin and Star Rail,
+    /// fullscreen for every game.
+    public static func gameGraphicsSettings(_ game: String) -> GameGraphicsRequest.Settings? {
+        switch GameDefinition.find(game)?.family {
+        case .genshin: .genshin
+        case .starrail: .starRail
+        case nil: nil
+        default: .screenOnly
+        }
+    }
+
+    package static func gameGraphicsRequest(_ game: String, settings: LaunchSettings) -> GameGraphicsRequest? {
+        guard let kind = gameGraphicsSettings(game), let definition = GameDefinition.find(game) else { return nil }
+        return GameGraphicsRequest(registryKey: definition.registryKey, settings: kind,
+            level: kind == .screenOnly ? nil : settings.gameGraphics, fullscreen: settings.fullscreen)
     }
 
     private static func requiredRoot(_ kind: ComponentKind, in roots: [ComponentKind: URL]) throws -> URL {

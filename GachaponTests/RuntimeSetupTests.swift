@@ -380,7 +380,16 @@ import Launch
         #expect(model.setUpAllQueue == expected)
         // Exactly the first queued game owns work; the rest wait for the slot.
         #expect(model.runtimeSetupChains.count + model.runtimeSetupRosettaChecks.count <= 1)
-        #expect(model.canSetUpAll)
+    }
+
+    @Test func optimizeSavesTheAdviceAndSetsUpEveryGame() async throws {
+        let (model, _, _) = try fixture("genshin")
+        let game = try #require(model.visibleGames.first { $0.id == "genshin" })
+        var settings = model.launchSettings(for: "genshin"); settings.frameLimit = 30
+        model.applyOptimization([(game, GameSetupAdvice(settings: settings, changes: [.frameLimit(from: 60, to: 30)]))])
+        #expect(model.launchSettings(for: "genshin").frameLimit == 30)
+        // Only the optimized games are set up, never games that aren't installed.
+        #expect(model.setUpAfterRuntimeUpdates == ["genshin"] || model.setUpAllQueue == (model.runtimeSetupPlan(for: "genshin") == nil ? [] : ["genshin"]))
     }
 
     @Test func setUpAllCancelStopsTheQueue() async throws {

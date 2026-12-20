@@ -123,6 +123,10 @@ public struct LaunchPreparation: Sendable {
             // same policy in this game/bundle's prefix, not in the runtime.
             try await run(binary, ["reg", "add", "HKCU\\Software\\Wine\\DllOverrides", "/v", "crypt32", "/t", "REG_SZ", "/d", "native,builtin", "/f"], environment)
         }
+        if let graphics = request.gameGraphics {
+            try await applyGameGraphics(graphics, fs: fs, backupPath: SafeRelativePath("\(path)/.macgacha-game-settings.json"),
+                binary: binary, environment: environment)
+        }
         let frameRate = try await applyStarRailFrameRate(request, binary: binary, environment: environment)
         // reg.exe success only acknowledges wineserver's in-memory state. Wait
         // for the server to save it, then flush the files and directory before
@@ -149,6 +153,37 @@ public struct LaunchPreparation: Sendable {
             try PrefixManager.writeMarker(marker, fs: fs, to: markerPath, pending: SafeRelativePath("\(path)/.macgacha-prefix.pending"))
         }
         return PreparationOutcome(starRailFrameRate: frameRate)
+    }
+
+    /// The game's own graphics and screen values. Unreadable or absent values leave the game's
+    /// settings alone and never stop the launch; the backup is saved before any value changes.
+    private func applyGameGraphics(_ request: GameGraphicsRequest, fs: ContainedFileSystem, backupPath: SafeRelativePath,
+        binary: URL, environment: [String: String]) async throws {
+        do {
+            let saved = try fs.itemType(at: backupPath) == nil ? nil : try fs.readFile(at: backupPath, maxBytes: GameGraphics.maximumPayloadBytes)
+            let backup = saved.flatMap { try? JSONSerialization.jsonObject(with: $0) as? GameGraphics.Backup } ?? [:]
+            if request.level == nil && request.fullscreen == nil && backup.isEmpty { return }
+            let query = try await runner.run(binary, arguments: ["reg", "query", request.registryKey], environment: environment,
+                currentDirectory: nil, timeout: .seconds(10), timeoutWait: timeoutWait)
+            try Task.checkCancellation()
+            guard query.exitCode == 0, query.stdout.count <= GameGraphics.maximumPayloadBytes * 4 else { return }
+            let plan = GameGraphics.plan(request, values: GameGraphics.parseQuery(String(decoding: query.stdout, as: UTF8.self)), backup: backup)
+            if !NSDictionary(dictionary: plan.backup).isEqual(to: backup) {
+                if plan.backup.isEmpty { try fs.removeItem(at: backupPath) }
+                else { try fs.writeAtomically(try JSONSerialization.data(withJSONObject: plan.backup, options: .sortedKeys), to: backupPath) }
+            }
+            for write in plan.writes {
+                let (type, data) = switch write.value {
+                case .binary(let payload): ("REG_BINARY", GameGraphics.encodeHex(payload))
+                case .dword(let number): ("REG_DWORD", String(number))
+                }
+                _ = try await runner.run(binary, arguments: ["reg", "add", request.registryKey, "/v", write.name, "/t", type, "/d", data, "/f"],
+                    environment: environment, currentDirectory: nil, timeout: .seconds(10), timeoutWait: timeoutWait)
+                try Task.checkCancellation()
+            }
+        } catch {
+            if Task.isCancelled || error is CancellationError || (error as? LauncherError) == .cancelled { throw LauncherError.cancelled }
+        }
     }
 
     private func applyStarRailFrameRate(_ request: PreparationRequest, binary: URL,

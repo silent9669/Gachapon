@@ -18,6 +18,10 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
     public var metalHUD: Bool
     /// Runs the game from a helper Discord detects as the verified game (quests count), without Game Mode. Off by default.
     public var discordDetection: Bool
+    /// The game's own graphics quality, set at each launch; nil keeps (or restores) the game's own.
+    public var gameGraphics: GameGraphicsLevel?
+    /// The game's own fullscreen mode, set at each launch; nil keeps (or restores) the game's own.
+    public var fullscreen: Bool?
 
     public init(backend: RuntimeBackend, retina: Bool, frameLimit: Int?, directX12: Bool, compatibilityPatches: Bool, display: DisplayChoice? = nil,
         unlockFPS: Bool = false, unlockTarget: Int = 120, surroundSound: Bool = false, metalHUD: Bool = false, discordDetection: Bool = false) {
@@ -32,7 +36,7 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
             directX12: GameDefinition.find(game)?.family == .zzz, compatibilityPatches: true)
     }
 
-    private enum CodingKeys: CodingKey { case backend, retina, frameLimit, directX12, compatibilityPatches, display, unlockFPS, unlockTarget, surroundSound, metalHUD, discordDetection }
+    private enum CodingKeys: CodingKey { case backend, retina, frameLimit, directX12, compatibilityPatches, display, unlockFPS, unlockTarget, surroundSound, metalHUD, discordDetection, gameGraphics, fullscreen }
     // The store supplies the game so absent fields get that game's defaults.
     // A standalone decoder uses the shared defaults (60 FPS, DirectX 12 off).
     static let gameKey = CodingUserInfoKey(rawValue: "Gachapon.launchSettings.game")!
@@ -50,6 +54,8 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
         unlockTarget = try c.decodeIfPresent(Int.self, forKey: .unlockTarget) ?? defaults.unlockTarget
         metalHUD = try c.decodeIfPresent(Bool.self, forKey: .metalHUD) ?? false
         discordDetection = try c.decodeIfPresent(Bool.self, forKey: .discordDetection) ?? false
+        gameGraphics = try c.decodeIfPresent(GameGraphicsLevel.self, forKey: .gameGraphics)
+        fullscreen = try c.decodeIfPresent(Bool.self, forKey: .fullscreen)
         try validate(for: decoder.userInfo[Self.gameKey] as? String)
     }
 
@@ -64,6 +70,8 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
         try c.encode(unlockFPS, forKey: .unlockFPS); try c.encode(unlockTarget, forKey: .unlockTarget)
         try c.encode(metalHUD, forKey: .metalHUD)
         try c.encode(discordDetection, forKey: .discordDetection)
+        try c.encodeIfPresent(gameGraphics, forKey: .gameGraphics)
+        try c.encodeIfPresent(fullscreen, forKey: .fullscreen)
     }
 
     public func validate(for game: String? = nil) throws {

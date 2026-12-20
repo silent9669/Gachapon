@@ -51,6 +51,7 @@ private struct PerGameCard: View {
     @Environment(AppModel.self) private var model
     let setUp: (String) -> Void
     @State private var editing: LauncherGame?
+    @State private var optimizing = false
 
     private func summary(_ game: LauncherGame, _ settings: LaunchSettings) -> String {
         var parts = [settings.backend == .d3dmetal ? "D3DMetal" : "DXMT"]
@@ -89,13 +90,17 @@ private struct PerGameCard: View {
             .frame(maxHeight: .infinity)
         }
         .overlay(alignment: .topTrailing) {
-            if model.canSetUpAll {
-                Button("Set Up All") { model.setUpAllRuntimes() }
+            if model.visibleGames.contains(where: { model.gameRecord($0.id) != nil }) {
+                Button("Optimize", systemImage: "wand.and.sparkles") { optimizing = true }
                     .buttonStyle(.glassProminent)
                     .controlSize(.small)
                     .padding(14)
             }
         }
+        .sheet(isPresented: $optimizing) { OptimizeSheet() }
+        #if DEBUG
+        .task { if UserDefaults.standard.string(forKey: "GachaponDebugSheet") == "optimize" { optimizing = true } }
+        #endif
         .sheet(item: $editing) { game in
             VStack(alignment: .trailing, spacing: 12) {
                 GameSettingsSections(game: game)

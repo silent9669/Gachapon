@@ -20,15 +20,18 @@ public struct PreparationRequest: Equatable, Sendable {
     public let starRailRegion: Region
     /// Expose DualSense pads as XInput instead of native hidraw devices.
     public let dualSenseAsXInput: Bool
+    /// The game's own graphics and screen settings; nil leaves the prefix's game key untouched.
+    public let gameGraphics: GameGraphicsRequest?
 
     public init(retina: Bool, steamShim: URL?, dxmtExtras: [String], nvidiaKeys: Bool, crypt32Native: Bool = false,
         starRailFrameRate: StarRailFrameRate? = nil, starRailRegion: Region = .global, windowsVersion: WineWindowsVersion? = nil,
-        dualSenseAsXInput: Bool = false) {
+        dualSenseAsXInput: Bool = false, gameGraphics: GameGraphicsRequest? = nil) {
         self.windowsVersion = windowsVersion
         self.retina = retina; self.steamShim = steamShim
         self.dxmtExtras = dxmtExtras; self.nvidiaKeys = nvidiaKeys
         self.crypt32Native = crypt32Native
         self.starRailFrameRate = starRailFrameRate; self.starRailRegion = starRailRegion
         self.dualSenseAsXInput = dualSenseAsXInput
+        self.gameGraphics = gameGraphics
     }
 }
