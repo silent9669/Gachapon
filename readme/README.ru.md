@@ -59,7 +59,7 @@ Gachapon — неофициальный проект, не связанный с
 
 ## Благодарности
 
-[Wine](https://www.winehq.org) и CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) (3Shain) · [jadeite](https://codeberg.org/mkrsym1/jadeite) (mkrsym1) · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) (34736384, MIT): его метод использует разблокировка частоты кадров · Proton от Valve — источник прослойки Steam · dbc-hbin за сборки Wine 11.20 + D3DMetal · an-anime-team и Michael Nelson за исправление сбоя в материковом Китае · Apple за D3DMetal и Game Porting Toolkit на условиях Apple, которые приложение просит принять.
+[Wine](https://www.winehq.org) и CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) (3Shain) · [jadeite](https://codeberg.org/mkrsym1/jadeite) (mkrsym1) · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) (34736384, MIT): его метод использует разблокировка частоты кадров · [Collapse Launcher](https://github.com/CollapseLauncher/Collapse) (MIT), чьи описанные форматы настроек использует графика в игре · Proton от Valve — источник прослойки Steam · dbc-hbin за сборки Wine 11.20 + D3DMetal · an-anime-team и Michael Nelson за исправление сбоя в материковом Китае · Apple за D3DMetal и Game Porting Toolkit на условиях Apple, которые приложение просит принять.
 
 ## Лицензия
 

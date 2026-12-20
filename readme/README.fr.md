@@ -59,7 +59,7 @@ Gachapon est non officiel et sans lien avec HoYoverse (COGNOSPHERE) ni Apple Inc
 
 ## Remerciements
 
-[Wine](https://www.winehq.org) et CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) de 3Shain · [jadeite](https://codeberg.org/mkrsym1/jadeite) de mkrsym1 · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) de 34736384 (MIT), dont le déblocage reprend la méthode · Proton de Valve, source de la couche Steam · dbc-hbin pour les builds Wine 11.20 + D3DMetal · an-anime-team et Michael Nelson pour la correction du plantage en Chine continentale · Apple pour D3DMetal et le Game Porting Toolkit, selon les conditions d'Apple que l'app vous demande d'accepter.
+[Wine](https://www.winehq.org) et CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) de 3Shain · [jadeite](https://codeberg.org/mkrsym1/jadeite) de mkrsym1 · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) de 34736384 (MIT), dont le déblocage reprend la méthode · [Collapse Launcher](https://github.com/CollapseLauncher/Collapse) (MIT), dont les formats de réglages documentés servent aux graphismes du jeu · Proton de Valve, source de la couche Steam · dbc-hbin pour les builds Wine 11.20 + D3DMetal · an-anime-team et Michael Nelson pour la correction du plantage en Chine continentale · Apple pour D3DMetal et le Game Porting Toolkit, selon les conditions d'Apple que l'app vous demande d'accepter.
 
 ## Licence
 

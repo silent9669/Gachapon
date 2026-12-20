@@ -59,7 +59,7 @@ Gachapon は非公式のプロジェクトで、HoYoverse（COGNOSPHERE）およ
 
 ## 謝辞
 
-[Wine](https://www.winehq.org) と CodeWeavers · 3Shain の [DXMT](https://github.com/3Shain/dxmt) · mkrsym1 の [jadeite](https://codeberg.org/mkrsym1/jadeite) · 34736384 の [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock)（MIT）：フレームレート解除はその手法を使っています · Steam シムの元になった Valve の Proton · Wine 11.20 + D3DMetal ビルドを提供した dbc-hbin · 中国本土でのクラッシュ修正の an-anime-team と Michael Nelson · D3DMetal と Game Porting Toolkit の Apple（Apple の条件が適用され、アプリが同意を求めます）。
+[Wine](https://www.winehq.org) と CodeWeavers · 3Shain の [DXMT](https://github.com/3Shain/dxmt) · mkrsym1 の [jadeite](https://codeberg.org/mkrsym1/jadeite) · 34736384 の [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock)（MIT）：フレームレート解除はその手法を使っています · [Collapse Launcher](https://github.com/CollapseLauncher/Collapse)（MIT）。ゲーム内グラフィックはその公開された設定形式を使っています · Steam シムの元になった Valve の Proton · Wine 11.20 + D3DMetal ビルドを提供した dbc-hbin · 中国本土でのクラッシュ修正の an-anime-team と Michael Nelson · D3DMetal と Game Porting Toolkit の Apple（Apple の条件が適用され、アプリが同意を求めます）。
 
 ## ライセンス
 

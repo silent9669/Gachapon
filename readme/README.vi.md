@@ -59,7 +59,7 @@ Gachapon là dự án không chính thức, không liên kết với HoYoverse (
 
 ## Ghi công
 
-[Wine](https://www.winehq.org) và CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) của 3Shain · [jadeite](https://codeberg.org/mkrsym1/jadeite) của mkrsym1 · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) của 34736384 (MIT), phương pháp của dự án này được dùng cho tính năng mở khóa tốc độ khung hình · Proton của Valve, nguồn của lớp giả lập Steam · dbc-hbin cho bản dựng Wine 11.20 + D3DMetal · an-anime-team và Michael Nelson cho bản sửa lỗi treo ở Trung Quốc đại lục · Apple cho D3DMetal và Game Porting Toolkit, theo điều khoản của Apple mà ứng dụng yêu cầu bạn chấp nhận.
+[Wine](https://www.winehq.org) và CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) của 3Shain · [jadeite](https://codeberg.org/mkrsym1/jadeite) của mkrsym1 · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) của 34736384 (MIT), phương pháp của dự án này được dùng cho tính năng mở khóa tốc độ khung hình · [Collapse Launcher](https://github.com/CollapseLauncher/Collapse) (MIT), có định dạng cài đặt mà tính năng đồ họa trong game sử dụng · Proton của Valve, nguồn của lớp giả lập Steam · dbc-hbin cho bản dựng Wine 11.20 + D3DMetal · an-anime-team và Michael Nelson cho bản sửa lỗi treo ở Trung Quốc đại lục · Apple cho D3DMetal và Game Porting Toolkit, theo điều khoản của Apple mà ứng dụng yêu cầu bạn chấp nhận.
 
 ## Giấy phép
 
