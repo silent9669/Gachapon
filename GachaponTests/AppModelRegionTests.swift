@@ -41,12 +41,19 @@ import RuntimeManager
         #expect(defaults.string(forKey: "region") == Region.mainlandChina.rawValue)
     }
 
+    @Test func honkaiImpactUsesJadeiteNotTheSteamShim() {
+        let model = model()
+        #expect(DependencyUsers.games("component-jadeite", model: model).map(\.id) == ["starrail", "honkai"])
+        #expect(!DependencyUsers.games("component-steamShim", model: model).contains { $0.id == "honkai" })
+        #expect(!DependencyUsers.games("component-crypt32Fix", model: model).contains { $0.id == "honkai" })
+    }
+
     @Test func visibleGamesHaveEditionNamesOrderAndSharedTints() throws {
         let model = model()
         #expect(LauncherGame.all.map(\.id) == GameDefinition.all.map(\.id))
-        #expect(model.visibleGames.map(\.id) == ["genshin", "starrail", "zzz", "petitplanet"])
+        #expect(model.visibleGames.map(\.id) == ["genshin", "starrail", "zzz", "petitplanet", "honkai"])
         model.region = .mainlandChina
-        #expect(model.visibleGames.map(\.id) == ["genshin-cn", "starrail-cn", "zzz-cn", "petitplanet-cn"])
+        #expect(model.visibleGames.map(\.id) == ["genshin-cn", "starrail-cn", "zzz-cn", "petitplanet-cn", "honkai-cn"])
         #expect(model.visibleGames.allSatisfy { $0.region == .mainlandChina })
         for (global, cn) in zip(LauncherGame.games(in: .global), model.visibleGames) {
             #expect(global.tint == cn.tint && global.deepTint == cn.deepTint)
@@ -123,7 +130,7 @@ import RuntimeManager
         #expect(model.games["starrail-cn"]?.status == .installed(tag: "1.0"))
         model.region = .global
         await model.regionLoadTasks[.global]?.value
-        #expect(await services.statusReads.count == 8)
+        #expect(await services.statusReads.count == 10)
     }
 
     @Test func artLoadsBothCachesButRefreshesOnlySelectedRegionAndKeepsBoth() async {

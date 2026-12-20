@@ -291,10 +291,10 @@ private struct DependencyGroupRow: View {
             switch familyID {
             case "bundle-dxmt": return model.launchSettings(for: game.id).backend == .dxmt
             case "bundle-d3dmetal": return model.launchSettings(for: game.id).backend == .d3dmetal
-            case "component-jadeite": return family == .starrail
+            case "component-jadeite": return family == .starrail || family == .honkaiImpact
             case "component-genshinFps": return family == .genshin
             case "component-surroundAudio": return family == .genshin
-            case "component-steamShim", "component-crypt32Fix": return family != .starrail
+            case "component-steamShim", "component-crypt32Fix": return family != .starrail && family != .honkaiImpact
             default: return false
             }
         }
@@ -722,7 +722,7 @@ private struct DependencyIcon: View {
         case "bundle-dxmt", "component-dxmt": "DirectX 11 on Metal, open source"
         case "bundle-d3dmetal", "component-d3dmetal": "Apple's DirectX on Metal, fastest"
         case "component-wine": "Runs the Windows games"
-        case "component-jadeite": "Starts Star Rail under Wine"
+        case "component-jadeite": "Starts Star Rail and Honkai Impact 3rd under Wine"
         case "component-steamShim": "Starts Genshin and ZZZ under Wine"
         case "component-crypt32Fix": "Certificate fix for China editions"
         case "component-surroundAudio": "Surround and Spatial Audio"

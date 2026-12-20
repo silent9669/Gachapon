@@ -77,7 +77,7 @@ import TestSupport
         for game in Recipes.games {
             let recipe = try #require(Recipes.recipe(for: game))
             let definition = GameDefinition.find(game)
-            #expect(recipe.verifiedBuilds.isEmpty == (definition?.region == .mainlandChina || definition?.family == .petitPlanet))
+            #expect(recipe.verifiedBuilds.isEmpty == (definition?.region == .mainlandChina || definition?.family == .petitPlanet || definition?.family == .honkaiImpact))
             for build in recipe.verifiedBuilds {
                 let parts = build.split(separator: ".", omittingEmptySubsequences: false)
                 #expect(parts.count >= 2)

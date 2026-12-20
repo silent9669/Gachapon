@@ -1,6 +1,6 @@
 <p align="center"><img src="../assets/icon.png" width="112" alt="Gachapon icon"></p>
 <h1 align="center">Gachapon</h1>
-<p align="center">在 Mac 上玩《原神》《崩坏：星穹铁道》和《绝区零》。<br>面向 Apple Silicon 的原生 Liquid Glass 启动器。</p>
+<p align="center">在 Mac 上玩《原神》《崩坏：星穹铁道》《绝区零》《崩坏3》和《星布谷地》。<br>面向 Apple Silicon 的原生 Liquid Glass 启动器。</p>
 
 [![English](https://img.shields.io/badge/English-555555?style=for-the-badge)](../README.md)
 [![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-555555?style=for-the-badge)](README.ru.md)

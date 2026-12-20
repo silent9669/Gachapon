@@ -29,12 +29,16 @@ public enum Recipes {
             // Same engine family and protection as ZZZ; no build verified under Wine yet.
             hidden = ["\(data)/Plugins/x86_64/vulkan-1.dll"]
             wrapper = .steamShim; hosts = []; verified = []
+        case .honkaiImpact:
+            // jadeite runs Honkai Impact 3rd as it does Star Rail; no build verified under Wine yet.
+            hidden = ["\(data)/Plugins/crashreport.exe", "\(data)/Plugins/vulkan-1.dll"]
+            wrapper = .jadeite; hosts = []; verified = []
         }
         return (game.id, LaunchRecipe(game: game.id, recipeVersion: 1,
             verifiedBuilds: game.region == .global ? verified : [], executable: try! SafeRelativePath(game.executableName),
             wrapper: wrapper, blockedHosts: hosts, hidden: hidden.map { try! SafeRelativePath($0) },
             copyIfPresent: game.family == .starrail ? [] : [(try! SafeRelativePath("HoYoKProtect.sys"), "HoYoKProtect.sys")],
-            timeoutFix: game.family != .starrail, supportsDirectX12: game.family == .zzz,
+            timeoutFix: game.family != .starrail && game.family != .honkaiImpact, supportsDirectX12: game.family == .zzz,
             gameLogPaths: LaunchLogFiles.gameLogPaths(for: game.id)))
     })
 }

@@ -27,9 +27,10 @@ public enum Region: String, Sendable, Codable, CaseIterable {
     /// Exact domains and their subdomains. yuanshen.com serves both editions.
     public var deliveryDomains: [String] {
         switch self {
-        // Petit Planet's official builds deliver from autopatchos/autopatchcn.hygxbgd.com.
-        case .global: ["hoyoverse.com", "yuanshen.com", "starrails.com", "zenlesszonezero.com", "hygxbgd.com"]
-        case .mainlandChina: ["mihoyo.com", "yuanshen.com", "bhsr.com", "juequling.com", "hygxbgd.com"]
+        // Petit Planet's official builds deliver from autopatchos/autopatchcn.hygxbgd.com, Honkai Impact
+        // 3rd's from autopatchglb.honkaiimpact3.com and autopatchcn.bh3.com.
+        case .global: ["hoyoverse.com", "yuanshen.com", "starrails.com", "zenlesszonezero.com", "hygxbgd.com", "honkaiimpact3.com"]
+        case .mainlandChina: ["mihoyo.com", "yuanshen.com", "bhsr.com", "juequling.com", "hygxbgd.com", "bh3.com"]
         }
     }
     /// Global art uses *.hoyoverse.com; CN art uses these two exact CDN hosts.

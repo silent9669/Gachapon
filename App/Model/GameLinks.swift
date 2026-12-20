@@ -12,6 +12,7 @@ enum GameLinks {
         case .genshin: URL(string: "https://act.hoyolab.com/ys/event/signin-sea-v3/index.html?act_id=e202102251931481")
         case .starrail: URL(string: "https://act.hoyolab.com/bbs/event/signin/hkrpg/index.html?act_id=e202303301540311")
         case .zzz: URL(string: "https://act.hoyolab.com/bbs/event/signin/zzz/e202406031448091.html?act_id=e202406031448091")
+        case .honkaiImpact: URL(string: "https://act.hoyolab.com/bbs/event/signin-bh3/index.html?act_id=e202110291205111")
         case .petitPlanet: nil
         }
     }
@@ -28,7 +29,8 @@ enum GameLinks {
         case .genshin: "https://genshin.hoyoverse.com/en/gift"
         case .starrail: "https://hsr.hoyoverse.com/gift"
         case .zzz: "https://zenless.hoyoverse.com/redemption"
-        case .petitPlanet: nil
+        // Honkai Impact 3rd redeems codes only in the game.
+        case .petitPlanet, .honkaiImpact: nil
         }
         guard let base, var components = URLComponents(string: base) else { return nil }
         let trimmed = code?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() ?? ""
@@ -41,7 +43,7 @@ enum GameLinks {
     /// Relative screenshot folder from HoYoPlay's launch config (`game_screenshot_dir`).
     static func screenshotFolder(_ game: GameDefinition) -> String {
         switch game.family {
-        case .genshin, .zzz: "ScreenShot"
+        case .genshin, .zzz, .honkaiImpact: "ScreenShot"
         case .starrail: "StarRail_Data/ScreenShots"
         case .petitPlanet: "PhotoAlbum"
         }

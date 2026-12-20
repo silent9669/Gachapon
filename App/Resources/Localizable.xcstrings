@@ -17137,6 +17137,89 @@
         }
       }
     },
+    "Honkai Impact 3rd" : {
+      "comment" : "Game name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Honkai Impact 3rd"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Honkai Impact 3rd"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Honkai Impact 3rd"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Honkai Impact 3rd"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩壊3rd"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "붕괴3rd"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Honkai Impact 3rd"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Honkai Impact 3rd"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Honkai Impact 3rd"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Honkai Impact 3rd"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Honkai Impact 3rd"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩壞3rd"
+          }
+        }
+      }
+    },
     "Honkai: Star Rail" : {
       "localizations" : {
         "de" : {
@@ -32348,84 +32431,85 @@
         }
       }
     },
-    "Starts Star Rail under Wine" : {
+    "Starts Star Rail and Honkai Impact 3rd under Wine" : {
+      "comment" : "What the jadeite dependency is for",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Startet Star Rail unter Wine"
+            "value" : "Startet Star Rail und Honkai Impact 3rd unter Wine"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inicia Star Rail en Wine"
+            "value" : "Inicia Star Rail y Honkai Impact 3rd en Wine"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lance Star Rail sous Wine"
+            "value" : "Lance Star Rail et Honkai Impact 3rd sous Wine"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memulai Star Rail di Wine"
+            "value" : "Memulai Star Rail dan Honkai Impact 3rd di Wine"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wine でスターレイルを起動"
+            "value" : "Wine でスターレイルと崩壊3rdを起動"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wine에서 스타레일 실행"
+            "value" : "Wine에서 스타레일과 붕괴3rd 실행"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inicia Star Rail no Wine"
+            "value" : "Inicia Star Rail e Honkai Impact 3rd no Wine"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запускает Star Rail в Wine"
+            "value" : "Запускает Star Rail и Honkai Impact 3rd в Wine"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิด Star Rail บน Wine"
+            "value" : "เปิด Star Rail และ Honkai Impact 3rd บน Wine"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запускає Star Rail у Wine"
+            "value" : "Запускає Star Rail і Honkai Impact 3rd у Wine"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Khởi động Star Rail trên Wine"
+            "value" : "Khởi động Star Rail và Honkai Impact 3rd trên Wine"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 Wine 中启动星穹铁道"
+            "value" : "在 Wine 中启动星穹铁道和崩坏3"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 Wine 中啟動星穹鐵道"
+            "value" : "在 Wine 中啟動星穹鐵道和崩壞3rd"
           }
         }
       }
@@ -40988,6 +41072,89 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "原神"
+          }
+        }
+      }
+    },
+    "崩坏3" : {
+      "comment" : "Mainland China edition; keep the official Chinese name in every language",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
           }
         }
       }
