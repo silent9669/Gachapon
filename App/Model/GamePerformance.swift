@@ -24,6 +24,9 @@ struct PerformanceSample: Codable, Equatable, Sendable {
         let limit = Double(frameLimit ?? 60)
         return fps >= 0.9 * limit && (frameLimit != nil || fps <= 1.05 * limit)
     }
+
+    /// Held at a limit under 60: it shows the limit, not whether the setup reaches 60.
+    var heldLow: Bool { capped && (frameLimit ?? 60) < 60 }
 }
 
 /// Measures a finished session with `metalperftrace`, which reads frame timing the system already

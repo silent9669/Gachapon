@@ -84,7 +84,7 @@ private func resolve(_ game: String, settings: LaunchSettings? = nil, components
     #expect(try !resolve("zzz", settings: settings).arguments.contains("-use-d3d12"))
 }
 
-@Test(arguments: ["genshin", "starrail", "zzz"], [Int?.none, 30, 60, 90, 120]) func dxmtFrameLimit(game: String, limit: Int?) throws {
+@Test(arguments: ["genshin", "starrail", "zzz"], [Int?.none, 30, 40, 60, 90, 120]) func dxmtFrameLimit(game: String, limit: Int?) throws {
     var settings = LaunchSettings.defaults(for: game); settings.backend = .dxmt; settings.frameLimit = limit; settings.retina = true
     let value = try resolve(game, settings: settings)
     let config = value.environment["DXMT_CONFIG"] ?? ""
@@ -147,7 +147,7 @@ private func resolve(_ game: String, settings: LaunchSettings? = nil, components
 
 @Test(arguments: [0, -1, 59, 144]) func invalidFrameLimitThrows(limit: Int) throws {
     var settings = LaunchSettings.defaults(for: "genshin"); settings.frameLimit = limit
-    #expect(throws: LauncherError.io("Frame limit must be Off, 30, 60, 90 or 120")) { try resolve("genshin", settings: settings) }
+    #expect(throws: LauncherError.io("Frame limit must be Off, 30, 40, 60, 90 or 120")) { try resolve("genshin", settings: settings) }
 }
 
 @Test func unknownGameThrows() throws {

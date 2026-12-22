@@ -10,15 +10,21 @@ import Launch
         return (connectedDisplays.first { $0.id == chosen } ?? connectedDisplays.first { $0.isMain })?.refreshRate
     }
 
+    /// The sessions that show how fast a setup runs, oldest first. Older than a month they describe
+    /// another version of the game, so a slow setup gets another try.
+    private func evidence(for gameID: String, setup: GraphicsSetup) -> [PerformanceSample] {
+        let since = Date.now.addingTimeInterval(-30 * 86_400)
+        return performanceSamples.filter {
+            $0.game == gameID && $0.backend == setup.backend.rawValue && ($0.directX12 ?? false) == setup.directX12 && $0.date > since && !$0.heldLow
+        }
+    }
+
     /// The mean FPS of this Mac's last five sessions per graphics setup. A limit hides how fast a
     /// setup can go, so when at least half of them ran below their limit, only those count.
     func measuredSetups(for gameID: String) -> [GraphicsSetup: Double] {
         var result: [GraphicsSetup: Double] = [:]
         for setup in GameSetupAdvisor.setups(for: gameID) {
-            let samples = performanceSamples.filter {
-                $0.game == gameID && $0.backend == setup.backend.rawValue && ($0.directX12 ?? false) == setup.directX12
-            }
-            let recent = samples.suffix(5), free = recent.filter { !$0.capped }
+            let recent = evidence(for: gameID, setup: setup).suffix(5), free = recent.filter { !$0.capped }
             let counted = !free.isEmpty && free.count * 2 >= recent.count ? Array(free) : Array(recent)
             if !counted.isEmpty { result[setup] = counted.map(\.fps).reduce(0, +) / Double(counted.count) }
         }
@@ -31,9 +37,7 @@ import Launch
         let settings = launchSettings(for: gameID)
         guard let level = settings.gameGraphics else { return nil }
         let setup = GameSetupAdvisor.setup(of: settings, game: gameID)
-        let recent = performanceSamples.filter {
-            $0.game == gameID && $0.backend == setup.backend.rawValue && ($0.directX12 ?? false) == setup.directX12 && $0.graphicsLevel == level.rawValue
-        }.suffix(3)
+        let recent = evidence(for: gameID, setup: setup).filter { $0.graphicsLevel == level.rawValue }.suffix(3)
         guard !recent.isEmpty else { return nil }
         let count = Double(recent.count)
         return .init(fps: recent.map(\.fps).reduce(0, +) / count, gpuMilliseconds: recent.map(\.gpuMilliseconds).reduce(0, +) / count)
@@ -41,7 +45,7 @@ import Launch
 
     func setupAdvice(for gameID: String, mac: MacProfile = .current()) -> GameSetupAdvice {
         GameSetupAdvisor.advise(game: gameID, current: launchSettings(for: gameID), mac: mac, measured: measuredSetups(for: gameID),
-            atLevel: measuredAtLevel(for: gameID))
+            atLevel: measuredAtLevel(for: gameID), refreshRate: refreshRate(for: gameID))
     }
 
     /// Applies the advice, turns Game Mode on, installs dependency updates and then what the game still needs.
