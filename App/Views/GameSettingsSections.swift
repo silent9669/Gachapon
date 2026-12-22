@@ -200,12 +200,12 @@ struct GameSettingsSections: View {
             PanelRow(height: 28) {
                 cell("Frame limit", PerformanceEstimate.level(frames: frames, mac: mac))
             } control: {
-                // Five segments need ~200 pt; a menu keeps the label whole when
+                // Six segments need ~240 pt; a menu keeps the label whole when
                 // the strip column is too narrow for the segmented control.
                 ViewThatFits(in: .horizontal) {
                     Picker("Frame limit", selection: settings.frameLimit) {
                         Text("Off").tag(Int?.none)
-                        ForEach([30, 60, 90, 120], id: \.self) { fps in
+                        ForEach(LaunchSettings.frameLimits, id: \.self) { fps in
                             Text(fps.formatted()).tag(Int?.some(fps))
                         }
                     }
@@ -214,7 +214,7 @@ struct GameSettingsSections: View {
                     .fixedSize()
                     Picker("Frame limit", selection: settings.frameLimit) {
                         Text("Off").tag(Int?.none)
-                        ForEach([30, 60, 90, 120], id: \.self) { fps in
+                        ForEach(LaunchSettings.frameLimits, id: \.self) { fps in
                             Text(fps.formatted()).tag(Int?.some(fps))
                         }
                     }
@@ -223,7 +223,7 @@ struct GameSettingsSections: View {
                     .fixedSize()
                 }
                 .gamepadTarget("setting-frame-limit") {
-                    let limits: [Int?] = [nil, 30, 60, 90, 120]
+                    let limits: [Int?] = [nil] + LaunchSettings.frameLimits
                     let index = limits.firstIndex(of: settings.frameLimit.wrappedValue) ?? 0
                     settings.frameLimit.wrappedValue = limits[(index + 1) % limits.count]
                 }

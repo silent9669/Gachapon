@@ -50,6 +50,20 @@ import TestSupport
         #expect(await restored.loadCached() == empty)
     }
 
+    /// The index once allowed three games, so with more it was dropped on every launch.
+    @Test(arguments: Region.allCases) func everyEditionsEventsLoadFromTheCache(region: Region) async throws {
+        let temp = try TempDir(), games = GameDefinition.inRegion(region).map(\.id)
+        let directory = temp.url.appendingPathComponent("GameEvents")
+        let index = Dictionary(uniqueKeysWithValues: games.map {
+            ($0, GameEventsSnapshot(posts: [], region: region, language: region == .global ? .enUS : .zhCN, fetchedAt: eventsFixtureDate))
+        })
+        let folder = region == .global ? directory : directory.appendingPathComponent(region.rawValue)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try JSONEncoder().encode(index).write(to: folder.appendingPathComponent("events-index.json"))
+        let service = GameEventsService(cacheDirectory: directory, region: region, http: EventsHTTP(region: region), now: { eventsFixtureDate })
+        #expect(await service.loadCached() == index)
+    }
+
     @Test func languagesRegionsAndTTLNeverLeakCachedText() async throws {
         let temp = try TempDir(), clock = EventsDate(), http = EventsHTTP()
         let directory = temp.url.appendingPathComponent("GameEvents")

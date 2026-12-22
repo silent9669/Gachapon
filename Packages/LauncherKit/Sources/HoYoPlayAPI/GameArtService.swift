@@ -9,9 +9,9 @@ import DownloadEngine
 /// this actor, off the main actor. No failure is surfaced to the user.
 public actor GameArtService {
     private static let ttl: TimeInterval = 6 * 3600
-    // Three games × (16 backgrounds × 5 assets + icon + logo), plus headroom.
+    // Five games × (16 backgrounds × 5 assets + icon + logo), plus headroom.
     public static let maximumBackgroundsPerGame = 16
-    public static let maximumAssets = 320
+    public static let maximumAssets = 448
     private static let indexLimit = 512 << 10
     private static func gameIDs(_ region: Region) -> [String: String] {
         Dictionary(uniqueKeysWithValues: GameDefinition.inRegion(region).map { ($0.biz, $0.id) })
@@ -178,7 +178,9 @@ public actor GameArtService {
             return false
         }
         let key = url.absoluteString
-        if attempted.insert(key).inserted {
+        // HoYoPlay gives a new image a new URL, so a cached one is never downloaded again.
+        let cached = files[key].flatMap { try? SafeRelativePath("\(root)/\($0.file)") }.flatMap { try? fs.size(at: $0) } ?? 0
+        if cached == 0, attempted.insert(key).inserted {
             let http = http; let log = log; let date = now()
             do {
                 files[key] = try await Self.deadline(requestTimeout) {
@@ -196,7 +198,7 @@ public actor GameArtService {
     private nonisolated func readIndex(_ fs: ContainedFileSystem, root: SafeRelativePath) throws -> ArtIndex {
         let data = try fs.readFile(at: SafeRelativePath("\(root)/art-index.json"), maxBytes: Self.indexLimit)
         var saved = try JSONDecoder().decode(ArtIndex.self, from: data)
-        guard (saved.region ?? .global) == region, saved.assets.count <= Self.maximumAssets, saved.games.count <= 3, saved.games.values.allSatisfy({ $0.layers.count <= Self.maximumBackgroundsPerGame }), saved.fetchedAt.timeIntervalSinceReferenceDate.isFinite,
+        guard (saved.region ?? .global) == region, saved.assets.count <= Self.maximumAssets, saved.games.values.allSatisfy({ $0.layers.count <= Self.maximumBackgroundsPerGame }), saved.fetchedAt.timeIntervalSinceReferenceDate.isFinite,
             saved.games.keys.allSatisfy({ Self.gameIDs(region).values.contains($0) }) else { throw LauncherError.io("Invalid art index") }
         saved.assets = saved.assets.filter { key, record in
             guard let url = URL(string: key), Self.allowedAsset(url, region: region), record.fetchedAt.timeIntervalSinceReferenceDate.isFinite,

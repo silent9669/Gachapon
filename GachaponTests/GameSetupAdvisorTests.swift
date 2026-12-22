@@ -88,4 +88,26 @@ private let dxmt = GraphicsSetup(backend: .dxmt, directX12: false)
         // ZZZ has no in-game graphics Gachapon can set.
         #expect(GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [dx12: 30]).settings.gameGraphics == nil)
     }
+
+    /// Slow at the lowest level: the headroom a 30 FPS limit leaves the GPU isn't a reason to raise the graphics.
+    @Test func aThirtyLimitDoesntRaiseGraphics() {
+        var current = LaunchSettings.defaults(for: "genshin"); current.fullscreen = true; current.gameGraphics = .lowest; current.frameLimit = 30
+        let advice = GameSetupAdvisor.advise(game: "genshin", current: current, mac: pro, measured: [d3d: 44, dxmt: 40], atLevel: .init(fps: 44, gpuMilliseconds: 10))
+        #expect(advice.changes.isEmpty)
+    }
+
+    /// 40 FPS holds each frame for three refreshes at 120 Hz, as even as 30 and smoother.
+    @Test func a120HzDisplayPacesAtForty() {
+        var current = LaunchSettings.defaults(for: "petitplanet"); current.fullscreen = true
+        func limit(_ fps: Double, _ refresh: Double?) -> Int? {
+            GameSetupAdvisor.advise(game: "petitplanet", current: current, mac: pro, measured: [d3d: fps, dxmt: fps - 5], refreshRate: refresh).settings.frameLimit
+        }
+        #expect(limit(47, 120) == 40)
+        #expect(limit(47, 60) == 30)
+        #expect(limit(47, nil) == 30)
+        #expect(limit(41, 120) == 30)
+        #expect(limit(55, 120) == 60)
+        var battery = pro; battery.lowPowerMode = true
+        #expect(GameSetupAdvisor.advise(game: "petitplanet", current: current, mac: battery, measured: [d3d: 47], refreshRate: 120).settings.frameLimit == 30)
+    }
 }

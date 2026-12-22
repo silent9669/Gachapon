@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Gachapon — see LICENSE and NOTICE.
 import Foundation
+import Launch
 import Testing
 @testable import Gachapon
 
@@ -62,7 +63,8 @@ autopatchos.zenlesszonezero.com:443 allow
     model.record(PerformanceSample(game: "genshin", backend: "d3dmetal", date: now, seconds: 600, fps: 30, gpuMilliseconds: 25, frameLimit: 30))
     let measured = model.measuredSetups(for: "genshin")
     #expect(measured[GraphicsSetup(backend: .dxmt, directX12: false)] == 44)
-    #expect(measured[GraphicsSetup(backend: .d3dmetal, directX12: false)] == 30)
+    // A session held at 30 only shows the limit, so it can't call the setup slow.
+    #expect(measured[GraphicsSetup(backend: .d3dmetal, directX12: false)] == nil)
     // Without a limit, sessions well above 60 ran free; one slow session among capped ones doesn't decide.
     #expect(!PerformanceSample(game: "zzz", backend: "d3dmetal", date: now, seconds: 600, fps: 78, gpuMilliseconds: 5).capped)
     #expect(PerformanceSample(game: "zzz", backend: "d3dmetal", date: now, seconds: 600, fps: 59, gpuMilliseconds: 5).capped)
@@ -71,6 +73,30 @@ autopatchos.zenlesszonezero.com:443 allow
     }
     let held = try #require(model.measuredSetups(for: "petitplanet")[GraphicsSetup(backend: .d3dmetal, directX12: false)])
     #expect(held > 50)
+}
+
+/// Low Power Mode, or an earlier slow spell, sets 30 FPS. Once it's over, sessions held there must not keep the limit.
+@MainActor @Test func sessionsHeldAtThirtyDontKeepTheLimit() throws {
+    let model = AppModel.preview()
+    let now = Date.now, setup = GraphicsSetup(backend: .d3dmetal, directX12: false)
+    func play(_ fps: Double, limit: Int, daysAgo: Double, level: String? = nil) {
+        model.record(PerformanceSample(game: "genshin", backend: "d3dmetal", date: now.addingTimeInterval(-daysAgo * 86_400), seconds: 600,
+            fps: fps, gpuMilliseconds: 10, frameLimit: limit, graphicsLevel: level))
+    }
+    play(58, limit: 60, daysAgo: 8)
+    for day in 1...6 { play(29.9, limit: 30, daysAgo: Double(day)) }
+    #expect(model.measuredSetups(for: "genshin")[setup] == 58)
+    var settings = LaunchSettings.defaults(for: "genshin"); settings.frameLimit = 30; settings.fullscreen = true; settings.gameGraphics = .lowest
+    try model.saveLaunchSettings(settings, for: "genshin")
+    let mac = MacProfile(tier: .pro, memoryGB: 36, lowPowerMode: false)
+    #expect(model.setupAdvice(for: "genshin", mac: mac).settings.frameLimit == 60)
+    // A session below even a 30 FPS limit is slow, whatever the limit.
+    play(22, limit: 30, daysAgo: 0)
+    #expect(model.measuredSetups(for: "genshin")[setup] == 22)
+    // Measurements a month old describe another version of the game.
+    let old = AppModel.preview()
+    old.record(PerformanceSample(game: "genshin", backend: "d3dmetal", date: now.addingTimeInterval(-40 * 86_400), seconds: 600, fps: 35, gpuMilliseconds: 10, frameLimit: 60))
+    #expect(old.measuredSetups(for: "genshin").isEmpty)
 }
 
 private actor Counter {

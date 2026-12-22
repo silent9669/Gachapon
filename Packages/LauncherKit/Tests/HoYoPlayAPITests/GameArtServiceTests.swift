@@ -429,6 +429,30 @@ func highlightsFallbackStaysWithinSlideAndAbsentIconRemovesIt() async throws {
     #expect(removed["genshin"]?.backgrounds.allSatisfy { $0.highlights == nil } == true)
 }
 
+/// The index once allowed three games, so the fourth made every launch drop the cache and download it all again.
+@Test(arguments: Region.allCases)
+func everyEditionsArtSurvivesARelaunchAndIsDownloadedOnce(region: Region) async throws {
+    let temp = try TempDir(), cdn = MockCDN(), games = GameDefinition.inRegion(region)
+    let host = "https://" + (region == .global ? "fastcdn.hoyoverse.com" : region.artDomains.sorted()[0])
+    let urls = GameArtService.apiURLs(region: region, language: .enUS)
+    cdn.serve(urls.games.path, data: try JSONSerialization.data(withJSONObject: ["data": ["games": games.map {
+        ["biz": $0.biz, "display": ["icon": ["url": "\(host)/\($0.id)-icon"]]]
+    }]]))
+    cdn.serve(urls.basic.path, data: try JSONSerialization.data(withJSONObject: ["data": ["game_info_list": games.map {
+        ["game": ["biz": $0.biz], "backgrounds": [["id": "one", "background": ["url": "\(host)/\($0.id)-art"]]]]
+    }]]))
+    for game in games { cdn.serve("\(game.id)-icon", data: png); cdn.serve("\(game.id)-art", data: png) }
+    let directory = temp.url.appendingPathComponent("GameArt"), start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+    let first = await GameArtService(cacheDirectory: directory, region: region, http: cdn, now: { start }).refresh()
+    #expect(Set(first.keys) == Set(games.map(\.id)))
+    #expect(await GameArtService(cacheDirectory: directory, region: region, http: cdn, now: { start }).loadCached() == first)
+    // A stale index asks the API again but keeps the images it already has: a new image has a new URL.
+    let requests = cdn.requestLog.count
+    let later = await GameArtService(cacheDirectory: directory, region: region, http: cdn, now: { start.addingTimeInterval(30 * 86_400) }).refresh()
+    #expect(later == first)
+    #expect(cdn.requestLog.count == requests + 2)
+}
+
 @Test
 func boundsFitThreeGamesWithEveryBackgroundAsset() async throws {
     let temp = try TempDir(), cdn = MockCDN(); try artFixtures(cdn)

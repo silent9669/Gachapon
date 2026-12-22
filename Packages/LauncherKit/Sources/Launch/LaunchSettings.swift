@@ -23,6 +23,8 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
     /// The game's own fullscreen mode, set at each launch; nil keeps (or restores) the game's own.
     public var fullscreen: Bool?
 
+    public static let frameLimits = [30, 40, 60, 90, 120]
+
     public init(backend: RuntimeBackend, retina: Bool, frameLimit: Int?, directX12: Bool, compatibilityPatches: Bool, display: DisplayChoice? = nil,
         unlockFPS: Bool = false, unlockTarget: Int = 120, surroundSound: Bool = false, metalHUD: Bool = false, discordDetection: Bool = false) {
         self.backend = backend; self.retina = retina; self.frameLimit = frameLimit
@@ -76,8 +78,8 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
 
     public func validate(for game: String? = nil) throws {
         try display?.validate()
-        if let frameLimit, ![30, 60, 90, 120].contains(frameLimit) {
-            throw LauncherError.io("Frame limit must be Off, 30, 60, 90 or 120")
+        if let frameLimit, !Self.frameLimits.contains(frameLimit) {
+            throw LauncherError.io("Frame limit must be Off, 30, 40, 60, 90 or 120")
         }
         guard (61...360).contains(unlockTarget) else { throw LauncherError.io("Unlock target must be between 61 and 360") }
         if let game, GameDefinition.find(game)?.family == .starrail, unlockTarget != 120 {

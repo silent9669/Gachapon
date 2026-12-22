@@ -90,7 +90,7 @@ public actor GameEventsService {
         guard !hydrated else { return }
         hydrated = true
         guard let data = try? fs.readFile(at: SafeRelativePath("\(root)/events-index.json"), maxBytes: Self.indexLimit),
-            let saved = try? JSONDecoder().decode([String: GameEventsSnapshot].self, from: data), saved.count <= 3 else { return }
+            let saved = try? JSONDecoder().decode([String: GameEventsSnapshot].self, from: data), saved.count <= GameDefinition.inRegion(region).count else { return }
         let valid = saved.filter { id, entry in
             GameDefinition.find(id)?.region == region && entry.region == region && entry.language == language
                 && entry.fetchedAt.timeIntervalSinceReferenceDate.isFinite && entry.posts.count <= Self.postLimit

@@ -34,6 +34,13 @@ enum GameSetupAdvisor {
     /// Below this measured rate a 60 FPS limit stutters between 30 and 60; a 30 FPS limit paces evenly.
     static let steadyThreshold = 50.0
 
+    /// The even limit under 60: 40 when the display refreshes a multiple of it and the game averages
+    /// above it with some room for its dips, else 30.
+    static func evenLimit(fps: Double?, refreshRate: Double?) -> Int {
+        guard let fps, fps >= 45, let refreshRate, refreshRate > 0, FrameLimitPolicy.applies(limit: 40, refreshRate: refreshRate) else { return 30 }
+        return 40
+    }
+
     static func setups(for game: String) -> [GraphicsSetup] {
         (Recipes.recipe(for: game)?.supportsDirectX12 == true ? [GraphicsSetup(backend: .d3dmetal, directX12: true)] : [])
             + [GraphicsSetup(backend: .d3dmetal, directX12: false), GraphicsSetup(backend: .dxmt, directX12: false)]
@@ -52,7 +59,7 @@ enum GameSetupAdvisor {
     /// `measured` holds the mean FPS of this Mac's recent sessions per setup; `atLevel` those of the
     /// current setup at the in-game graphics level Gachapon set.
     static func advise(game: String, current: LaunchSettings, mac: MacProfile, measured: [GraphicsSetup: Double],
-        atLevel: LevelStats? = nil) -> GameSetupAdvice {
+        atLevel: LevelStats? = nil, refreshRate: Double? = nil) -> GameSetupAdvice {
         let candidates = setups(for: game)
         let from = setup(of: current, game: game)
         var best = candidates[0], trying = false
@@ -76,7 +83,8 @@ enum GameSetupAdvisor {
         let levels = LaunchResolver.gameGraphicsSettings(game).map { $0 != .screenOnly } ?? false
         var stepped = false
         if levels, !trying, best == from {
-            let limit = Double(current.unlockFPS ? current.unlockTarget : current.frameLimit ?? 60)
+            // A limit under 60 leaves the GPU room it wouldn't have at 60.
+            let limit = Double(current.unlockFPS ? current.unlockTarget : max(current.frameLimit ?? 60, 60))
             if let level = current.gameGraphics, let stats = atLevel {
                 if stats.fps < steadyThreshold, let lower = level.lower {
                     settings.gameGraphics = lower; stepped = true
@@ -92,7 +100,7 @@ enum GameSetupAdvisor {
         let fps = trying || stepped ? nil : (levels && current.gameGraphics != nil ? atLevel?.fps : measured[best])
         let steady = mac.lowPowerMode || (fps.map { $0 < steadyThreshold } ?? false)
         if steady {
-            settings.frameLimit = 30; settings.unlockFPS = false
+            settings.frameLimit = mac.lowPowerMode ? 30 : evenLimit(fps: fps, refreshRate: refreshRate); settings.unlockFPS = false
         } else if !current.unlockFPS {
             settings.frameLimit = 60
         }
