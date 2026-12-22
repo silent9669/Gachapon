@@ -12,6 +12,35 @@ struct HomeSpotlight: View {
     let images: ArtImageCache
     @State private var focusedID: String?
     @State private var hovered: String?
+    @State private var inside = false
+    @Environment(\.gamepadFocus) private var gamepadFocus
+
+    private struct Rotation: Equatable {
+        let game: String
+        let paused: Bool
+    }
+
+    private var action: PrimaryAction {
+        .resolve(model.games[focused.id] ?? GameState(status: .unknown), runtimesReady: model.runtimesReady,
+            launch: model.launchState(for: focused.id), missingComponents: model.missingComponents(for: focused.id), rosetta: model.rosetta)
+    }
+
+    @ViewBuilder private var label: some View {
+        switch action {
+        case .play: Label("Play", systemImage: "play.fill")
+        case .playing, .launching: Label("Playing", systemImage: "gamecontroller.fill")
+        case .install: Label("Install", systemImage: "arrow.down.circle")
+        case .update(let tag): Label("Update to \(tag)", systemImage: "arrow.down.circle")
+        default: Label("Open", systemImage: "arrow.right")
+        }
+    }
+
+    /// Opens the game's page, which shows the launch and holds every other action, and starts a game that's ready.
+    private func primary() {
+        let id = focused.id, plays = action == .play && model.launchSlotOwner == nil
+        page = .game(id)
+        if plays { model.play(id) }
+    }
 
     /// The most recently played game, else the first one.
     private var focused: LauncherGame {
@@ -36,17 +65,12 @@ struct HomeSpotlight: View {
                     .shadow(color: .black.opacity(0.4), radius: 8)
                     .id(focused.id)
                     .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
-                // Opens the game's page, which plays an installed game and installs any other.
-                Button { page = .game(focused.id) } label: {
-                    Group {
-                        if model.gameRecord(focused.id) != nil { Label("Play", systemImage: "play.fill") }
-                        else { Label("Install", systemImage: "arrow.down.circle") }
-                    }
-                    .font(.headline).padding(.horizontal, 10).frame(minHeight: 36)
+                Button(action: primary) {
+                    label.font(.headline).padding(.horizontal, 10).frame(minHeight: 36)
                 }
                 .buttonStyle(.glassProminent)
                 .buttonBorderShape(.capsule)
-                .help("Open the game's page")
+                .gamepadTarget("primary", action: primary)
             }
             .padding(24)
         }
@@ -55,10 +79,12 @@ struct HomeSpotlight: View {
         .background { backdrop }
         .clipShape(.rect(cornerRadius: 28, style: .continuous))
         .motionAnimation(.smooth(duration: 0.35), value: focused.id)
+        .onHover { inside = $0 }
         // Rotates to the next game every five seconds; picking one restarts the timer. Reduced
-        // motion (or a running game) keeps the focused game still.
-        .task(id: focused.id) {
-            guard !reduced else { return }
+        // motion (or a running game) keeps the focused game still, and so does a pointer or a
+        // controller on it: Play must never start the game that just rotated in.
+        .task(id: Rotation(game: focused.id, paused: reduced || inside || gamepadFocus?.visible == true)) {
+            guard !reduced, !inside, gamepadFocus?.visible != true else { return }
             do { try await Task.sleep(for: .seconds(5)) } catch { return }
             let games = model.visibleGames
             guard let index = games.firstIndex(where: { $0.id == focused.id }), games.count > 1 else { return }

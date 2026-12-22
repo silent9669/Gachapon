@@ -62,6 +62,15 @@ import Launch
         }
     }
 
+    /// Whether an installed game's current setup measured slow and Optimize has something better for it.
+    var hasSlowGame: Bool {
+        optimizationAdvice().contains { item in
+            let used = GameSetupAdvisor.setup(of: launchSettings(for: item.game.id), game: item.game.id)
+            guard let fps = measuredAtLevel(for: item.game.id)?.fps ?? measuredSetups(for: item.game.id)[used] else { return false }
+            return fps < GameSetupAdvisor.steadyThreshold && !item.advice.changes.isEmpty
+        }
+    }
+
     /// Optimize: the advice for every installed game in view.
     func optimizationAdvice(mac: MacProfile = .current()) -> [(game: LauncherGame, advice: GameSetupAdvice)] {
         visibleGames.filter { gameRecord($0.id) != nil && Recipes.recipe(for: $0.id) != nil }.map { ($0, setupAdvice(for: $0.id, mac: mac)) }
