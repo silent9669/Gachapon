@@ -24,7 +24,7 @@ struct HomeView: View {
                 }
                 HomeCard("Activity") { StreakCard(page: $page) }
             }
-            .frame(height: 250)
+            .frame(height: 236)
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
@@ -84,7 +84,7 @@ private struct TodayCard: View {
                 .font(.title.weight(.bold))
             DayTimeline(segments: stats.daySegments(), games: model.visibleGames)
             DailyBars(stats: stats, games: model.visibleGames, days: 7)
-                .frame(height: 70)
+                .frame(maxHeight: .infinity)
         }
     }
 }
@@ -216,13 +216,15 @@ private struct StreakCard: View {
     @Environment(PlayTimeStore.self) private var playTime
     @Environment(\.calendar) private var calendar
     @Binding var page: Page
+    @State private var optimizing = false
 
     private struct Item: Identifiable {
         let id: String
         let symbol: String
         let tint: Color
         let title: Text
-        let target: Page
+        /// nil opens Optimize.
+        let target: Page?
     }
 
     private var items: [Item] {
@@ -235,6 +237,9 @@ private struct StreakCard: View {
         }
         if !model.runtimesReady {
             items.append(Item(id: "deps", symbol: "shippingbox.fill", tint: .orange, title: Text("Dependencies"), target: .tool(.dependencies)))
+        }
+        if model.hasSlowGame {
+            items.append(Item(id: "optimize", symbol: "wand.and.sparkles", tint: .purple, title: Text("Optimize"), target: nil))
         }
         return items
     }
@@ -255,21 +260,27 @@ private struct StreakCard: View {
             if items.isEmpty {
                 Label("All set", systemImage: "checkmark.seal.fill").foregroundStyle(.green).font(.callout)
             } else {
-                ForEach(items) { item in
-                    Button { page = item.target } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: item.symbol).foregroundStyle(item.tint)
-                            item.title.lineLimit(1)
-                            Spacer(minLength: 4)
-                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                ScrollView {
+                    VStack(spacing: 12) {
+                        ForEach(items) { item in
+                            Button { if let target = item.target { page = target } else { optimizing = true } } label: {
+                                HStack(spacing: 8) {
+                                    Image(systemName: item.symbol).foregroundStyle(item.tint)
+                                    item.title.lineLimit(1)
+                                    Spacer(minLength: 4)
+                                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                                }
+                                .font(.callout)
+                                .contentShape(.rect)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .font(.callout)
-                        .contentShape(.rect)
                     }
-                    .buttonStyle(.plain)
                 }
+                .scrollBounceBehavior(.basedOnSize)
             }
         }
+        .sheet(isPresented: $optimizing) { OptimizeSheet() }
     }
 
     private func days(_ count: Int) -> String {

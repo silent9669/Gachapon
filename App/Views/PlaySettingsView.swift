@@ -5,16 +5,19 @@ import LauncherCore
 import RuntimeManager
 import SwiftUI
 
-/// How games run, on one page of glass cards: graphics shared by every game, the game
-/// session (Game Mode, controller) and what the Mac does while a game is open.
+/// How games run, on one page: a poster per game with its graphics, measured frame rate and
+/// setup, then the options every game shares and what the Mac does while a game is open.
 struct PlaySettingsView: View {
     @Environment(AppModel.self) private var model
+    @AppStorage("discordPresence") private var discordOn = true
+    let images: ArtImageCache
     /// Opens a game's setup sheet, which lists what it needs and asks for Apple's terms when they apply.
     let setUp: (String) -> Void
 
     var body: some View {
         VStack(spacing: 16) {
-            // Mac-wide options shared by every game; each game's launch settings live in its tile below.
+            PerGameCard(images: images, setUp: setUp)
+            // Mac-wide options shared by every game; each game's launch settings live in its poster above.
             HStack(alignment: .top, spacing: 16) {
                 SettingsCard("Game", symbol: "gamecontroller") {
                     SettingRow("Game Mode for games", symbol: "bolt.fill") {
@@ -29,6 +32,10 @@ struct PlaySettingsView: View {
                         .pickerStyle(.segmented)
                         .fixedSize()
                     }
+                    SettingRow("Discord status", symbol: "bubble.left.and.text.bubble.right") {
+                        Toggle("Discord status", isOn: $discordOn)
+                            .onChange(of: discordOn) { model.discordPresence.refresh() }
+                    }
                     SettingRow("Save session logs", symbol: "doc.text") {
                         Toggle("Save session logs", isOn: Binding(get: { model.sessionLogsEnabled }, set: { model.sessionLogsEnabled = $0 }))
                     }
@@ -36,7 +43,6 @@ struct PlaySettingsView: View {
                 WhilePlayingCard(boost: model.playBoost)
             }
             .fixedSize(horizontal: false, vertical: true)
-            PerGameCard(setUp: setUp)
         }
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -46,49 +52,29 @@ struct PlaySettingsView: View {
     }
 }
 
-/// One tile per game: its graphics and frame rate, what it still needs, and its own launch settings behind a click.
+/// One poster per game: its graphics and frame rate, what it still needs, and its own launch settings behind a click.
 private struct PerGameCard: View {
     @Environment(AppModel.self) private var model
+    let images: ArtImageCache
     let setUp: (String) -> Void
     @State private var editing: LauncherGame?
     @State private var optimizing = false
 
-    private func summary(_ game: LauncherGame, _ settings: LaunchSettings) -> String {
-        var parts = [settings.backend == .d3dmetal ? "D3DMetal" : "DXMT"]
-        if model.genshinFpsUnlock(for: game.id) { parts.append("\(model.genshinFpsTarget(for: game.id)) FPS") }
-        else if settings.unlockFPS { parts.append("\(settings.unlockTarget) FPS") }
-        else if let limit = settings.frameLimit { parts.append("\(limit) FPS") }
-        if settings.directX12 { parts.append("DirectX 12") }
-        return parts.joined(separator: " · ")
+    private var artURLs: [URL] {
+        model.visibleGames.compactMap { model.gameArt[$0.id]?.backgrounds.first { $0.image != nil }?.image }
     }
 
     var body: some View {
         SettingsCard("Games", symbol: "gamecontroller.fill") {
-            HStack(spacing: 16) {
+            HStack(spacing: 12) {
                 ForEach(model.visibleGames) { game in
-                    VStack(spacing: 10) {
-                        Button { editing = game } label: {
-                            VStack(spacing: 10) {
-                                GameAvatar(game: game, art: model.gameArt[game.id], size: 56)
-                                Text(game.name).font(.callout.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                                Text(verbatim: summary(game, model.launchSettings(for: game.id)))
-                                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                            }
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
-                        .help("Game Settings")
-                        GameSetupStatus(game: game, setUp: setUp)
-                            .frame(height: 30)
-                    }
-                    .padding(14)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 20, style: .continuous))
+                    GamePoster(game: game, art: images.image(model.gameArt[game.id]?.backgrounds.first { $0.image != nil }?.image),
+                        setUp: setUp) { editing = game }
                 }
             }
-            .frame(maxHeight: .infinity)
+            .frame(minHeight: 150, maxHeight: .infinity)
         }
+        .task(id: artURLs) { images.warm(artURLs) }
         .overlay(alignment: .topTrailing) {
             if model.visibleGames.contains(where: { model.gameRecord($0.id) != nil }) {
                 Button("Optimize", systemImage: "wand.and.sparkles") { optimizing = true }
@@ -109,6 +95,81 @@ private struct PerGameCard: View {
             .padding(20)
             .frame(width: 460)
         }
+    }
+}
+
+/// The game's key art with its name, graphics and measured frame rate over it.
+private struct GamePoster: View {
+    @Environment(AppModel.self) private var model
+    let game: LauncherGame
+    let art: NSImage?
+    let setUp: (String) -> Void
+    let edit: () -> Void
+
+    private var limit: Int? {
+        let settings = model.launchSettings(for: game.id)
+        if model.genshinFpsUnlock(for: game.id) { return model.genshinFpsTarget(for: game.id) }
+        return settings.unlockFPS ? settings.unlockTarget : settings.frameLimit
+    }
+
+    var body: some View {
+        let settings = model.launchSettings(for: game.id), directX12 = model.usesDirectX12(game.id)
+        VStack(alignment: .leading, spacing: 8) {
+            Button(action: edit) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .top) {
+                        GameAvatar(game: game, art: model.gameArt[game.id], size: 40)
+                        Spacer(minLength: 4)
+                        if let measured = model.performance(for: game.id, backend: settings.backend, directX12: directX12) {
+                            frameRate(measured.fps, sessions: measured.sessions)
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    Text(game.name).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(verbatim: [settings.backend == .d3dmetal ? "D3DMetal" : "DXMT", directX12 ? "DirectX 12" : nil,
+                        limit.map { "≤ " + String(localized: "\($0) FPS") }].compactMap(\.self).joined(separator: " · "))
+                        .font(.caption).opacity(0.85).lineLimit(1).minimumScaleFactor(0.8)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .help("Game Settings")
+            .gamepadTarget("play-\(game.id)", action: edit)
+            GameSetupStatus(game: game, setUp: setUp)
+                .frame(height: 28)
+        }
+        .foregroundStyle(.white)
+        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // The art sits behind the layout, so its aspect-fill size never moves the text.
+        .background {
+            ZStack {
+                Color.black
+                game.tint.opacity(0.6)
+                if let art { Image(nsImage: art).resizable().aspectRatio(contentMode: .fill) }
+                LinearGradient(colors: [.black.opacity(0.1), .black.opacity(0.8)], startPoint: .top, endPoint: .bottom)
+            }
+            .accessibilityHidden(true)
+        }
+        .clipShape(.rect(cornerRadius: 18, style: .continuous))
+        // Text over the art is white in either appearance, so its controls stay dark too.
+        .environment(\.colorScheme, .dark)
+    }
+
+    /// The mean of the last sessions with this setup, orange when it's slow for its limit.
+    private func frameRate(_ fps: Double, sessions: Int) -> some View {
+        let slow = fps < GameSetupAdvisor.steadyThreshold && fps < 0.9 * Double(limit ?? 60)
+        return Label {
+            Text("\(Int(fps.rounded())) FPS").monospacedDigit()
+        } icon: {
+            Image(systemName: "gauge.with.dots.needle.67percent").foregroundStyle(slow ? .orange : .white)
+        }
+        .font(.caption.weight(.semibold))
+        .padding(.horizontal, 8)
+        .frame(height: 24)
+        .background(.black.opacity(0.5), in: .capsule)
+        .help(Text("Sessions measured: \(sessions)"))
     }
 }
 
@@ -158,8 +219,6 @@ private struct GameSetupStatus: View {
 /// Keep awake, hide other apps and the user's own Shortcuts (such as Set Focus) around play.
 private struct WhilePlayingCard: View {
     @Bindable var boost: PlayBoost
-    @Environment(AppModel.self) private var model
-    @AppStorage("discordPresence") private var discordOn = true
 
     var body: some View {
         SettingsCard("While Playing", symbol: "moon.stars") {
@@ -170,10 +229,6 @@ private struct WhilePlayingCard: View {
             }
             SettingRow("When a game starts", symbol: "play.circle") { shortcutPicker("When a game starts", selection: $boost.settings.startShortcut) }
             SettingRow("When the game quits", symbol: "stop.circle") { shortcutPicker("When the game quits", selection: $boost.settings.endShortcut) }
-            SettingRow("Discord status", symbol: "bubble.left.and.text.bubble.right") {
-                Toggle("Discord status", isOn: $discordOn)
-                    .onChange(of: discordOn) { model.discordPresence.refresh() }
-            }
         }
         .task { await boost.refreshShortcuts() }
     }
