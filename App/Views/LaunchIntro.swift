@@ -3,80 +3,111 @@
 import AppKit
 import SwiftUI
 
-/// The intro's whole state at time t, so the view is a pure render of one number.
+/// The intro's whole state at time t, so the view is a pure render of one number. A capsule drops,
+/// bounces and rattles, pops open to throw its star out, then catches it and closes into the icon.
 enum IntroTimeline {
-    static let duration = 2.4
+    static let duration = 2.6
+    private static let land = 0.42, rattle = 0.98, pop = 1.28, close = 2.0, snap = 2.2
 
     struct Frame: Equatable {
         /// 0 shows the window background, 1 the full navy gradient.
         var backdrop = 0.0
-        var scale = 0.82
-        /// Capsule rotation in degrees (wind-up is -6).
+        /// Height above the resting place: 1 is just off the top of the window.
+        var height = 1.0
+        /// Vertical stretch; the width takes the inverse, so the capsule keeps its volume.
+        var stretch = 1.0
+        /// Capsule rotation in degrees.
         var rotation = 0.0
-        /// 0 closed, 1 halves at full separation.
+        /// 0 closed, 1 halves at full separation (overshoots a little as it pops).
         var split = 0.0
         var starScale = 0.0
-        /// Ring radius in diameters and its opacity; both 0 when hidden.
-        var ringRadius = 0.0
-        var ringOpacity = 0.0
+        /// 0 in its place on the cream half, 1 at the top of its flight.
+        var starLift = 0.0
+        var starSpin = 0.0
+        /// Light behind the capsule as it opens.
+        var glow = 0.0
         /// 0 outside the burst window, else 0..1 progress.
-        var sparkles = 0.0
-        var wordOpacity = 0.0
-        /// Letter spacing in points, easing wide -> final.
-        var wordTracking = 10.0
-        /// Upward settle in points.
-        var wordOffset = 8.0
+        var burst = 0.0
+        /// Wordmark progress; each letter starts a little after the one before.
+        var word = 0.0
     }
 
     static func frame(at t: Double) -> Frame {
         let t = min(max(t, 0), duration)
         var f = Frame()
-        let entry = easeOut(progress(t, 0, 0.35))
-        f.backdrop = entry
-        f.scale = 0.82 + 0.18 * entry
-        f.rotation = t < 0.60
-            ? -6 * easeInOut(progress(t, 0.35, 0.60))
-            : -6 * (1 - easeInOut(progress(t, 0.60, 1.15)))
-        f.split = t < 1.95
-            ? easeOut(progress(t, 0.60, 1.15))
-            : 1 - easeInOut(progress(t, 1.95, 2.40))
-        // Spring-like pop: fast rise to 1.15, settle to 1.0.
-        let star = progress(t, 0.60, 1.15)
-        f.starScale = if star >= 1 { 1 } else if star < 0.65 { 1.15 * easeOut(star / 0.65) }
-            else { 1.15 - 0.15 * easeInOut((star - 0.65) / 0.35) }
-        let ring = progress(t, 0.60, 1.15)
-        f.ringRadius = 0.5 + 1.1 * ring
-        f.ringOpacity = ring > 0 && ring < 1 ? 0.5 * (1 - ring) : 0
-        let burst = progress(t, 1.15, 1.55)
-        f.sparkles = burst > 0 && burst < 1 ? burst : 0
-        let word = easeOut(progress(t, 1.45, 2.05))
-        f.wordOpacity = word
-        f.wordTracking = 2 + 8 * (1 - word)
-        f.wordOffset = 8 * (1 - word)
+        f.backdrop = easeOut(progress(t, 0, 0.3))
+        // Gravity: falling speeds up, and each bounce is a parabola lower and shorter than the last.
+        if t < land {
+            let fall = progress(t, 0.05, land)
+            f.height = 1 - fall * fall
+        } else {
+            f.height = 0.13 * hop(t, land, 0.78) + 0.03 * hop(t, 0.78, rattle)
+        }
+        f.stretch += 0.16 * progress(t, 0.05, land) * (1 - progress(t, land, land + 0.09))
+        f.stretch -= 0.24 * recoil(t, land) + 0.1 * recoil(t, 0.78) + 0.1 * recoil(t, snap)
+        // Rolls in upright, then shakes harder and harder until it pops.
+        f.rotation = -220 * (1 - easeOut(progress(t, 0.05, 0.78)))
+        if t > rattle, t < pop {
+            let shake = progress(t, rattle, pop)
+            f.rotation += 9 * shake * sin(shake * 5 * 2 * .pi)
+        }
+        f.stretch -= 0.08 * progress(t, rattle, pop) * (1 - progress(t, pop, pop + 0.1))
+        f.split = overshoot(progress(t, pop, pop + 0.4)) * (1 - easeIn(progress(t, close, snap)))
+        let flight = progress(t, pop, snap)
+        f.starLift = flight >= 1 ? 0 : sin(.pi * pow(flight, 0.7))
+        f.starScale = overshoot(progress(t, pop, pop + 0.3))
+        f.starSpin = 360 * easeInOut(flight)
+        f.glow = easeOut(progress(t, pop, pop + 0.12)) * (1 - easeInOut(progress(t, pop + 0.12, snap)))
+        let burst = progress(t, pop, pop + 0.95)
+        f.burst = burst < 1 ? burst : 0
+        f.word = progress(t, 1.65, 2.45)
         return f
+    }
+
+    /// One letter's own 0..1 within the wordmark's progress; rises past its line and settles.
+    static func letter(_ index: Int, of count: Int, word: Double) -> Double {
+        let start = 0.5 * Double(index) / Double(max(count - 1, 1))
+        return overshoot(progress(word, start, start + 0.5))
     }
 
     private static func progress(_ t: Double, _ a: Double, _ b: Double) -> Double {
         min(max((t - a) / (b - a), 0), 1)
     }
 
+    /// A parabola from 0 up to 1 and back between a and b.
+    private static func hop(_ t: Double, _ a: Double, _ b: Double) -> Double {
+        let x = progress(t, a, b)
+        return 4 * x * (1 - x)
+    }
+
+    /// A squash at an impact that rings out in 0.3 s.
+    private static func recoil(_ t: Double, _ impact: Double) -> Double {
+        let x = progress(t, impact, impact + 0.3)
+        return x > 0 && x < 1 ? sin(x * 2 * .pi) * (1 - x) : 0
+    }
+
+    private static func easeIn(_ x: Double) -> Double { x * x * x }
     private static func easeOut(_ x: Double) -> Double { 1 - pow(1 - x, 3) }
+
+    /// Eases out past 1 by about a tenth, then settles.
+    private static func overshoot(_ x: Double) -> Double {
+        x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.7 * pow(x - 1, 3) + 1.7 * pow(x - 1, 2)
+    }
 
     private static func easeInOut(_ x: Double) -> Double {
         x < 0.5 ? 4 * x * x * x : 1 - pow(-2 * x + 2, 3) / 2
     }
 }
 
-/// Sampled from AppIcon's icon_512x512@2x.png; brand colors ignore theme and dark mode.
+/// Sampled from assets/icon.png; brand colors ignore theme and dark mode.
 private enum IntroPalette {
-    static let navyTop = Color(red: 75 / 255, green: 80 / 255, blue: 144 / 255)
-    static let navyBottom = Color(red: 52 / 255, green: 58 / 255, blue: 110 / 255)
-    static let navyStar = Color(red: 78 / 255, green: 82 / 255, blue: 147 / 255)
-    static let cream = Color(red: 249 / 255, green: 246 / 255, blue: 243 / 255)
-    static let coral = Color(red: 255 / 255, green: 150 / 255, blue: 131 / 255)
+    static let navyTop = Color(red: 62 / 255, green: 62 / 255, blue: 130 / 255)
+    static let navyBottom = Color(red: 38 / 255, green: 38 / 255, blue: 86 / 255)
+    static let cream = Color(red: 249 / 255, green: 246 / 255, blue: 241 / 255)
+    static let coral = Color(red: 255 / 255, green: 131 / 255, blue: 115 / 255)
 }
 
-/// A ~2.4 s motion-graphic intro built from the app icon mark, played once per
+/// A ~2.6 s motion-graphic intro built from the app icon mark, played once per
 /// process while startup runs underneath, then cross-faded to the launcher.
 struct LaunchIntro: View {
     @Environment(AppModel.self) private var model
@@ -139,38 +170,25 @@ struct LaunchIntro: View {
 
     private func content(frame: Frame, waiting: Bool) -> some View {
         GeometryReader { geo in
-            let d = min(max(0.2 * min(geo.size.width, geo.size.height), 120), 200)
+            let d = min(max(0.27 * min(geo.size.width, geo.size.height), 140), 280)
             let center = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
             ZStack {
                 Rectangle().fill(.background)
                 LinearGradient(colors: [IntroPalette.navyTop, IntroPalette.navyBottom],
                     startPoint: .top, endPoint: .bottom)
                     .opacity(frame.backdrop)
-                // A Liquid Glass disc the mark settles into.
-                Circle()
-                    .fill(.clear)
-                    .frame(width: d * 1.6, height: d * 1.6)
-                    .glassEffect(.regular.tint(IntroPalette.cream.opacity(0.08)), in: .circle)
-                    .scaleEffect(0.9 + 0.1 * frame.backdrop)
-                    .opacity(frame.backdrop)
-                    .position(center)
                 Canvas { context, _ in
-                    draw(context: &context, center: center, diameter: d, frame: frame)
+                    draw(context: &context, center: center, diameter: d, drop: center.y + d, frame: frame)
                 }
                 .accessibilityHidden(true)
                 VStack(spacing: 12) {
-                    Text(verbatim: Brand.appName)
-                        .font(.system(size: 28, weight: .bold))
-                        .tracking(frame.wordTracking)
-                        .foregroundStyle(IntroPalette.cream)
-                        .opacity(frame.wordOpacity)
-                        .offset(y: frame.wordOffset)
+                    wordmark(progress: frame.word, size: 0.2 * d)
                     ProgressView()
                         .controlSize(.small)
                         .tint(IntroPalette.cream)
                         .opacity(waiting ? 1 : 0)
                 }
-                .position(x: center.x, y: center.y + d * 1.1)
+                .position(x: center.x, y: center.y + d * 1.0)
             }
         }
         .ignoresSafeArea()
@@ -183,60 +201,101 @@ struct LaunchIntro: View {
 
     private typealias Frame = IntroTimeline.Frame
 
+    private func wordmark(progress: Double, size: Double) -> some View {
+        let letters = Array(Brand.appName)
+        return HStack(spacing: 1.5) {
+            ForEach(letters.indices, id: \.self) { index in
+                let shown = IntroTimeline.letter(index, of: letters.count, word: progress)
+                Text(verbatim: String(letters[index]))
+                    .opacity(min(shown, 1))
+                    .offset(y: 0.7 * size * (1 - shown))
+            }
+        }
+        .font(.system(size: size, weight: .heavy, design: .rounded))
+        .foregroundStyle(IntroPalette.cream)
+    }
+
     /// Everything but the wordmark, in a coordinate system centred on the mark.
     /// The split runs at -28.5 degrees, measured from the app icon: its unit
     /// vector s rises to the right, its normal n points at the coral side.
-    private func draw(context: inout GraphicsContext, center: CGPoint, diameter d: Double, frame: Frame) {
+    private func draw(context: inout GraphicsContext, center: CGPoint, diameter d: Double, drop: Double, frame: Frame) {
         let s = CGVector(dx: 0.878, dy: -0.477)
         let n = CGVector(dx: 0.477, dy: 0.878)
         let r = d / 2
         let halfGap = 0.035 * d / 2
-        let separation = 0.22 * d * frame.split
+        let separation = 0.24 * d * frame.split
+        let lift = frame.height * drop
 
-        var ring = context
-        ring.translateBy(x: center.x, y: center.y)
-        ring.opacity = frame.ringOpacity
-        ring.stroke(Path(ellipseIn: CGRect(x: -frame.ringRadius * d, y: -frame.ringRadius * d,
-            width: 2 * frame.ringRadius * d, height: 2 * frame.ringRadius * d)),
-            with: .color(IntroPalette.cream), lineWidth: 1.5)
+        // The shadow on the floor tightens as the capsule comes down.
+        let near = max(0, 1 - lift / (1.2 * d))
+        var shadow = context
+        shadow.opacity = 0.28 * near * frame.backdrop
+        shadow.addFilter(.blur(radius: 0.05 * d))
+        let width = d * (0.45 + 0.35 * near)
+        shadow.fill(Path(ellipseIn: CGRect(x: center.x - width / 2, y: center.y + 0.56 * d, width: width, height: 0.09 * d)), with: .color(.black))
+
+        if frame.glow > 0 {
+            let reach = 2.1 * d
+            var glow = context
+            glow.opacity = frame.glow
+            glow.fill(Path(ellipseIn: CGRect(x: center.x - reach, y: center.y - reach, width: 2 * reach, height: 2 * reach)),
+                with: .radialGradient(Gradient(colors: [IntroPalette.cream.opacity(0.75), IntroPalette.coral.opacity(0.28), .clear]),
+                    center: center, startRadius: 0, endRadius: reach))
+        }
+        if frame.burst > 0 { drawBurst(context: context, center: center, diameter: d, progress: frame.burst) }
 
         var capsule = context
-        capsule.translateBy(x: center.x, y: center.y)
+        // Squash against the floor, not around the middle.
+        capsule.translateBy(x: center.x, y: center.y - lift + r)
+        capsule.scaleBy(x: 1 / frame.stretch, y: frame.stretch)
+        capsule.translateBy(x: 0, y: -r)
+        var star = capsule
         capsule.rotate(by: .degrees(frame.rotation))
-        capsule.scaleBy(x: frame.scale, y: frame.scale)
         // Each half keeps its closed-icon shape (boundary at +-halfGap) and is
         // translated by +-separation along n: cream up-left, coral down-right.
         var cream = capsule
         cream.translateBy(x: -separation * n.dx, y: -separation * n.dy)
-        cream.fill(halfDisc(side: -1, boundary: -halfGap, s: s, n: n, r: r),
-            with: .color(IntroPalette.cream))
+        cream.fill(halfDisc(side: -1, boundary: -halfGap, s: s, n: n, r: r), with: .color(IntroPalette.cream))
         var coral = capsule
         coral.translateBy(x: separation * n.dx, y: separation * n.dy)
-        coral.fill(halfDisc(side: 1, boundary: halfGap, s: s, n: n, r: r),
-            with: .color(IntroPalette.coral))
+        coral.fill(halfDisc(side: 1, boundary: halfGap, s: s, n: n, r: r), with: .color(IntroPalette.coral))
 
-        // The star rides the cream half's frame: it sits s*0.083d - n*0.187d
-        // from the centre in the icon, so it stays fully inside the half.
-        let starCenter = CGPoint(x: s.dx * 0.083 * d - n.dx * 0.187 * d,
-            y: s.dy * 0.083 * d - n.dy * 0.187 * d)
-        var star = cream
-        star.translateBy(x: starCenter.x, y: starCenter.y)
-        star.scaleBy(x: frame.starScale, y: frame.starScale)
-        star.fill(sparkle(radius: 0.19 * d), with: .color(IntroPalette.navyStar))
+        // At rest the star sits s*0.083d - n*0.187d from the centre, as in the icon. In flight it
+        // clears the halves, where cream shows on navy, and turns navy again on the cream half.
+        guard frame.starScale > 0 else { return }
+        let home = CGPoint(x: s.dx * 0.083 * d - n.dx * (0.187 * d + separation), y: s.dy * 0.083 * d - n.dy * (0.187 * d + separation))
+        star.translateBy(x: home.x * (1 - frame.starLift), y: home.y - frame.starLift * 0.95 * d)
+        star.rotate(by: .degrees(frame.starSpin))
+        let size = frame.starScale * (1 + 0.5 * frame.starLift)
+        star.scaleBy(x: size, y: size)
+        let shape = sparkle(radius: 0.19 * d)
+        star.fill(shape, with: .color(IntroPalette.navyTop))
+        star.opacity = min(1, max(0, (frame.starLift - 0.25) / 0.3))
+        star.fill(shape, with: .color(IntroPalette.cream))
+    }
 
-        // Eight short radial dashes fly outward and fade.
-        guard frame.sparkles > 0 else { return }
-        var burst = context
-        burst.translateBy(x: center.x, y: center.y)
-        burst.opacity = 1 - frame.sparkles
-        let distance = (0.7 + 0.4 * frame.sparkles) * d
-        for i in 0 ..< 8 {
-            let angle = Double(i) * .pi / 4
-            var dash = Path()
-            dash.move(to: CGPoint(x: cos(angle) * distance, y: sin(angle) * distance))
-            dash.addLine(to: CGPoint(x: cos(angle) * (distance + 0.07 * d), y: sin(angle) * (distance + 0.07 * d)))
-            burst.stroke(dash, with: .color(i.isMultiple(of: 2) ? IntroPalette.cream : IntroPalette.coral),
-                style: StrokeStyle(lineWidth: 2, lineCap: .round))
+    /// A shock ring, then confetti that flies out, tumbles and falls. Fixed spread, so frames repeat exactly.
+    private func drawBurst(context: GraphicsContext, center: CGPoint, diameter d: Double, progress x: Double) {
+        let out = 1 - pow(1 - x, 3)
+        var ring = context
+        ring.opacity = 0.6 * pow(1 - x, 2)
+        let radius = (0.5 + 1.5 * out) * d
+        ring.stroke(Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius)),
+            with: .color(IntroPalette.cream), lineWidth: 0.05 * d * (1 - x))
+        for i in 0 ..< 26 {
+            // The golden angle spreads the pieces without a visible pattern.
+            let angle = Double(i) * 2.39996, reach = (0.95 + 0.85 * Double((i * 7) % 10) / 10) * d
+            var piece = context
+            piece.opacity = min(1, 2.5 * (1 - x))
+            piece.translateBy(x: center.x + cos(angle) * reach * out, y: center.y + sin(angle) * reach * out + 0.55 * d * x * x)
+            piece.rotate(by: .radians(angle + x * (i.isMultiple(of: 2) ? 7 : -7)))
+            let size = (0.06 + 0.025 * Double(i / 3 % 3)) * d
+            let color = i.isMultiple(of: 2) ? IntroPalette.coral : IntroPalette.cream
+            switch i % 3 {
+            case 0: piece.fill(sparkle(radius: size), with: .color(color))
+            case 1: piece.fill(Path(ellipseIn: CGRect(x: -size / 2, y: -size / 2, width: size, height: size)), with: .color(color))
+            default: piece.fill(Path(roundedRect: CGRect(x: -size, y: -size / 4, width: 2 * size, height: size / 2), cornerRadius: size / 4), with: .color(color))
+            }
         }
     }
 
