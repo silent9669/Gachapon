@@ -4185,7 +4185,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thiết Lập Runtime…"
+            "value" : "Thiết lập…"
           }
         }
       }
@@ -5515,6 +5515,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "绝区零"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa"
+          }
+        }
+      }
+    },
+    "Primary" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chính"
+          }
+        }
+      }
+    },
+    "Secondary" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phụ"
+          }
+        }
+      }
+    },
+    "The game closed during startup." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game đã đóng trong lúc khởi động."
           }
         }
       }
