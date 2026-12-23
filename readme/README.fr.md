@@ -15,14 +15,16 @@
 
 <table>
 <tr><td><img src="../assets/screenshots/home.jpg" alt="Accueil"></td><td><img src="../assets/screenshots/play-settings.jpg" alt="Réglages de jeu"></td></tr>
+<tr><td><img src="../assets/screenshots/game-settings.jpg" alt="Réglages d’un jeu"></td><td><img src="../assets/screenshots/performance.jpg" alt="Aide et performances"></td></tr>
 <tr><td><img src="../assets/screenshots/dependencies.jpg" alt="Dépendances"></td><td><img src="../assets/screenshots/diagnostics.jpg" alt="Diagnostic"></td></tr>
 </table>
 
 ## Fonctionnalités
 
 - **Installer et jouer au même endroit.** Un court guide installe chaque jeu depuis les serveurs officiels de HoYoverse ; mises à jour, réparations et packs de voix suivent.
-- **Réglages par jeu, ajustés pour vous.** Graphismes (D3DMetal ou DXMT), limite d’images, graphismes du jeu et plein écran pour chaque jeu, plus le mode Jeu, la manette et le statut Discord. « Optimiser » règle tout d’après la façon dont chaque jeu a vraiment tourné sur votre Mac.
-- **Bibliothèques gérées pour vous.** Wine, DXMT et D3DMetal se téléchargent et se mettent à jour seuls, chacun avec une ligne sur son rôle.
+- **Réglages par jeu, ajustés pour vous.** Cliquez sur l’affiche d’un jeu pour régler les graphismes (D3DMetal ou DXMT), la limite d’images, les graphismes du jeu et le plein écran. « Optimiser » règle tout d’après la façon dont chaque jeu a vraiment tourné sur votre Mac.
+- **Voyez comment vos jeux tournent.** Gachapon mesure la fréquence d’images de vos sessions et l’affiche dans un graphique, par configuration graphique.
+- **Bibliothèques gérées pour vous.** Wine, DXMT et D3DMetal s’installent dans l’app. Un clic les met à jour, et vous pouvez revenir à une version plus ancienne.
 - **Historique des vœux, sauts et signaux.** Tirages, pity et 5 étoiles par bannière, lus depuis le lien enregistré par le jeu.
 - **Codes et connexion quotidienne.** Les nouveaux codes et la connexion quotidienne de chaque jeu, directement sur l’accueil.
 - **Aide en cas de plantage.** Le diagnostic indique ce qui a planté et exporte un paquet à joindre à un rapport de bug.
@@ -49,7 +51,7 @@ Nécessite un Mac Apple Silicon sous macOS 27 ou plus récent. Rosetta 2 est pro
 
 ## Aide
 
-Un bug ou une idée ? [Ouvrez un ticket](https://github.com/silent9669/Gachapon/issues). Pour un souci d'installation ou de lancement, joignez un lot de diagnostic : **Diagnostic** dans la barre latérale → **Exporter le lot de diagnostic…**. Les chemins et jetons en sont retirés.
+Un bug ou une idée ? [Ouvrez un ticket](https://github.com/silent9669/Gachapon/issues). Pour un souci d'installation ou de lancement, joignez un lot de diagnostic : **Diagnostic** dans la barre du bas → **Exporter le lot de diagnostic…**. Les chemins et jetons en sont retirés.
 
 ## Est-ce sûr ?
 

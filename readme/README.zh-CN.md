@@ -15,14 +15,16 @@
 
 <table>
 <tr><td><img src="../assets/screenshots/home.jpg" alt="主页"></td><td><img src="../assets/screenshots/play-settings.jpg" alt="游玩设置"></td></tr>
+<tr><td><img src="../assets/screenshots/game-settings.jpg" alt="单款游戏设置"></td><td><img src="../assets/screenshots/performance.jpg" alt="帮助与性能"></td></tr>
 <tr><td><img src="../assets/screenshots/dependencies.jpg" alt="依赖项"></td><td><img src="../assets/screenshots/diagnostics.jpg" alt="诊断"></td></tr>
 </table>
 
 ## 功能
 
 - **安装和游玩一站搞定。**简短的向导从 HoYoverse 官方服务器安装每款游戏；更新、修复和语音包也在这里。
-- **每款游戏单独设置，自动调优。**为每款游戏设置图形（D3DMetal 或 DXMT）、帧率上限、游戏内画质和全屏，另有游戏模式、手柄和 Discord 状态。“优化”会根据每款游戏在你的 Mac 上的实际运行情况一次设好。
-- **依赖库自动管理。**Wine、DXMT 和 D3DMetal 自动下载和更新，每一项都有一句话说明用途。
+- **每款游戏单独设置，自动调优。**点击游戏海报即可设置图形（D3DMetal 或 DXMT）、帧率上限、游戏内画质和全屏。“优化”会根据每款游戏在你的 Mac 上的实际运行情况一次设好。
+- **看清游戏运行表现。**Gachapon 会测量每次游玩的帧率，并按图形方案显示成图表。
+- **依赖库轻松管理。**Wine、DXMT 和 D3DMetal 直接在应用内安装，一键更新，也可以换回旧版本。
 - **祈愿、跃迁和调频记录。**根据游戏保存的链接，按卡池显示抽数、保底和五星。
 - **兑换码和签到。**每款游戏的新兑换码和每日签到都在主页。
 - **崩溃排查。**诊断页显示崩溃原因，并可导出附在问题报告里的诊断包。
@@ -49,7 +51,7 @@ brew install --cask gachapon
 
 ## 帮助
 
-发现问题或有想法？[提交 issue](https://github.com/silent9669/Gachapon/issues)。遇到安装或启动问题时，请附上诊断包：侧边栏的**诊断** → **导出诊断包…**。其中的路径和令牌会被移除。
+发现问题或有想法？[提交 issue](https://github.com/silent9669/Gachapon/issues)。遇到安装或启动问题时，请附上诊断包：底部栏的**诊断** → **导出诊断包…**。其中的路径和令牌会被移除。
 
 ## 安全吗？
 
