@@ -1,10 +1,30 @@
 {
   "schemaVersion": 1,
-  "revision": 6,
+  "revision": 9,
   "clientContract": "macgacha-runtime-v1",
   "manifest": {
     "schemaVersion": 3,
     "components": [
+      {
+        "id": "surround-audio-wine-11.22-2",
+        "kind": "surroundAudio",
+        "version": "wine-11.22-2",
+        "sourceMode": "download",
+        "url": "https://github.com/deruta74/MacGacha/releases/download/surround-audio-wine-11.22-2/surround-audio-wine-11.22-2.zip",
+        "size": 279887,
+        "installedSize": 1065876,
+        "sha256": {
+          "algorithm": "sha256",
+          "hex": "ee619735c64617011b9eface53b8f768bde11d9bcc8d481665ab48c9f114fc41"
+        },
+        "archive": "zip",
+        "license": {
+          "name": "LGPL-2.1-or-later",
+          "url": "https://github.com/deruta74/MacGacha/blob/main/compat/surround-audio/wine-11.22-rev2/NOTICE.md",
+          "redistributable": true,
+          "termsRevision": "surround-audio-wine-11.22-2"
+        }
+      },
       {
         "id": "surround-audio-wine-11.22-1",
         "kind": "surroundAudio",
@@ -150,6 +170,41 @@
           "url": "https://github.com/3Shain/dxmt/blob/v0.80/LICENSE",
           "redistributable": true,
           "termsRevision": "dxmt-0.80"
+        },
+        "overlay": [
+          {
+            "source": "x86_64-windows",
+            "destination": "lib/wine/x86_64-windows"
+          },
+          {
+            "source": "i386-windows",
+            "destination": "lib/wine/i386-windows"
+          },
+          {
+            "source": "x86_64-unix",
+            "destination": "lib/wine/x86_64-unix"
+          }
+        ]
+      },
+      {
+        "id": "dxmt-0.81",
+        "kind": "dxmt",
+        "version": "0.81",
+        "sourceMode": "download",
+        "url": "https://github.com/3Shain/dxmt/releases/download/v0.81/dxmt-v0.81.tar.gz",
+        "size": 35092578,
+        "installedSize": 100881033,
+        "sha256": {
+          "algorithm": "sha256",
+          "hex": "476e59eccd974c3dc74510ea8a9d8d923684414ff1a67c3c76d919cc05eccbe3"
+        },
+        "archive": "tar.gz",
+        "rootPath": "v0.81",
+        "license": {
+          "name": "MIT",
+          "url": "https://github.com/3Shain/dxmt/blob/v0.81/LICENSE",
+          "redistributable": true,
+          "termsRevision": "dxmt-0.81"
         },
         "overlay": [
           {
@@ -378,6 +433,28 @@
         "wineBinary": "bin/wine"
       },
       {
+        "id": "wine-11.22-macgacha-1.4",
+        "kind": "wine",
+        "version": "11.22-macgacha-1.4",
+        "sourceMode": "download",
+        "url": "https://github.com/MacGacha/Wine/releases/download/wine-11.22-macgacha-1.4/wine-11.22-macgacha-1.4.tar.xz",
+        "size": 91992592,
+        "installedSize": 620124433,
+        "sha256": {
+          "algorithm": "sha256",
+          "hex": "6788f1a311bb41bfdb9c4fa19e918155f6a866bd92ddcf95b65fceb7bfb2e7d5"
+        },
+        "archive": "tar.xz",
+        "rootPath": "wine",
+        "license": {
+          "name": "LGPL-2.1-or-later",
+          "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html",
+          "redistributable": true,
+          "termsRevision": "LGPL-2.1"
+        },
+        "wineBinary": "bin/wine"
+      },
+      {
         "id": "d3dmetal-4.0b3-macgacha-0.1.2",
         "kind": "d3dmetal",
         "version": "4.0b3-macgacha-0.1.2",
@@ -515,6 +592,28 @@
         "environment": {}
       },
       {
+        "id": "dxmt-wine11.22mg1.4-dxmt0.80",
+        "displayName": "DXMT",
+        "summary": "MacGacha Wine 11.22 · DXMT 0.80",
+        "backend": "dxmt",
+        "components": [
+          "wine-11.22-macgacha-1.4",
+          "dxmt-0.80"
+        ],
+        "environment": {}
+      },
+      {
+        "id": "dxmt-wine11.22mg1.4-dxmt0.81",
+        "displayName": "DXMT",
+        "summary": "MacGacha Wine 11.22 · DXMT 0.81",
+        "backend": "dxmt",
+        "components": [
+          "wine-11.22-macgacha-1.4",
+          "dxmt-0.81"
+        ],
+        "environment": {}
+      },
+      {
         "id": "d3dmetal-wine11.22mg1.1-gptk4.0b3",
         "displayName": "D3DMetal",
         "summary": "MacGacha Wine 11.22 · Apple D3DMetal 4.0 beta 3",
@@ -532,6 +631,17 @@
         "backend": "d3dmetal",
         "components": [
           "wine-11.22-macgacha-1.2",
+          "d3dmetal-4.0b3-macgacha-0.1.2"
+        ],
+        "environment": {}
+      },
+      {
+        "id": "d3dmetal-wine11.22mg1.4-gptk4.0b3-macgacha0.1.2",
+        "displayName": "D3DMetal",
+        "summary": "MacGacha Wine 11.22 · Apple D3DMetal 4.0 beta 3 · local patch",
+        "backend": "d3dmetal",
+        "components": [
+          "wine-11.22-macgacha-1.4",
           "d3dmetal-4.0b3-macgacha-0.1.2"
         ],
         "environment": {}
@@ -582,6 +692,18 @@
     {
       "bundleID": "d3dmetal-wine11.22mg1.2-gptk4.0b3-macgacha0.1.2",
       "profileID": "d3dmetal-wine11.22mg1.0-gptk4.0b3"
+    },
+    {
+      "bundleID": "dxmt-wine11.22mg1.4-dxmt0.80",
+      "profileID": "dxmt-wine11.22mg1.0-dxmt0.80"
+    },
+    {
+      "bundleID": "d3dmetal-wine11.22mg1.4-gptk4.0b3-macgacha0.1.2",
+      "profileID": "d3dmetal-wine11.22mg1.0-gptk4.0b3"
+    },
+    {
+      "bundleID": "dxmt-wine11.22mg1.4-dxmt0.81",
+      "profileID": "dxmt-wine11.22mg1.0-dxmt0.80"
     }
   ],
   "helperBindings": [
@@ -646,17 +768,23 @@
       "profileIDs": [
         "d3dmetal-wine11.22mg1.0-gptk4.0b3"
       ]
+    },
+    {
+      "componentID": "surround-audio-wine-11.22-2",
+      "profileIDs": [
+        "d3dmetal-wine11.22mg1.0-gptk4.0b3"
+      ]
     }
   ],
   "recommendedBundles": {
-    "dxmt": "dxmt-wine11.22mg1.2-dxmt0.80",
-    "d3dmetal": "d3dmetal-wine11.22mg1.2-gptk4.0b3-macgacha0.1.2"
+    "dxmt": "dxmt-wine11.22mg1.4-dxmt0.80",
+    "d3dmetal": "d3dmetal-wine11.22mg1.4-gptk4.0b3-macgacha0.1.2"
   },
   "recommendedHelpers": {
     "jadeite": "jadeite-4.1.0",
     "steamShim": "steam-shim-proton-10.0-4",
     "crypt32Fix": "crypt32-fix-wine-11.20-2",
-    "surroundAudio": "surround-audio-wine-11.22-1",
+    "surroundAudio": "surround-audio-wine-11.22-2",
     "genshinFps": "genshin-fps-unlock-2"
   }
 }
