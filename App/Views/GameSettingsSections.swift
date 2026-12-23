@@ -5,6 +5,31 @@ import LauncherCore
 import RuntimeManager
 import SwiftUI
 
+/// One game's launch settings in a sheet, opened from its poster or the chips on its page.
+struct GameSettingsSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let game: LauncherGame
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 12) {
+                GameAvatar(game: game, art: model.gameArt[game.id], size: 44)
+                Text(game.name).font(.title2.weight(.semibold))
+            }
+            GameSettingsSections(game: game)
+            HStack {
+                Spacer()
+                Button("Done") { dismiss() }
+                    .buttonStyle(.mgPrimary)
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(20)
+        .frame(width: 480)
+    }
+}
+
 /// How one game launches, right on its page. Every change is saved at once and applies the next time Play is pressed.
 /// The strip draws it as one compact panel: fixed-height hairline rows, labels left, controls right.
 struct GameSettingsSections: View {

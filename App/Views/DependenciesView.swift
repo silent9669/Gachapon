@@ -8,8 +8,7 @@ import LauncherCore
 import RuntimeManager
 import SwiftUI
 
-/// Every runtime Gachapon manages, as native grouped-Form sections: what each game needs,
-/// the runtime families it can pick from, and the disk space installed versions hold.
+/// Every runtime Gachapon manages, one card per category, and the disk space installed versions hold.
 struct DependenciesView: View {
     @Environment(AppModel.self) private var model
 
@@ -19,17 +18,22 @@ struct DependenciesView: View {
                 ProgressView("Checking installed dependencies…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                VStack(alignment: .leading, spacing: 16) {
-                    StorageSection()
-                    PerformanceSection()
-                    // Two full-height glass columns that fit without scrolling.
+                // One glass card per category in two columns; an open Versions list can scroll.
+                ScrollView {
                     HStack(alignment: .top, spacing: 16) {
-                        panel { categorySections(in: [.runtimes, .extras]) }
-                        panel { categorySections(in: [.compatibility]) }
+                        VStack(spacing: 16) {
+                            card(.runtimes)
+                            card(.extras)
+                        }
+                        VStack(spacing: 16) {
+                            card(.compatibility)
+                            StorageSection()
+                        }
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
+                .scrollBounceBehavior(.basedOnSize)
                 .themedSurface()
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
@@ -53,25 +57,20 @@ struct DependenciesView: View {
         }
     }
 
-    @ViewBuilder private func categorySections(in categories: [RuntimeCategory]) -> some View {
-        ForEach(categories, id: \.self) { category in
-            let groups = groups(in: category)
-            if !groups.isEmpty {
-                Section(category.title) {
-                    ForEach(groups) { group in DependencyGroupRow(group: group) }
+    @ViewBuilder private func card(_ category: RuntimeCategory) -> some View {
+        let groups = groups(in: category)
+        if !groups.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(category.title).font(.headline).padding(.bottom, 6)
+                ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
+                    if index > 0 { Divider().padding(.leading, 40) }
+                    DependencyGroupRow(group: group).padding(.vertical, 10)
                 }
             }
-        }
-    }
-
-    private func panel<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        Form { content() }
-            .formStyle(.grouped)
-            .scrollContentBackground(.hidden)
-            .scrollDisabled(true)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .clipShape(.rect(cornerRadius: 24, style: .continuous))
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
             .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
+        }
     }
 
     private func groups(in category: RuntimeCategory) -> [RuntimeVersionGroup] {
@@ -157,11 +156,15 @@ private struct DependencyGroupRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 // The name gets the whole line; the status shares the purpose line below it.
                 Text(group.rows[0].kindName).font(.callout.weight(.semibold)).lineLimit(1)
-                HStack(spacing: 6) {
-                    badge.lineLimit(1).fixedSize()
-                    if let purpose = DependencyIcon.purpose(group.id) {
-                        Text(purpose).font(.caption).foregroundStyle(.secondary).lineLimit(1).help(Text(purpose))
+                // In a narrow window the purpose steps aside rather than ending after two letters.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) {
+                        badge.lineLimit(1).fixedSize()
+                        if let purpose = DependencyIcon.purpose(group.id) {
+                            Text(purpose).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
                     }
+                    badge.lineLimit(1).fixedSize()
                 }
                 detail
                     .lineLimit(2)
@@ -173,9 +176,10 @@ private struct DependencyGroupRow: View {
             // second button (GPTK import) grows the actions cell left, never right.
             Text(size.map(ByteSize.text) ?? "")
                 .detailStyle().monospacedDigit()
-                .frame(width: 48, alignment: .trailing)
-            UsedByIcons(familyID: group.id)
+                .lineLimit(1)
                 .frame(width: 62, alignment: .trailing)
+            UsedByIcons(familyID: group.id)
+                .frame(width: 78, alignment: .trailing)
             actions
                 .frame(minWidth: 84, alignment: .trailing)
             ActiveMenu(row: activeRowForMenu, remove: { removing = activeRowForMenu }, reveal: bundleFolder, details: { showsDetails = true })
@@ -350,49 +354,6 @@ private struct DependencyDetails: View {
     }
 }
 
-// MARK: - Performance
-
-/// Each game's measured frame rate and GPU time per graphics layer, from its last five sessions.
-/// The faster layer is highlighted, so the choice comes from this Mac's own numbers.
-private struct PerformanceSection: View {
-    @Environment(AppModel.self) private var model
-    /// Every graphics setup worth comparing; ZZZ also runs a DirectX 12 renderer on D3DMetal.
-    private static let setups: [(backend: RuntimeBackend, directX12: Bool, name: String)] =
-        [(.d3dmetal, true, "D3DMetal DX12"), (.d3dmetal, false, "D3DMetal"), (.dxmt, false, "DXMT")]
-
-    private func results(_ game: String) -> [(String, (fps: Double, gpuMilliseconds: Double, sessions: Int))] {
-        Self.setups.compactMap { setup in model.performance(for: game, backend: setup.backend, directX12: setup.directX12).map { (setup.name, $0) } }
-    }
-
-    private var games: [LauncherGame] { model.visibleGames.filter { !results($0.id).isEmpty } }
-
-    var body: some View {
-        if !games.isEmpty {
-            HStack(alignment: .top, spacing: 24) {
-                Label("Performance", systemImage: "gauge.with.dots.needle.67percent").font(.headline)
-                ForEach(games) { game in
-                    let results = results(game.id)
-                    let fastest = results.count > 1 ? results.max { $0.1.fps < $1.1.fps }?.0 : nil
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(game.name).font(.callout.weight(.semibold)).lineLimit(1)
-                        ForEach(results, id: \.0) { name, result in
-                            Text(StatusText.joined(StatusText.joined(name, String(localized: "\(Int(result.fps.rounded())) FPS")),
-                                String(localized: "GPU \(result.gpuMilliseconds.formatted(.number.precision(.fractionLength(1)))) ms")))
-                                .detailStyle().monospacedDigit()
-                                .foregroundStyle(name == fastest ? AnyShapeStyle(.green) : AnyShapeStyle(.secondary))
-                                .help(String(localized: "Sessions measured: \(result.sessions)"))
-                        }
-                    }
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
-            .glassEffect(.regular, in: .rect(cornerRadius: 20, style: .continuous))
-        }
-    }
-}
-
 // MARK: - Storage
 
 /// What installed runtimes hold on disk, and old versions Clean Up can free.
@@ -437,37 +398,34 @@ private struct StorageSection: View {
             keepIDs: keepIDs, operationRunning: operationRunning)
     }
 
-    /// One slim glass strip: the share bar with its legend, the total and Clean Up.
+    /// The total and Clean Up over the share bar, then one legend row per graphics layer.
     var body: some View {
-        HStack(spacing: 16) {
-            Label("Storage", systemImage: "internaldrive").font(.headline)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label("Storage", systemImage: "internaldrive").font(.headline)
+                Spacer()
+                Text(totalBytes > 0 ? ByteSize.text(totalBytes) : "—").font(.headline).monospacedDigit()
+                Button("Clean Up…") { cleaning = true }
+                    .buttonStyle(.glass)
+                    .disabled(items.isEmpty)
+            }
             if totalBytes > 0 {
-                VStack(alignment: .leading, spacing: 4) {
-                    ShareBar(segments: segments)
-                    // The legend names the same segments the bar draws.
-                    HStack(spacing: 12) {
-                        ForEach(installed.filter { $0.size > 0 }, id: \.id) { item in
-                            Label {
-                                Text(verbatim: item.name + " " + ByteSize.text(item.size))
-                            } icon: {
-                                Circle().fill(tint(item.id)).frame(width: 7, height: 7)
-                            }
-                            .detailStyle()
+                ShareBar(segments: segments)
+                HStack(spacing: 16) {
+                    ForEach(segments) { segment in
+                        Label {
+                            Text(verbatim: segment.id + " " + ByteSize.text(Int64(segment.value)))
+                        } icon: {
+                            Circle().fill(segment.tint).frame(width: 7, height: 7)
                         }
+                        .detailStyle()
                     }
                 }
-                .frame(maxWidth: .infinity)
-            } else {
-                Spacer()
             }
-            Text(totalBytes > 0 ? ByteSize.text(totalBytes) : "—").font(.headline).monospacedDigit()
-            Button("Clean Up…") { cleaning = true }
-                .buttonStyle(.glass)
-                .disabled(items.isEmpty)
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
-        .glassEffect(.regular, in: .rect(cornerRadius: 20, style: .continuous))
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
         .task(id: measureKey) { await measure() }
         .confirmationDialog("Clean Up Old Versions?", isPresented: $cleaning) {
             ForEach(items) { item in
@@ -482,9 +440,12 @@ private struct StorageSection: View {
 
     private var totalBytes: Int64 { installed.reduce(Int64(0)) { $0 + $1.size } }
 
-    /// One segment per measured bundle, tinted by graphics layer.
+    /// One segment per graphics layer, its versions added up.
     private var segments: [ShareBar.Segment] {
-        installed.filter { $0.size > 0 }.map { ShareBar.Segment(id: $0.id, tint: tint($0.id), value: Double($0.size)) }
+        Dictionary(grouping: installed.filter { $0.size > 0 }, by: \.name).map { name, versions in
+            ShareBar.Segment(id: name, tint: tint(versions[0].id), value: Double(versions.reduce(0) { $0 + $1.size }))
+        }
+        .sorted { $0.value > $1.value }
     }
 
     private func tint(_ id: String) -> Color {

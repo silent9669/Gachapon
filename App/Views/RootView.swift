@@ -196,7 +196,7 @@ struct RootView: View {
         switch tool {
         case .play: PlaySettingsView(images: images) { gameSheet = model.gameRecord($0) == nil ? .install($0) : .setup($0) }
         case .dependencies: DependenciesView()
-        case .support: SupportView(game: game) { page = .game(game.id) }
+        case .support: SupportView(initial: game)
         case .diagnostics: DiagnosticsView()
         }
     }
@@ -271,7 +271,7 @@ struct RootView: View {
         .onChange(of: activeState, initial: true) { updateWindowState() }
         .onChange(of: scenePhase) { updateWindowState() }
         // The floor is the rail's two capsules plus their insets, so they never overlap.
-        .frame(minWidth: 1100, minHeight: 700)
+        .frame(minWidth: 1100, minHeight: 648)
         .sheet(item: $gameSheet) { sheet in
             switch sheet {
             case .install(let id):
@@ -447,7 +447,7 @@ struct RootView: View {
     @discardableResult
     static func resizeMainWindow(to size: CGSize) -> Bool {
         var resized = false
-        for window in NSApp.windows where !(window is NSPanel) {
+        for window in NSApp.windows where !(window is NSPanel) && !window.isSheet {
             window.setFrameAutosaveName("")
             window.setContentSize(size)
             window.center()

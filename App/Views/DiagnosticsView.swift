@@ -40,6 +40,15 @@ struct DiagnosticsView: View {
         }
     }
 
+    /// Events in a row with the same message, folded into one: a refresh logs dozens of responses.
+    static func folded(_ entries: [LogEntry]) -> [(entry: LogEntry, count: Int)] {
+        entries.reduce(into: []) { result, entry in
+            if let last = result.last, last.entry.message == entry.message, last.entry.category == entry.category, last.entry.level == entry.level {
+                result[result.count - 1] = (entry, last.count + 1)
+            } else { result.append((entry, 1)) }
+        }
+    }
+
     var body: some View {
         // A summary panel beside the event list, both glass, filling the page.
         HStack(alignment: .top, spacing: 16) {
@@ -52,7 +61,8 @@ struct DiagnosticsView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
         }
-        .padding(20)
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .pageBackground()
         .navigationTitle("Diagnostics")
@@ -200,7 +210,7 @@ struct DiagnosticsView: View {
             }
             .padding(14)
             Divider()
-            let rows = filtered
+            let rows = Array(Self.folded(filtered).reversed())
             if rows.isEmpty {
                 ContentUnavailableView(
                     model.logLines.isEmpty ? "No events yet" : "No matching events",
@@ -211,8 +221,8 @@ struct DiagnosticsView: View {
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(Array(rows.enumerated()), id: \.offset) { index, entry in
-                            LogRow(entry: entry)
+                        ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                            LogRow(entry: row.entry, count: row.count)
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 5)
                                 .background(index.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.04))
@@ -221,7 +231,6 @@ struct DiagnosticsView: View {
                     .textSelection(.enabled)
                     .padding(.vertical, 8)
                 }
-                .defaultScrollAnchor(.bottomLeading)
             }
         }
         .clipShape(.rect(cornerRadius: 24, style: .continuous))
@@ -277,6 +286,7 @@ struct LogEntry {
 
 private struct LogRow: View {
     let entry: LogEntry
+    let count: Int
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -292,7 +302,13 @@ private struct LogRow: View {
                 .frame(width: 84, alignment: .leading)
                 .lineLimit(1)
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.message)
+                HStack(spacing: 8) {
+                    Text(entry.message)
+                    if count > 1 {
+                        Text(count, format: .number).fontWeight(.semibold).foregroundStyle(.secondary)
+                            .padding(.horizontal, 6).background(.primary.opacity(0.1), in: .capsule)
+                    }
+                }
                 if !entry.details.isEmpty {
                     Text(entry.details).foregroundStyle(.secondary)
                 }

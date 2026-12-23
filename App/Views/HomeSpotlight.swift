@@ -79,6 +79,7 @@ struct HomeSpotlight: View {
         .background { backdrop }
         .clipShape(.rect(cornerRadius: 28, style: .continuous))
         .motionAnimation(.smooth(duration: 0.35), value: focused.id)
+        .contentShape(.rect(cornerRadius: 28, style: .continuous))
         .onHover { inside = $0 }
         // Rotates to the next game every five seconds; picking one restarts the timer. Reduced
         // motion (or a running game) keeps the focused game still, and so does a pointer or a
@@ -103,6 +104,8 @@ struct HomeSpotlight: View {
             LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
         }
         .accessibilityHidden(true)
+        // Clipping hides the overflowing art but keeps it clickable, over the cards below too.
+        .allowsHitTesting(false)
     }
 
     /// Avatars across the art; the focused one grows with a white ring, and a click on it opens the game.

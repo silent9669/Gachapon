@@ -238,6 +238,11 @@ private struct StreakCard: View {
         if !model.runtimesReady {
             items.append(Item(id: "deps", symbol: "shippingbox.fill", tint: .orange, title: Text("Dependencies"), target: .tool(.dependencies)))
         }
+        for id in model.availableRuntimeUpdates {
+            guard let row = model.rows.first(where: { $0.id == id }) else { continue }
+            items.append(Item(id: "update-\(id)", symbol: "shippingbox.fill", tint: .blue,
+                title: Text("\(row.kindName): Update to \(DependencyText.name(row))"), target: .tool(.dependencies)))
+        }
         if model.hasSlowGame {
             items.append(Item(id: "optimize", symbol: "wand.and.sparkles", tint: .purple, title: Text("Optimize"), target: nil))
         }

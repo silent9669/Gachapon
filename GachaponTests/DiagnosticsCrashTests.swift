@@ -13,4 +13,13 @@ import Testing
         #expect(crash.game == "zzz" && crash.category == "audio" && crash.module == "xaudio2_9")
         #expect(DiagnosticsView.latestCrash(in: [lines[2]]) == nil)
     }
+
+    @Test func repeatedEventsFoldIntoTheNewest() {
+        let entries = ["response", "response", "sweep", "response"].enumerated().map {
+            LogEntry(line: #"{"category":"art","level":"info","message":"\#($1)","metadata":{"n":"\#($0)"}}"#)
+        }
+        let rows = DiagnosticsView.folded(entries)
+        #expect(rows.map(\.count) == [2, 1, 1])
+        #expect(rows[0].entry.details == "n=1")
+    }
 }
