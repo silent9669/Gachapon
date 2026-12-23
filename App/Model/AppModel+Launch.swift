@@ -183,6 +183,10 @@ import RuntimeManager
             let settings = launchSettings(for: id)
             performanceStarts[id] = (Date.now, settings.backend.rawValue, usesDirectX12(id),
                 settings.unlockFPS ? settings.unlockTarget : settings.frameLimit, settings.graphicsLabel, settings.resolutionScale)
+            Task {
+                await refreshInGameGraphics(id)
+                sessionGraphics[id] = inGameGraphics[id]?.now
+            }
             // Discord detects a Discord-named helper itself as the verified game; Rich Presence would only duplicate it.
             if let family = GameDefinition.find(id)?.family, !launchSettings(for: id).discordDetection { discordPresence.started(family: family) }
         case .ready: launchStates[id] = .ready; launchWindows.ready(gameID: id)

@@ -130,6 +130,8 @@ struct RuntimeSetupSheet: View {
         case .gameGraphics(let from, let to):
             let level = { (value: GameGraphicsLevel?) in value.map(GameSettingsSections.name(of:)) ?? String(localized: "Game's own") }
             return ("In-game graphics", level(from), level(to))
+        case .customGraphics(_, _, let to):
+            return ("In-game graphics", String(localized: "Custom"), to.map(GameSettingsSections.name(of:)) ?? String(localized: "Game's own"))
         case .fullscreen(let from, let to):
             let mode = { (value: Bool?) in value.map(onOff) ?? String(localized: "Game's own") }
             return ("Fullscreen", mode(from), mode(to))

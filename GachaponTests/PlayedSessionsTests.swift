@@ -2,6 +2,7 @@
 // Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Launch
+import RuntimeManager
 import Testing
 @testable import Gachapon
 
@@ -117,6 +118,28 @@ autopatchos.zenlesszonezero.com:443 allow
     #expect(model.performanceSamples.count == count)
     #expect(try #require(PlayedSessions.parse(header.replacingOccurrences(of: "discordDetection: false)",
         with: "discordDetection: false, resolutionScale: Optional(80))") + "\nsession ended: normal", end: .distantFuture)).resolutionScale == 80)
+}
+
+/// Sessions count for a preset only when they ran with the same in-game choices.
+@MainActor @Test func sessionsMatchByTheirGraphicsChoices() {
+    let model = AppModel.preview(), now = Date.now
+    model.inGameGraphics["zzz"] = InGameGraphics(now: ["10": 2, "15": 3], own: ["10": 2, "15": 3])
+    func play(_ low: Double, _ graphics: [String: Int]?, minutesAgo: Double, direct: Double = 1) {
+        model.record(PerformanceSample(game: "zzz", backend: "d3dmetal", date: now.addingTimeInterval(-minutesAgo * 60), seconds: 600, fps: 70, gpuMilliseconds: 10,
+            directX12: true, frameLimit: 120, low: low, direct: direct, graphics: graphics))
+    }
+    var settings = LaunchSettings.defaults(for: "zzz")
+    play(46, ["10": 2, "15": 3], minutesAgo: 90)
+    play(34, ["10": 2, "15": 3], minutesAgo: 60, direct: 0)
+    play(58, ["10": 1, "15": 2], minutesAgo: 30)
+    #expect(model.measured(for: "zzz", settings: settings)?.fps == 46)
+    // Medium leaves the two entries as in the third session, whoever set them then.
+    settings.gameGraphics = .medium
+    #expect(model.measured(for: "zzz", settings: settings)?.fps == 58)
+    settings.gameGraphics = .low
+    #expect(model.measured(for: "zzz", settings: settings) == nil)
+    settings.gameGraphics = nil; settings.inGameOptions = ["10": 1, "15": 2]
+    #expect(model.measured(for: "zzz", settings: settings)?.fps == 58)
 }
 
 private actor Counter {

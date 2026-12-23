@@ -10,7 +10,11 @@ struct GameSettingsSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let game: LauncherGame
-    @State private var inGame: [ZenlessGraphics.Entry: Int]?
+
+    /// Only ZZZ's entries can be set one by one.
+    private var inGame: [String: Int]? {
+        LaunchResolver.gameGraphicsSettings(game.id) == .zenless ? model.inGameGraphics[game.id]?.own : nil
+    }
 
     private var settings: Binding<LaunchSettings> {
         Binding(get: { model.launchSettings(for: game.id) },
@@ -36,34 +40,24 @@ struct GameSettingsSheet: View {
         }
         .padding(20)
         .frame(width: inGame == nil ? 480 : 820)
-        .task(id: model.gameRecord(game.id)?.installPath) {
-            guard LaunchResolver.gameGraphicsSettings(game.id) == .zenless, let record = model.gameRecord(game.id),
-                  let definition = GameDefinition.find(game.id) else { return }
-            let folder = record.installPath.appendingPathComponent(definition.dataDirectoryName)
-            let support = model.paths.root, id = game.id
-            inGame = await Task.detached { ZenlessGraphics.own(dataFolder: folder, supportRoot: support, gameID: id) }.value
-        }
+        .task(id: model.gameRecord(game.id)?.installPath) { await model.refreshInGameGraphics(game.id) }
     }
 }
 
 /// The game's own graphics menu, each entry adjustable. Changes apply at the next launch.
 private struct InGameGraphicsPanel: View {
-    let own: [ZenlessGraphics.Entry: Int]
+    let own: [String: Int]
     @Binding var settings: LaunchSettings
-
-    private static let rows: [(ZenlessGraphics.Entry, LocalizedStringKey)] = [
-        (.renderResolution, "Render resolution"), (.shadows, "Shadows"), (.volumetricFog, "Volumetric fog"), (.reflections, "Reflections"),
-        (.effects, "Effects"), (.globalIllumination, "Global illumination"), (.characterAnimation, "High-precision animation"),
-    ]
 
     var body: some View {
         StripPanel(title: "In-game graphics") {
-            ForEach(Self.rows.filter { own[$0.0] != nil }, id: \.0) { entry, title in
-                PanelRow(hairline: entry != Self.rows.last?.0) {
+            let rows = InGameGraphicsText.rows(.zenless).filter { own[$0.id] != nil }
+            ForEach(rows, id: \.id) { id, title in
+                PanelRow(hairline: id != rows.last?.id) {
                     Text(title).lineLimit(1).minimumScaleFactor(0.8)
                 } control: {
-                    Picker(title, selection: selection(entry)) {
-                        ForEach(0..<entry.optionCount, id: \.self) { Text(Self.name(entry, $0)).tag($0) }
+                    Picker(title, selection: selection(id)) {
+                        ForEach(0..<(ZenlessGraphics.Entry(rawValue: id)?.optionCount ?? 0), id: \.self) { Text(InGameGraphicsText.name(.zenless, id, $0)).tag($0) }
                     }
                     .labelsHidden()
                     .fixedSize()
@@ -74,29 +68,16 @@ private struct InGameGraphicsPanel: View {
     }
 
     /// What the entry will be at the next launch: the player's single choice, the level's, or the game's own.
-    private func selection(_ entry: ZenlessGraphics.Entry) -> Binding<Int> {
-        let base = settings.gameGraphics.map { ZenlessGraphics.preview($0)[entry]! } ?? own[entry]!
+    private func selection(_ id: String) -> Binding<Int> {
+        let base = settings.gameGraphics.flatMap { InGameGraphics.level($0, settings: .zenless)[id] } ?? own[id] ?? 0
         return Binding(
-            get: { settings.inGameOptions?[entry.rawValue] ?? base },
+            get: { settings.inGameOptions?[id] ?? base },
             set: { value in
                 var options = settings.inGameOptions ?? [:]
-                options[entry.rawValue] = value == base ? nil : value
+                options[id] = value == base ? nil : value
                 settings.inGameOptions = options.isEmpty ? nil : options
             }
         )
-    }
-
-    private static func name(_ entry: ZenlessGraphics.Entry, _ value: Int) -> String {
-        let off = String(localized: "Off"), quality = [GameGraphicsLevel.low, .medium, .high].map(GameSettingsSections.name(of:))
-        let names: [String] = switch entry {
-        case .preset: []
-        case .renderResolution: [80, 100, 120].map { $0.formatted(.percent) }
-        case .shadows, .globalIllumination: quality
-        case .volumetricFog, .reflections: [off] + quality
-        case .effects: [GameSettingsSections.name(of: .lowest)] + quality
-        case .characterAnimation: [off, String(localized: "Automatic"), String(localized: "On")]
-        }
-        return names.indices.contains(value) ? names[value] : value.formatted()
     }
 }
 

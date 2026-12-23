@@ -2,6 +2,8 @@
 // Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Launch
+import LauncherCore
+import RuntimeManager
 
 @MainActor extension AppModel {
     /// The refresh rate of the display the game opens on.
@@ -19,11 +21,39 @@ import Launch
         }
     }
 
-    private static let goalKey = "optimizeGoal"
+    func optimizePreset(for gameID: String) -> OptimizePreset {
+        defaults?.string(forKey: "optimizePreset.\(gameID)").flatMap(OptimizePreset.init) ?? .automatic
+    }
 
-    var optimizeGoal: OptimizeGoal {
-        get { defaults?.string(forKey: Self.goalKey).flatMap(OptimizeGoal.init) ?? .frameRate }
-        set { defaults?.set(newValue.rawValue, forKey: Self.goalKey) }
+    func setOptimizePreset(_ preset: OptimizePreset, for gameID: String) {
+        defaults?.set(preset.rawValue, forKey: "optimizePreset.\(gameID)")
+    }
+
+    /// Reads the game's saved graphics choices, off the main actor. Nil for games Gachapon can't read.
+    func readInGameGraphics(_ gameID: String) async -> InGameGraphics? {
+        guard let kind = LaunchResolver.gameGraphicsSettings(gameID), kind != .screenOnly, let record = gameRecord(gameID),
+              let game = GameDefinition.find(gameID) else { return nil }
+        let install = record.installPath, support = paths.root, prefixes = paths.prefixes
+        let folder = "\(gameID)-\(launchSettings(for: gameID).backend.rawValue)-"
+        return await Task.detached(priority: .utility) {
+            // The graphics layer's prefix last written to: a runtime update starts a new one.
+            let found = (try? FileManager.default.contentsOfDirectory(at: prefixes, includingPropertiesForKeys: nil))?
+                .filter { $0.lastPathComponent.hasPrefix(folder) } ?? []
+            let written = { (url: URL) in
+                (try? url.appendingPathComponent("user.reg").resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+            }
+            return InGameGraphics.read(game: game, settings: kind, installRoot: install, prefix: found.max { written($0) < written($1) }, supportRoot: support)
+        }.value
+    }
+
+    func refreshInGameGraphics(_ gameID: String) async {
+        inGameGraphics[gameID] = await readInGameGraphics(gameID)
+    }
+
+    /// The game's graphics choices a launch with these settings leaves it with.
+    func graphicsDetails(for gameID: String, settings: LaunchSettings) -> [String: Int]? {
+        guard let kind = LaunchResolver.gameGraphicsSettings(gameID) else { return nil }
+        return inGameGraphics[gameID]?.next(level: settings.gameGraphics, options: settings.inGameOptions, settings: kind)
     }
 
     /// Whether other windows covered the game in most of its last three measured sessions.
@@ -49,22 +79,27 @@ import Launch
         return result
     }
 
-    /// The mean pace and GPU time of the last three sessions with the game's current setup and the
-    /// in-game graphics level and resolution Gachapon set.
-    func measuredAtLevel(for gameID: String) -> GameSetupAdvisor.LevelStats? {
-        let settings = launchSettings(for: gameID)
-        guard settings.graphicsLabel != nil || settings.resolutionScale != nil else { return nil }
-        let setup = GameSetupAdvisor.setup(of: settings, game: gameID)
-        let recent = evidence(for: gameID, setup: setup).filter { $0.graphicsLevel == settings.graphicsLabel && $0.resolutionScale == settings.resolutionScale }.suffix(3)
+    /// The mean pace and GPU time of the last three sessions like these settings: the same setup and
+    /// resolution, and every in-game graphics choice the same. Sessions recorded without their choices
+    /// count by the level Gachapon set.
+    func measured(for gameID: String, settings: LaunchSettings) -> GameSetupAdvisor.LevelStats? {
+        let sessions = evidence(for: gameID, setup: GameSetupAdvisor.setup(of: settings, game: gameID)).filter { $0.resolutionScale == settings.resolutionScale }
+        let details = graphicsDetails(for: gameID, settings: settings)
+        var same = details.map { details in sessions.filter { $0.graphics == details } } ?? []
+        if same.isEmpty, settings.graphicsLabel != nil || settings.resolutionScale != nil {
+            same = sessions.filter { $0.graphicsLevel == settings.graphicsLabel && ($0.graphics == nil || details == nil) }
+        }
+        let direct = same.filter { ($0.direct ?? 0) >= 0.5 }
+        let recent = (direct.isEmpty ? same : direct).suffix(3)
         guard !recent.isEmpty else { return nil }
         let count = Double(recent.count)
         return .init(fps: recent.map(\.pace).reduce(0, +) / count, gpuMilliseconds: recent.map(\.gpuMilliseconds).reduce(0, +) / count)
     }
 
-    func setupAdvice(for gameID: String, mac: MacProfile = .current()) -> GameSetupAdvice {
-        GameSetupAdvisor.advise(game: gameID, current: launchSettings(for: gameID), mac: mac, measured: measuredSetups(for: gameID),
-            atLevel: measuredAtLevel(for: gameID), refreshRate: refreshRate(for: gameID),
-            goal: optimizeGoal, covered: coveredByOverlays(gameID))
+    func setupAdvice(for gameID: String, preset: OptimizePreset = .automatic, mac: MacProfile = .current()) -> GameSetupAdvice {
+        let current = launchSettings(for: gameID)
+        return GameSetupAdvisor.advise(preset, game: gameID, current: current, mac: mac, measured: measuredSetups(for: gameID),
+            atLevel: measured(for: gameID, settings: current), refreshRate: refreshRate(for: gameID), covered: coveredByOverlays(gameID))
     }
 
     /// Applies the advice, turns Game Mode on, installs dependency updates and then what the game still needs.
@@ -85,7 +120,7 @@ import Launch
     var slowGames: [LauncherGame] {
         optimizationAdvice().filter { item in
             let used = GameSetupAdvisor.setup(of: launchSettings(for: item.game.id), game: item.game.id)
-            guard let fps = measuredAtLevel(for: item.game.id)?.fps ?? measuredSetups(for: item.game.id)[used] else { return false }
+            guard let fps = measured(for: item.game.id, settings: launchSettings(for: item.game.id))?.fps ?? measuredSetups(for: item.game.id)[used] else { return false }
             return fps < GameSetupAdvisor.steadyThreshold && !item.advice.changes.isEmpty
         }.map(\.game)
     }
