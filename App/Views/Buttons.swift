@@ -19,11 +19,23 @@ struct MGButtonStyle: PrimitiveButtonStyle {
             Button(role: configuration.role, action: configuration.trigger) {
                 if let onAccent = theme.palette?.onAccent { configuration.label.foregroundStyle(onAccent) } else { configuration.label }
             }
-            .buttonStyle(.glassProminent).buttonBorderShape(.capsule).tint(accent)
-        case .secondary: button.buttonStyle(.glass).buttonBorderShape(.capsule)
-        case .destructive: button.buttonStyle(.glass).buttonBorderShape(.capsule).foregroundStyle(.red)
+            .buttonStyle(.glassProminent).buttonBorderShape(.capsule).tint(accent).labelStyle(ButtonLabelStyle())
+        case .secondary: button.buttonStyle(.glass).buttonBorderShape(.capsule).labelStyle(ButtonLabelStyle())
+        case .destructive: button.buttonStyle(.glass).buttonBorderShape(.capsule).foregroundStyle(.red).labelStyle(ButtonLabelStyle())
         case .icon: button.buttonStyle(.glass).buttonBorderShape(.circle).labelStyle(.iconOnly)
         }
+    }
+}
+
+/// Keeps the symbol next to its text. The system's label reserves a wide symbol column, which
+/// pushes the text off the button's center.
+private struct ButtonLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 5) {
+            configuration.icon.imageScale(.small)
+            configuration.title
+        }
+        .fontWeight(.medium)
     }
 }
 

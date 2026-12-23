@@ -114,7 +114,7 @@ enum GameSetupAdvisor {
         // On a setup that stays, the game's own graphics and then its resolution step down before an even
         // limit under 60, and step up only with half the frame time to spare, so the level doesn't swing back and forth.
         let levels = LaunchResolver.gameGraphicsSettings(game).map { $0 != .screenOnly } ?? false
-        let tuned = (levels && current.gameGraphics != nil) || current.resolutionScale != nil
+        let tuned = (levels && current.graphicsLabel != nil) || current.resolutionScale != nil
         let pace = tuned ? atLevel?.fps : measured[best]
         var stepped = false
         if !trying, best == from, goal == .frameRate, let pace {
@@ -122,7 +122,7 @@ enum GameSetupAdvisor {
             let limit = Double(current.unlockFPS ? current.unlockTarget : max(current.frameLimit ?? 60, 60))
             if pace < steadyThreshold {
                 if levels, current.gameGraphics != .lowest {
-                    settings.gameGraphics = current.gameGraphics.map { $0.lower ?? $0 } ?? (pace < 40 ? .low : .medium); stepped = true
+                    settings.gameGraphics = current.gameGraphics.map { $0.lower ?? $0 } ?? (pace < 40 ? .low : .medium); settings.inGameOptions = nil; stepped = true
                 } else if current.fullscreen != false, let scale = lowerResolution(from: current.resolutionScale ?? 100, fps: pace) {
                     settings.resolutionScale = scale; stepped = true
                 }
@@ -130,7 +130,7 @@ enum GameSetupAdvisor {
                 if let scale = current.resolutionScale {
                     settings.resolutionScale = LaunchSettings.resolutionScales.last { $0 > scale }
                 } else if levels, let higher = current.gameGraphics?.higher {
-                    settings.gameGraphics = higher
+                    settings.gameGraphics = higher; settings.inGameOptions = nil
                 }
             }
         }

@@ -59,7 +59,7 @@ private struct PerGameCard: View {
     let images: ArtImageCache
     let setUp: (String) -> Void
     @State private var editing: LauncherGame?
-    @State private var optimizing = false
+    @State private var optimizing: LauncherGame?
 
     private var artURLs: [URL] {
         model.visibleGames.compactMap { model.gameArt[$0.id]?.backgrounds.first { $0.image != nil }?.image }
@@ -70,26 +70,19 @@ private struct PerGameCard: View {
             HStack(spacing: 12) {
                 ForEach(model.visibleGames) { game in
                     GamePoster(game: game, art: images.image(model.gameArt[game.id]?.backgrounds.first { $0.image != nil }?.image),
-                        setUp: setUp) { editing = game }
+                        setUp: setUp, optimize: { optimizing = game }) { editing = game }
                 }
             }
             .frame(minHeight: 150, maxHeight: .infinity)
         }
         .task(id: artURLs) { images.warm(artURLs) }
-        .overlay(alignment: .topTrailing) {
-            if model.visibleGames.contains(where: { model.gameRecord($0.id) != nil }) {
-                Button("Optimize", systemImage: "wand.and.sparkles") { optimizing = true }
-                    .buttonStyle(.mgPrimary)
-                    .controlSize(.small)
-                    .padding(14)
-            }
-        }
-        .sheet(isPresented: $optimizing) { OptimizeSheet() }
+        .sheet(item: $optimizing) { OptimizeSheet(game: $0) }
         #if DEBUG
         .task {
+            let debugGame = model.visibleGames.first { $0.id == UserDefaults.standard.string(forKey: "GachaponDebugSettingsGame") } ?? model.visibleGames[0]
             switch UserDefaults.standard.string(forKey: "GachaponDebugSheet") {
-            case "optimize": optimizing = true
-            case "settings": editing = model.visibleGames.first { $0.id == UserDefaults.standard.string(forKey: "GachaponDebugSettingsGame") } ?? model.visibleGames[0]
+            case "optimize": optimizing = debugGame
+            case "settings": editing = debugGame
             default: break
             }
         }
@@ -104,6 +97,7 @@ private struct GamePoster: View {
     let game: LauncherGame
     let art: NSImage?
     let setUp: (String) -> Void
+    let optimize: () -> Void
     let edit: () -> Void
     @State private var hovered = false
 
@@ -137,7 +131,7 @@ private struct GamePoster: View {
             .buttonStyle(.plain)
             .help("Game Settings")
             .gamepadTarget("play-\(game.id)", action: edit)
-            GameSetupStatus(game: game, setUp: setUp)
+            GameSetupStatus(game: game, setUp: setUp, optimize: optimize)
                 .frame(height: 28)
         }
         .foregroundStyle(.white)
@@ -191,6 +185,7 @@ private struct GameSetupStatus: View {
     @Environment(AppModel.self) private var model
     let game: LauncherGame
     let setUp: (String) -> Void
+    let optimize: () -> Void
 
     var body: some View {
         let plan = model.runtimeSetupPlan(for: game.id)
@@ -210,11 +205,11 @@ private struct GameSetupStatus: View {
         } else if model.gameRecord(game.id) == nil {
             // Not installed yet: setup starts with the install guide, which also sets up what it needs.
             Button("Install…") { setUp(game.id) }
-                .buttonStyle(.mgPrimary)
+                .buttonStyle(.mgSecondary)
                 .controlSize(.small)
         } else if let plan, !plan.items.isEmpty {
             Button("Set Up…") { setUp(game.id) }
-                .buttonStyle(.mgPrimary)
+                .buttonStyle(.mgSecondary)
                 .controlSize(.small)
                 .help(plan.totalSize.map { Text("About \(ByteSize.text($0)) to download", comment: "Download size in a game setup row's subtitle; the argument is a size") } ?? Text("Set Up…"))
         } else if model.missingComponents(for: game.id) {
@@ -222,9 +217,16 @@ private struct GameSetupStatus: View {
                 .labelStyle(TintedIconLabelStyle(tint: .orange))
                 .font(.caption)
         } else {
-            Label("Ready", systemImage: "checkmark.circle.fill")
-                .labelStyle(TintedIconLabelStyle(tint: .green))
-                .font(.caption)
+            HStack {
+                Label("Ready", systemImage: "checkmark.circle.fill")
+                    .labelStyle(TintedIconLabelStyle(tint: .green))
+                    .font(.caption)
+                Spacer(minLength: 4)
+                Button("Optimize", systemImage: "wand.and.sparkles", action: optimize)
+                    .buttonStyle(.mgSecondary)
+                    .controlSize(.small)
+                    .gamepadTarget("optimize-\(game.id)", action: optimize)
+            }
         }
     }
 }

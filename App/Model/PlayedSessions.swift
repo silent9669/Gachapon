@@ -42,7 +42,7 @@ enum PlayedSessions {
         let level = settings.range(of: #"gameGraphics: Optional\([A-Za-z.]*\.([a-z]+)\)"#, options: .regularExpression)
             .map { String(settings[$0].dropLast().split(separator: ".").last ?? "") }
         return PlayedSession(game: game, backend: backend, directX12: directX12,
-            frameLimit: flag("unlockFPS") ? value("unlockTarget") : value("frameLimit"), graphicsLevel: level,
+            frameLimit: flag("unlockFPS") ? value("unlockTarget") : value("frameLimit"), graphicsLevel: settings.contains("inGameOptions: Optional(") ? "custom" : level,
             resolutionScale: value("resolutionScale"), start: start, end: end)
     }
 

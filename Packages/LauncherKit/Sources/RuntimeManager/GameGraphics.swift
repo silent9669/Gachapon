@@ -37,10 +37,11 @@ public struct GameGraphicsRequest: Equatable, Sendable {
     /// The game's ID and data folder, for settings kept in a file.
     public let gameID: String?
     public let dataFolder: URL?
+    public let options: [ZenlessGraphics.Entry: Int]
     public init(registryKey: String, settings: Settings, level: GameGraphicsLevel?, fullscreen: Bool?, resolution: GameResolution? = nil,
-        gameID: String? = nil, dataFolder: URL? = nil) {
+        gameID: String? = nil, dataFolder: URL? = nil, options: [ZenlessGraphics.Entry: Int] = [:]) {
         self.registryKey = registryKey; self.settings = settings; self.level = level; self.fullscreen = fullscreen
-        self.resolution = resolution; self.gameID = gameID; self.dataFolder = dataFolder
+        self.resolution = resolution; self.gameID = gameID; self.dataFolder = dataFolder; self.options = options
     }
 }
 

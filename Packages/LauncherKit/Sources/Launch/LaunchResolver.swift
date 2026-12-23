@@ -212,7 +212,10 @@ public enum LaunchResolver {
         guard let kind = gameGraphicsSettings(game), let definition = GameDefinition.find(game) else { return nil }
         return GameGraphicsRequest(registryKey: definition.registryKey, settings: kind,
             level: kind == .screenOnly ? nil : settings.gameGraphics, fullscreen: settings.fullscreen, resolution: resolution,
-            gameID: kind == .zenless ? game : nil, dataFolder: kind == .zenless ? installRoot?.appendingPathComponent(definition.dataDirectoryName) : nil)
+            gameID: kind == .zenless ? game : nil, dataFolder: kind == .zenless ? installRoot?.appendingPathComponent(definition.dataDirectoryName) : nil,
+            options: kind == .zenless ? Dictionary(uniqueKeysWithValues: (settings.inGameOptions ?? [:]).compactMap { key, value in
+                ZenlessGraphics.Entry(rawValue: key).map { ($0, value) }
+            }) : [:])
     }
 
     private static func requiredRoot(_ kind: ComponentKind, in roots: [ComponentKind: URL]) throws -> URL {

@@ -2,32 +2,39 @@
 // Gachapon — see LICENSE and NOTICE.
 import SwiftUI
 
-/// Optimize: measures recent play sessions from their logs, then sets every installed game to the
-/// setup that played best on this Mac and installs what that needs, with one button.
+/// Optimize: measures a game's recent play sessions from their logs, then sets it to the setup that
+/// played best on this Mac and installs what that needs, with one button.
 struct OptimizeSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    let game: LauncherGame
     @State private var mac = MacProfile.current()
-    @State private var advice: [(game: LauncherGame, advice: GameSetupAdvice)]?
+    @State private var advice: GameSetupAdvice?
     @State private var measuring: (done: Int, total: Int)?
     @State private var goal = OptimizeGoal.frameRate
-    /// Changes the player switched off, as "game/position".
-    @State private var skipped: Set<String> = []
+    /// Changes the player switched off, by position.
+    @State private var skipped: Set<Int> = []
     @State private var overlays: [OverlayApp] = []
     @State private var closesOverlays = true
 
     private var updates: [AppModel.RuntimeRow] {
         model.availableRuntimeUpdates.compactMap { id in model.rows.first { $0.id == id } }
     }
-    private var enablesGameMode: Bool { !model.gameModeEnabled && advice?.contains { !$0.advice.settings.discordDetection } == true }
-    private var needsSetup: Bool { advice?.contains { model.runtimeSetupPlan(for: $0.game.id) != nil } == true }
+    private var enablesGameMode: Bool { !model.gameModeEnabled && advice?.settings.discordDetection == false }
+    private var needsSetup: Bool { model.runtimeSetupPlan(for: game.id) != nil }
     private var current: Bool {
-        advice?.allSatisfy { $0.advice.changes.isEmpty } != false && updates.isEmpty && !enablesGameMode && !needsSetup && overlays.isEmpty
+        advice?.changes.isEmpty != false && updates.isEmpty && !enablesGameMode && !needsSetup && overlays.isEmpty
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Optimize").font(.title2.weight(.semibold))
+            HStack(spacing: 12) {
+                GameAvatar(game: game, art: model.gameArt[game.id], size: 44)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Optimize").font(.title2.weight(.semibold))
+                    Text(game.name).foregroundStyle(.secondary)
+                }
+            }
                 .padding(.horizontal, 24)
                 .padding(.top, 20)
             Form {
@@ -45,7 +52,7 @@ struct OptimizeSheet: View {
                             }
                         }
                     }
-                    ForEach(advice, id: \.game.id) { item in section(item.game, item.advice) }
+                    section(advice)
                     if enablesGameMode {
                         Section { LabeledContent("Game Mode") { Text(RuntimeSetupSheet.change(String(localized: "Off"), String(localized: "On"))) } }
                     }
@@ -82,7 +89,7 @@ struct OptimizeSheet: View {
                     // The sheet closes first so Apple's terms, when needed, can take its place.
                     Button("Apply") {
                         if closesOverlays && !overlays.isEmpty { model.playBoost.settings.closeOverlays = true }
-                        if let advice { model.applyOptimization(chosen(advice)) }
+                        if let advice { model.applyOptimization([(game, chosen(advice))]) }
                         dismiss()
                     }
                     .buttonStyle(.mgPrimary)
@@ -93,35 +100,34 @@ struct OptimizeSheet: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
         }
-        .frame(width: 520, height: 600)
+        .frame(width: 520, height: 560)
         .task {
-            await model.measurePlayedSessions { done, total in measuring = (done, total) }
+            await model.measurePlayedSessions(of: game.id) { done, total in measuring = (done, total) }
             goal = model.optimizeGoal
             if model.playBoost.settings.closeOverlays != true { overlays = model.playBoost.overlayApps() }
-            advice = model.optimizationAdvice(mac: mac)
+            advice = model.setupAdvice(for: game.id, mac: mac)
         }
         .onChange(of: goal) {
             model.optimizeGoal = goal
             skipped = []
-            if advice != nil { advice = model.optimizationAdvice(mac: mac) }
+            if advice != nil { advice = model.setupAdvice(for: game.id, mac: mac) }
         }
     }
 
     /// The advice without the changes the player switched off.
-    private func chosen(_ advice: [(game: LauncherGame, advice: GameSetupAdvice)]) -> [(game: LauncherGame, advice: GameSetupAdvice)] {
-        advice.map { item in
-            var settings = item.advice.settings
-            let kept = item.advice.changes.enumerated().filter { index, change in
-                guard skipped.contains("\(item.game.id)/\(index)") else { return true }
-                change.revert(&settings)
-                return false
-            }
-            return (item.game, GameSetupAdvice(settings: settings, changes: kept.map(\.element), trying: item.advice.trying))
+    private func chosen(_ advice: GameSetupAdvice) -> GameSetupAdvice {
+        var settings = advice.settings
+        let kept = advice.changes.enumerated().filter { index, change in
+            guard skipped.contains(index) else { return true }
+            change.revert(&settings)
+            if case .gameGraphics = change { settings.inGameOptions = model.launchSettings(for: game.id).inGameOptions }
+            return false
         }
+        return GameSetupAdvice(settings: settings, changes: kept.map(\.element), trying: advice.trying)
     }
 
     /// The game's measured frame rate per setup, the recommended one ticked, and what changes.
-    private func section(_ game: LauncherGame, _ advice: GameSetupAdvice) -> some View {
+    private func section(_ advice: GameSetupAdvice) -> some View {
         let measured = model.measuredSetups(for: game.id)
         let chosen = GameSetupAdvisor.setup(of: advice.settings, game: game.id)
         return Section {
@@ -136,8 +142,8 @@ struct OptimizeSheet: View {
                 }
             }
             ForEach(Array(advice.changes.enumerated()), id: \.offset) { index, change in
-                let (label, from, to) = RuntimeSetupSheet.describe(change), id = "\(game.id)/\(index)"
-                Toggle(isOn: Binding(get: { !skipped.contains(id) }, set: { if $0 { skipped.remove(id) } else { skipped.insert(id) } })) {
+                let (label, from, to) = RuntimeSetupSheet.describe(change)
+                Toggle(isOn: Binding(get: { !skipped.contains(index) }, set: { if $0 { skipped.remove(index) } else { skipped.insert(index) } })) {
                     HStack {
                         Text(label)
                         Spacer()
@@ -145,8 +151,6 @@ struct OptimizeSheet: View {
                     }
                 }
             }
-        } header: {
-            Text(game.name)
         }
     }
 }
