@@ -44,7 +44,8 @@ struct PlaySettingsView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(20)
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .pageBackground()
         .themedSurface()
@@ -85,16 +86,15 @@ private struct PerGameCard: View {
         }
         .sheet(isPresented: $optimizing) { OptimizeSheet() }
         #if DEBUG
-        .task { if UserDefaults.standard.string(forKey: "GachaponDebugSheet") == "optimize" { optimizing = true } }
-        #endif
-        .sheet(item: $editing) { game in
-            VStack(alignment: .trailing, spacing: 12) {
-                GameSettingsSections(game: game)
-                Button("Done") { editing = nil }.keyboardShortcut(.defaultAction)
+        .task {
+            switch UserDefaults.standard.string(forKey: "GachaponDebugSheet") {
+            case "optimize": optimizing = true
+            case "settings": editing = model.visibleGames.first { $0.id == UserDefaults.standard.string(forKey: "GachaponDebugSettingsGame") } ?? model.visibleGames[0]
+            default: break
             }
-            .padding(20)
-            .frame(width: 460)
         }
+        #endif
+        .sheet(item: $editing) { GameSettingsSheet(game: $0) }
     }
 }
 
@@ -105,6 +105,7 @@ private struct GamePoster: View {
     let art: NSImage?
     let setUp: (String) -> Void
     let edit: () -> Void
+    @State private var hovered = false
 
     private var limit: Int? {
         let settings = model.launchSettings(for: game.id)
@@ -151,8 +152,20 @@ private struct GamePoster: View {
                 LinearGradient(colors: [.black.opacity(0.1), .black.opacity(0.8)], startPoint: .top, endPoint: .bottom)
             }
             .accessibilityHidden(true)
+            // Clipping hides the overflowing art but keeps it clickable, over the next posters too.
+            .allowsHitTesting(false)
         }
         .clipShape(.rect(cornerRadius: 18, style: .continuous))
+        // The whole poster opens the settings; its own buttons still win.
+        .contentShape(.rect(cornerRadius: 18, style: .continuous))
+        .onTapGesture(perform: edit)
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(.white.opacity(hovered ? 0.55 : 0.12), lineWidth: hovered ? 1.5 : 0.5)
+                .allowsHitTesting(false)
+        }
+        .onHover { hovered = $0 }
+        .motionAnimation(.easeOut(duration: 0.15), value: hovered)
         // Text over the art is white in either appearance, so its controls stay dark too.
         .environment(\.colorScheme, .dark)
     }

@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Gachapon — see LICENSE and NOTICE.
 import AppKit
+import Charts
 import Launch
 import RuntimeManager
 import SwiftUI
 
-/// Help for the selected game: web searches for its problems and a check of the settings that decide performance.
-/// Nothing here changes a setting. The Settings button opens the place where they can be changed.
+/// Help for one game, picked by its avatar: how it ran lately, a check of the settings that decide
+/// performance, and searches for its problems. The Settings button opens its launch settings.
 struct SupportView: View {
     @Environment(AppModel.self) private var model
-    let game: LauncherGame
-    let openGameSettings: () -> Void
+    /// The game last open in the launcher; the avatars pick another.
+    let initial: LauncherGame
+    @State private var pickedID: String?
+    @State private var editing = false
     @State private var copied = false
+
+    private var game: LauncherGame { model.visibleGames.first { $0.id == pickedID } ?? initial }
 
     private var settings: LaunchSettings { model.launchSettings(for: game.id) }
 
@@ -69,17 +74,15 @@ struct SupportView: View {
 
 
     var body: some View {
-        // Two glass panels that fill the page: the help actions and the performance checklist.
         HStack(alignment: .top, spacing: 16) {
-            actions
-                .padding(18)
-                .frame(width: 380)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
-            checklistSection
-                .padding(18)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
+            card { actions }
+                .frame(width: 280)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 16) {
+                card { history }
+                card { checklistSection }
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
@@ -90,37 +93,90 @@ struct SupportView: View {
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .toolbar {
             ToolbarItem {
-                Button("Settings", systemImage: "gearshape", action: openGameSettings)
+                Button("Game Settings", systemImage: "slider.horizontal.3") { editing = true }
+            }
+        }
+        .sheet(isPresented: $editing) { GameSettingsSheet(game: game) }
+    }
+
+    private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .padding(18)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
+    }
+
+    /// The games by avatar, then what helps with the picked one.
+    private var actions: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                ForEach(model.visibleGames) { candidate in
+                    let selected = candidate.id == game.id
+                    Button { pickedID = candidate.id } label: {
+                        GameAvatar(game: candidate, art: model.gameArt[candidate.id], size: 40)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 40 * 0.24, style: .continuous)
+                                    .strokeBorder(Color.accentColor, lineWidth: selected ? 3 : 0)
+                            }
+                            .opacity(selected ? 1 : 0.6)
+                    }
+                    .buttonStyle(.plain)
+                    .gamepadTarget("help-\(candidate.id)") { pickedID = candidate.id }
+                    .help(candidate.name)
+                    .accessibilityLabel(candidate.name)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            Text(game.name).font(.title3.weight(.semibold)).lineLimit(1)
+            VStack(spacing: 8) {
+                HelpRow(title: "Search the Web", symbol: "magnifyingglass") { open(searchURL) }
+                HelpRow(title: "Known Issues", symbol: "exclamationmark.bubble") { open(issuesURL) }
+                HelpRow(title: "Report a Problem", symbol: "square.and.pencil") { open(reportURL) }
+                HelpRow(title: "Copy System Info", symbol: copied ? "checkmark" : "doc.on.doc") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(systemInfo, forType: .string)
+                    copied = true
+                }
             }
         }
     }
 
-    /// The game's avatar over four glass action tiles.
-    private var actions: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 12) {
-                GameAvatar(game: game, art: model.gameArt[game.id], size: 52)
-                Text(game.name).font(.title3.weight(.semibold)).lineLimit(2)
-            }
-            GlassEffectContainer(spacing: 10) {
-                Grid(horizontalSpacing: 10, verticalSpacing: 10) {
-                    GridRow {
-                        HelpTile(title: "Search the Web", symbol: "magnifyingglass") { open(searchURL) }
-                        HelpTile(title: "Known Issues", symbol: "exclamationmark.bubble") { open(issuesURL) }
-                    }
-                    GridRow {
-                        HelpTile(title: "Report a Problem", symbol: "square.and.pencil") { open(reportURL) }
-                        HelpTile(title: "Copy System Info", symbol: copied ? "checkmark" : "doc.on.doc") {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(systemInfo, forType: .string)
-                            copied = true
+    /// The latest measured sessions, oldest first, in the color of its graphics setup.
+    @ViewBuilder private var history: some View {
+        let samples = Array(model.performanceSamples.filter { $0.game == game.id }.suffix(12))
+        let top = max(70, (samples.map(\.fps).max() ?? 0) + 12)
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Performance", systemImage: "chart.bar.xaxis").font(.headline)
+            if samples.isEmpty {
+                Text("No session logs yet").foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                Chart(Array(samples.enumerated()), id: \.offset) { index, sample in
+                    BarMark(x: .value("Day", String(index)), y: .value("Frames per second", sample.fps), width: .fixed(28))
+                        .foregroundStyle(by: .value("Graphics", RuntimeSetupSheet.name(GraphicsSetup(
+                            backend: RuntimeBackend(rawValue: sample.backend) ?? .d3dmetal, directX12: sample.directX12 ?? false))))
+                        .cornerRadius(4)
+                }
+                .chartXScale(domain: (0 ..< max(samples.count, 8)).map(String.init))
+                .chartXAxis {
+                    AxisMarks(values: samples.indices.map(String.init)) { value in
+                        if let index = value.as(String.self).flatMap(Int.init), samples.indices.contains(index) {
+                            AxisValueLabel {
+                                VStack(spacing: 2) {
+                                    Text(samples[index].fps, format: .number.precision(.fractionLength(0)))
+                                        .font(.callout.weight(.semibold)).monospacedDigit().foregroundStyle(Color.primary)
+                                    Text(samples[index].date, format: .dateTime.day().month(.defaultDigits))
+                                }
+                            }
                         }
                     }
                 }
+                .chartYAxis { AxisMarks(position: .leading, values: [30.0, 60, 90, 120].filter { $0 < top }) }
+                .chartYScale(domain: 0...top)
+                .chartLegend(position: .top, alignment: .trailing)
             }
-            .frame(maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private func open(_ url: URL?) { if let url { NSWorkspace.shared.open(url) } }
@@ -131,7 +187,7 @@ struct SupportView: View {
             let refresh = (model.connectedDisplays.first { $0.id == settings.display?.id } ?? model.connectedDisplays.first { $0.isMain })?.refreshRate
             let redirected = HostsCheck.current()
             // Two columns of wide rows: every name and value fits on one line.
-            Grid(horizontalSpacing: 12, verticalSpacing: 12) {
+            Grid(horizontalSpacing: 28, verticalSpacing: 0) {
                 GridRow {
                     row("Free space", symbol: "internaldrive", good: (freeBytes ?? .max) > 20_000_000_000) {
                         if let freeBytes { Text(freeBytes, format: .byteCount(style: .file)) } else { Text(verbatim: "–") }
@@ -173,51 +229,47 @@ struct SupportView: View {
                     }
                 }
             }
-            .frame(maxHeight: .infinity)
         }
     }
 
     private func row<V: View>(_ title: LocalizedStringKey, symbol: String, good: Bool, @ViewBuilder value: () -> V) -> some View {
-        // A glass row: symbol and name on the left, the value and its status on the right.
+        // Symbol and name on the left, the value and its status on the right, a hairline above.
         HStack(spacing: 12) {
-            Image(systemName: symbol).font(.title3).foregroundStyle(.secondary).frame(width: 26)
+            Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 24)
             Text(title).font(.callout).lineLimit(1)
             Spacer(minLength: 8)
-            value().font(.title3.weight(.semibold)).monospacedDigit().lineLimit(1)
+            value().font(.callout.weight(.semibold)).monospacedDigit().lineLimit(1)
             Image(systemName: good ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                 .foregroundStyle(good ? .green : .orange)
                 .accessibilityHidden(true)
         }
-        .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .glassEffect(.regular, in: .rect(cornerRadius: 18, style: .continuous))
+        .frame(maxWidth: .infinity, minHeight: 36)
+        .overlay(alignment: .top) { Divider() }
         .accessibilityElement(children: .combine)
     }
 }
 
-/// A square Liquid Glass button: an SF Symbol over its title.
-private struct HelpTile: View {
+/// A list-style button: a symbol and its title in one wide row.
+private struct HelpRow: View {
     let title: LocalizedStringKey
     let symbol: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Image(systemName: symbol)
-                    .font(.largeTitle)
                     .symbolRenderingMode(.hierarchical)
                     .contentTransition(.symbolEffect(.replace))
-                Text(title)
-                    .font(.callout.weight(.medium))
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
+                    .frame(width: 22)
+                Text(title).font(.callout.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .frame(minHeight: 84)
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, minHeight: 42)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18, style: .continuous))
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 14, style: .continuous))
     }
 }

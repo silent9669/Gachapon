@@ -4,11 +4,12 @@ import Launch
 import RuntimeManager
 import SwiftUI
 
-/// What the next launch will use, in the window toolbar. The settings themselves live on the page.
+/// What the next launch will use, in the window toolbar. A click opens the game's settings.
 struct StatChips: View {
     @Environment(AppModel.self) private var model
     @Environment(GamepadInput.self) private var gamepad
     let game: LauncherGame
+    @State private var editing = false
 
     private var installed: Bool {
         switch model.games[game.id]?.status {
@@ -20,6 +21,7 @@ struct StatChips: View {
     var body: some View {
         let settings = model.launchSettings(for: game.id)
         if installed {
+            Button { editing = true } label: {
             GlassEffectContainer(spacing: 6) {
                 HStack(spacing: 6) {
                     chip("cpu", tint: .blue) { Text(verbatim: settings.backend == .d3dmetal ? "D3DMetal" : "DXMT") }
@@ -31,7 +33,12 @@ struct StatChips: View {
                     if let name = gamepad.controllerName { chip(Self.symbol(for: name), tint: .purple) { EmptyView() }.help(Text(verbatim: name)) }
                     if settings.metalHUD { chip("chart.xyaxis.line", tint: .pink) { EmptyView() }.help("Performance overlay") }
                 }
+                .contentShape(.rect)
             }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Game Settings"))
+            .sheet(isPresented: $editing) { GameSettingsSheet(game: game) }
         }
     }
 
