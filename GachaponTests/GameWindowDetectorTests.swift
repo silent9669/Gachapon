@@ -112,6 +112,7 @@ final class NativeWindowProvider: GameWindowProviding, Sendable {
         continuations.forEach { $0.resume() }
     }
     func restore() { restorations += 1 }
+    var behavior: () -> (hides: Bool, returns: Bool) = { (false, true) }
     var focused: [Int32] = []
     func focus(pid: Int32) { focused.append(pid) }
     func waitForMinimize() async {

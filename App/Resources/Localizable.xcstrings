@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ · %@" : {
+      "comment" : "Joins two parts of a status line",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        }
+      }
+    },
     "%@ (%lld/%lld)" : {
       "comment" : "Setup progress; the arguments are the item and its step of total",
       "localizations" : {
@@ -25,6 +42,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ (Chưa kết nối)"
+          }
+        }
+      }
+    },
+    "%@ → %@" : {
+      "comment" : "A setting's current and recommended value",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@"
           }
         }
       }
@@ -197,30 +225,12 @@
         }
       }
     },
-    "%@ · %@" : {
-      "comment" : "Joins two parts of a status line",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
-          }
-        }
-      }
-    },
-    "%@ → %@" : {
-      "comment" : "A setting's current and recommended value",
+    "%@: Update to %@" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@"
+            "value" : "%1$@: Cập nhật lên %2$@"
           }
         }
       }
@@ -236,32 +246,19 @@
         }
       }
     },
-    "%@: Update to %@" : {
+    "%lld → %lld FPS" : {
+      "comment" : "Frame rate before and after Optimize",
       "localizations" : {
-        "vi" : {
+        "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: Cập nhật lên %2$@"
+            "state" : "new",
+            "value" : "%1$lld → %2$lld FPS"
           }
-        }
-      }
-    },
-    "%lld FPS" : {
-      "localizations" : {
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld FPS"
-          }
-        }
-      }
-    },
-    "%lld Hz" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Hz"
+            "value" : "%1$lld → %2$lld FPS"
           }
         }
       }
@@ -283,6 +280,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld tệp, gồm %2$@, không có trong thư mục game nên %3$@ không thể khởi động. Kiểm tra tệp sẽ tải lại chúng (khoảng %4$@)."
+          }
+        }
+      }
+    },
+    "%lld FPS" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld FPS"
+          }
+        }
+      }
+    },
+    "%lld Hz" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Hz"
           }
         }
       }
@@ -355,6 +372,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giới thiệu"
+          }
+        }
+      }
+    },
+    "about %@" : {
+      "comment" : "An estimated size",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "khoảng %@"
           }
         }
       }
@@ -491,6 +519,16 @@
         }
       }
     },
+    "Anisotropic filtering" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lọc bất đẳng hướng"
+          }
+        }
+      }
+    },
     "Another game is busy — this one can start when it finishes" : {
       "localizations" : {
         "vi" : {
@@ -507,6 +545,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Một thao tác khác đang chạy. Hãy đợi hoàn tất rồi thử lại."
+          }
+        }
+      }
+    },
+    "Anti-aliasing" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khử răng cưa"
           }
         }
       }
@@ -547,6 +595,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Áp Dụng"
+          }
+        }
+      }
+    },
+    "Apps were open over the game" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có ứng dụng đè lên game"
           }
         }
       }
@@ -668,6 +726,16 @@
         }
       }
     },
+    "Balanced" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cân bằng"
+          }
+        }
+      }
+    },
     "Bangboo" : {
       "localizations" : {
         "vi" : {
@@ -688,13 +756,12 @@
         }
       }
     },
-    "Based on MacGacha" : {
-      "comment" : "License-required origin notice in About; keep the project name",
+    "Battery" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dựa trên MacGacha"
+            "value" : "Pin"
           }
         }
       }
@@ -706,6 +773,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tân thủ"
+          }
+        }
+      }
+    },
+    "Bloom" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiệu ứng bloom"
           }
         }
       }
@@ -791,32 +868,22 @@
         }
       }
     },
+    "Characters" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhân vật"
+          }
+        }
+      }
+    },
     "Check Again" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kiểm Tra Lại"
-          }
-        }
-      }
-    },
-    "Check In" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Điểm danh"
-          }
-        }
-      }
-    },
-    "Check Now" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kiểm Tra Ngay"
           }
         }
       }
@@ -841,12 +908,32 @@
         }
       }
     },
+    "Check In" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Điểm danh"
+          }
+        }
+      }
+    },
     "Check installed dependencies and look for updates" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kiểm tra các thành phần đã cài đặt và tìm bản cập nhật"
+          }
+        }
+      }
+    },
+    "Check Now" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểm Tra Ngay"
           }
         }
       }
@@ -923,26 +1010,6 @@
         }
       }
     },
-    "Choose Folder…" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chọn Thư Mục…"
-          }
-        }
-      }
-    },
-    "Choose Manually…" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chọn Thủ Công…"
-          }
-        }
-      }
-    },
     "Choose a folder that already has %@. Gachapon checks it and downloads only what's missing." : {
       "localizations" : {
         "vi" : {
@@ -979,6 +1046,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chọn ít nhất một gói. Bạn có thể đổi gói lồng tiếng sau."
+          }
+        }
+      }
+    },
+    "Choose Folder…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn Thư Mục…"
+          }
+        }
+      }
+    },
+    "Choose Manually…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn Thủ Công…"
           }
         }
       }
@@ -1033,12 +1120,83 @@
         }
       }
     },
+    "Clear" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa"
+          }
+        }
+      }
+    },
+    "Clear shaders for %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa shader của %@"
+          }
+        }
+      }
+    },
+    "Clear shaders for %@?" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa shader của %@?"
+          }
+        }
+      }
+    },
+    "Clear…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa…"
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đóng"
+          }
+        }
+      }
+    },
+    "Close %@ while playing" : {
+      "comment" : "Optimize option; the argument is a list of apps that keep a window over the game",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng %@ khi đang chơi"
+          }
+        }
+      }
+    },
+    "Close apps over the game" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng ứng dụng đè lên game"
+          }
+        }
+      }
+    },
+    "Close Next Time" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng vào lần sau"
           }
         }
       }
@@ -1084,22 +1242,22 @@
         }
       }
     },
-    "Continue in Parts…" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tiếp Tục Theo Từng Phần…"
-          }
-        }
-      }
-    },
     "Continue in parts?" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiếp tục theo từng phần?"
+          }
+        }
+      }
+    },
+    "Continue in Parts…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếp Tục Theo Từng Phần…"
           }
         }
       }
@@ -1140,16 +1298,6 @@
         }
       }
     },
-    "Couldn't Import Settings" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Không thể nhập cài đặt"
-          }
-        }
-      }
-    },
     "Couldn't check for updates: %@" : {
       "comment" : "Manual game update check failed; the argument is the reason",
       "localizations" : {
@@ -1157,6 +1305,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không thể kiểm tra cập nhật: %@"
+          }
+        }
+      }
+    },
+    "Couldn't Import Settings" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể nhập cài đặt"
           }
         }
       }
@@ -1189,6 +1347,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không thể khởi động trình hỗ trợ mạng cho %@"
+          }
+        }
+      }
+    },
+    "Crowd density" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mật độ nhân vật"
           }
         }
       }
@@ -1266,17 +1434,6 @@
         }
       }
     },
-    "DXMT" : {
-      "comment" : "Graphics backend name; usually not translated",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DXMT"
-          }
-        }
-      }
-    },
     "Daily Check-In" : {
       "localizations" : {
         "vi" : {
@@ -1333,16 +1490,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Từ Chối"
-          }
-        }
-      }
-    },
-    "Delete" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Xóa"
           }
         }
       }
@@ -1414,6 +1561,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chẩn Đoán"
+          }
+        }
+      }
+    },
+    "Dips" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi tụt"
           }
         }
       }
@@ -1539,6 +1696,27 @@
         }
       }
     },
+    "DXMT" : {
+      "comment" : "Graphics backend name; usually not translated",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DXMT"
+          }
+        }
+      }
+    },
+    "Effects" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiệu ứng"
+          }
+        }
+      }
+    },
     "English" : {
       "comment" : "Voice pack language",
       "localizations" : {
@@ -1546,6 +1724,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiếng Anh"
+          }
+        }
+      }
+    },
+    "Environment detail" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chi tiết môi trường"
           }
         }
       }
@@ -1693,6 +1881,16 @@
         }
       }
     },
+    "Frame rate" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tốc độ khung hình"
+          }
+        }
+      }
+    },
     "Frames per second" : {
       "localizations" : {
         "vi" : {
@@ -1836,12 +2034,42 @@
         }
       }
     },
+    "Gachapon Shader Cache" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ shader Gachapon"
+          }
+        }
+      }
+    },
     "Game" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trò chơi"
+          }
+        }
+      }
+    },
+    "Game files are missing" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiếu tệp trò chơi"
+          }
+        }
+      }
+    },
+    "Game folder not found — connect its drive or locate it" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy thư mục game — hãy kết nối ổ đĩa hoặc định vị thư mục"
           }
         }
       }
@@ -1892,26 +2120,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cài đặt trò chơi"
-          }
-        }
-      }
-    },
-    "Game files are missing" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thiếu tệp trò chơi"
-          }
-        }
-      }
-    },
-    "Game folder not found — connect its drive or locate it" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Không tìm thấy thư mục game — hãy kết nối ổ đĩa hoặc định vị thư mục"
           }
         }
       }
@@ -2029,6 +2237,16 @@
         }
       }
     },
+    "Global illumination" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiếu sáng toàn cục"
+          }
+        }
+      }
+    },
     "Graphics" : {
       "localizations" : {
         "vi" : {
@@ -2101,42 +2319,12 @@
         }
       }
     },
-    "HoYoLAB" : {
+    "High-precision animation" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HoYoLAB"
-          }
-        }
-      }
-    },
-    "HoYoLAB Records" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hồ sơ HoYoLAB"
-          }
-        }
-      }
-    },
-    "HoYoverse didn't return the history. Try again later." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HoYoverse không trả về lịch sử. Hãy thử lại sau."
-          }
-        }
-      }
-    },
-    "HoYoverse is limiting requests. Wait a minute, then press Refresh." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HoYoverse đang giới hạn yêu cầu. Đợi một phút rồi nhấn Làm Mới."
+            "value" : "Hoạt ảnh độ chính xác cao"
           }
         }
       }
@@ -2192,6 +2380,46 @@
         }
       }
     },
+    "HoYoLAB" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoLAB"
+          }
+        }
+      }
+    },
+    "HoYoLAB Records" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hồ sơ HoYoLAB"
+          }
+        }
+      }
+    },
+    "HoYoverse didn't return the history. Try again later." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoverse không trả về lịch sử. Hãy thử lại sau."
+          }
+        }
+      }
+    },
+    "HoYoverse is limiting requests. Wait a minute, then press Refresh." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoverse đang giới hạn yêu cầu. Đợi một phút rồi nhấn Làm Mới."
+          }
+        }
+      }
+    },
     "If no window appears, open Terminal and run softwareupdate --install-rosetta." : {
       "localizations" : {
         "vi" : {
@@ -2208,6 +2436,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nếu bạn thoát Gachapon, game sẽ mất kết nối và cần khởi động lại."
+          }
+        }
+      }
+    },
+    "Image quality" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chất lượng hình ảnh"
           }
         }
       }
@@ -2242,22 +2480,22 @@
         }
       }
     },
-    "Imported from Game Porting Toolkit" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đã nhập từ Game Porting Toolkit"
-          }
-        }
-      }
-    },
     "Import…" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nhập…"
+          }
+        }
+      }
+    },
+    "Imported from Game Porting Toolkit" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã nhập từ Game Porting Toolkit"
           }
         }
       }
@@ -2324,26 +2562,6 @@
         }
       }
     },
-    "Install Rosetta 2" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cài Đặt Rosetta 2"
-          }
-        }
-      }
-    },
-    "Install Rosetta…" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cài Đặt Rosetta…"
-          }
-        }
-      }
-    },
     "Install every dependency update" : {
       "localizations" : {
         "vi" : {
@@ -2374,6 +2592,16 @@
         }
       }
     },
+    "Install in parts?" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt theo từng phần?"
+          }
+        }
+      }
+    },
     "Install in Parts…" : {
       "localizations" : {
         "vi" : {
@@ -2384,12 +2612,32 @@
         }
       }
     },
-    "Install in parts?" : {
+    "Install Rosetta 2" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cài đặt theo từng phần?"
+            "value" : "Cài Đặt Rosetta 2"
+          }
+        }
+      }
+    },
+    "Install Rosetta…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài Đặt Rosetta…"
+          }
+        }
+      }
+    },
+    "Install…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt…"
           }
         }
       }
@@ -2462,12 +2710,13 @@
         }
       }
     },
-    "Install…" : {
+    "its folder" : {
+      "comment" : "Stands in for a folder path",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cài đặt…"
+            "value" : "thư mục của game"
           }
         }
       }
@@ -2494,22 +2743,22 @@
         }
       }
     },
-    "Keep Gachapon open while you play — it restores the game's files when you quit" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hãy giữ Gachapon mở khi chơi — ứng dụng sẽ khôi phục tệp game khi bạn thoát game"
-          }
-        }
-      }
-    },
     "Keep Gachapon open — you can pause and resume any time" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hãy giữ Gachapon mở — bạn có thể tạm dừng và tiếp tục bất cứ lúc nào"
+          }
+        }
+      }
+    },
+    "Keep Gachapon open while you play — it restores the game's files when you quit" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy giữ Gachapon mở khi chơi — ứng dụng sẽ khôi phục tệp game khi bạn thoát game"
           }
         }
       }
@@ -2638,6 +2887,26 @@
         }
       }
     },
+    "Lighting" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ánh sáng"
+          }
+        }
+      }
+    },
+    "Load before playing" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nạp trước khi chơi"
+          }
+        }
+      }
+    },
     "Load on this Mac" : {
       "localizations" : {
         "vi" : {
@@ -2760,6 +3029,26 @@
         }
       }
     },
+    "macOS asks whether to install Rosetta. Click Install in that window and accept Apple's license; Gachapon continues on its own." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS sẽ hỏi có cài đặt Rosetta không. Hãy bấm Cài đặt trong cửa sổ đó và đồng ý giấy phép của Apple. Gachapon sẽ tự tiếp tục."
+          }
+        }
+      }
+    },
+    "macOS shows its own window to install Rosetta and may ask for your Mac password. Gachapon never sees it." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS hiển thị cửa sổ riêng để cài đặt Rosetta và có thể yêu cầu mật khẩu máy Mac của bạn. Gachapon không bao giờ thấy mật khẩu này."
+          }
+        }
+      }
+    },
     "Main Display" : {
       "localizations" : {
         "vi" : {
@@ -2862,6 +3151,16 @@
         }
       }
     },
+    "Motion blur" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhòe chuyển động"
+          }
+        }
+      }
+    },
     "Move" : {
       "localizations" : {
         "vi" : {
@@ -2902,16 +3201,6 @@
         }
       }
     },
-    "No Game Porting Toolkit found" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Không tìm thấy Game Porting Toolkit"
-          }
-        }
-      }
-    },
     "No active codes" : {
       "localizations" : {
         "vi" : {
@@ -2938,6 +3227,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chưa có sự kiện nào"
+          }
+        }
+      }
+    },
+    "No Game Porting Toolkit found" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy Game Porting Toolkit"
           }
         }
       }
@@ -2982,22 +3281,22 @@
         }
       }
     },
-    "OK" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
-          }
-        }
-      }
-    },
     "Off" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tắt"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
@@ -3233,6 +3532,16 @@
         }
       }
     },
+    "Played" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã chơi"
+          }
+        }
+      }
+    },
     "Playing" : {
       "localizations" : {
         "vi" : {
@@ -3321,16 +3630,6 @@
         }
       }
     },
-    "Primary" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chính"
-          }
-        }
-      }
-    },
     "Pulls" : {
       "localizations" : {
         "vi" : {
@@ -3347,6 +3646,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thoát"
+          }
+        }
+      }
+    },
+    "Quit apps" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thoát ứng dụng"
           }
         }
       }
@@ -3441,6 +3750,16 @@
         }
       }
     },
+    "Reflections" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phản chiếu"
+          }
+        }
+      }
+    },
     "Refresh" : {
       "localizations" : {
         "vi" : {
@@ -3517,6 +3836,26 @@
         }
       }
     },
+    "Render resolution" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Độ phân giải kết xuất"
+          }
+        }
+      }
+    },
+    "Reopen closed apps" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở lại ứng dụng đã đóng"
+          }
+        }
+      }
+    },
     "Report a Problem" : {
       "localizations" : {
         "vi" : {
@@ -3563,6 +3902,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đặt lại thống kê…"
+          }
+        }
+      }
+    },
+    "Resolution" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Độ phân giải"
           }
         }
       }
@@ -3698,12 +4047,12 @@
         }
       }
     },
-    "Runs one of your Shortcuts, such as Set Focus" : {
+    "Run Shortcut" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chạy một Phím tắt của bạn, như Đặt chế độ tập trung"
+            "value" : "Chạy phím tắt"
           }
         }
       }
@@ -3780,16 +4129,6 @@
         }
       }
     },
-    "Secondary" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phụ"
-          }
-        }
-      }
-    },
     "Select" : {
       "localizations" : {
         "vi" : {
@@ -3820,6 +4159,16 @@
         }
       }
     },
+    "Set Up & Play" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết lập & Chơi"
+          }
+        }
+      }
+    },
     "Set Up %@" : {
       "comment" : "Runtime setup sheet title; the argument is the game's name",
       "localizations" : {
@@ -3827,16 +4176,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thiết Lập Runtime Cho %@"
-          }
-        }
-      }
-    },
-    "Set Up & Play" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thiết lập & Chơi"
           }
         }
       }
@@ -3882,22 +4221,12 @@
         }
       }
     },
-    "Show Apple's Window Again" : {
+    "Shadows" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiện Lại Cửa Sổ Của Apple"
-          }
-        }
-      }
-    },
-    "Show Logs" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Xem nhật ký"
+            "value" : "Đổ bóng"
           }
         }
       }
@@ -3912,12 +4241,52 @@
         }
       }
     },
+    "Show Apple's Window Again" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện Lại Cửa Sổ Của Apple"
+          }
+        }
+      }
+    },
+    "Show Gachapon" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện Gachapon"
+          }
+        }
+      }
+    },
     "Show in Finder" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hiện trong Finder"
+          }
+        }
+      }
+    },
+    "Show Logs" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem nhật ký"
+          }
+        }
+      }
+    },
+    "Show session summary" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện tóm tắt phiên chơi"
           }
         }
       }
@@ -4085,6 +4454,16 @@
         }
       }
     },
+    "Subsurface scattering" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tán xạ dưới bề mặt"
+          }
+        }
+      }
+    },
     "Surround and Spatial Audio" : {
       "localizations" : {
         "vi" : {
@@ -4141,16 +4520,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hệ Thống"
-          }
-        }
-      }
-    },
-    "System follows the language order in macOS. HoYoPlay's art and events follow the interface language where HoYoPlay offers it." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\"Hệ Thống\" theo thứ tự ngôn ngữ trong macOS. Hình ảnh và sự kiện của HoYoPlay theo ngôn ngữ giao diện nếu HoYoPlay hỗ trợ."
           }
         }
       }
@@ -4247,12 +4616,12 @@
         }
       }
     },
-    "The game closed during startup." : {
+    "The game compiles them again, so its next session can stutter." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Game đã đóng trong lúc khởi động."
+            "value" : "Game sẽ biên dịch lại, nên phiên chơi tiếp theo có thể giật."
           }
         }
       }
@@ -4368,16 +4737,6 @@
         }
       }
     },
-    "This Mac" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Máy Mac này"
-          }
-        }
-      }
-    },
     "This distribution, including Bilibili, is not supported yet. Use an official Global or Mainland China installation." : {
       "localizations" : {
         "vi" : {
@@ -4435,6 +4794,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Phiên bản game này chưa được thử nghiệm với Gachapon"
+          }
+        }
+      }
+    },
+    "This Mac" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy Mac này"
           }
         }
       }
@@ -4523,6 +4892,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bật (%lld)"
+          }
+        }
+      }
+    },
+    "Undo Optimize" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoàn tác tối ưu"
           }
         }
       }
@@ -4838,6 +5217,26 @@
         }
       }
     },
+    "Very high" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rất cao"
+          }
+        }
+      }
+    },
+    "Visual effects" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiệu ứng hình ảnh"
+          }
+        }
+      }
+    },
     "Voice Packs" : {
       "localizations" : {
         "vi" : {
@@ -4854,6 +5253,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gói Lồng Tiếng…"
+          }
+        }
+      }
+    },
+    "Volumetric fog" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sương mù thể tích"
           }
         }
       }
@@ -5003,16 +5412,6 @@
         }
       }
     },
-    "While Playing" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khi đang chơi"
-          }
-        }
-      }
-    },
     "Wine crypt32 fix" : {
       "comment" : "Runtime component name",
       "localizations" : {
@@ -5065,48 +5464,6 @@
         }
       }
     },
-    "about %@" : {
-      "comment" : "An estimated size",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "khoảng %@"
-          }
-        }
-      }
-    },
-    "its folder" : {
-      "comment" : "Stands in for a folder path",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "thư mục của game"
-          }
-        }
-      }
-    },
-    "macOS asks whether to install Rosetta. Click Install in that window and accept Apple's license; Gachapon continues on its own." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS sẽ hỏi có cài đặt Rosetta không. Hãy bấm Cài đặt trong cửa sổ đó và đồng ý giấy phép của Apple. Gachapon sẽ tự tiếp tục."
-          }
-        }
-      }
-    },
-    "macOS shows its own window to install Rosetta and may ask for your Mac password. Gachapon never sees it." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS hiển thị cửa sổ riêng để cài đặt Rosetta và có thể yêu cầu mật khẩu máy Mac của bạn. Gachapon không bao giờ thấy mật khẩu này."
-          }
-        }
-      }
-    },
     "原神" : {
       "comment" : "Mainland China edition; keep the official Chinese name in every language",
       "localizations" : {
@@ -5118,17 +5475,6 @@
         }
       }
     },
-    "崩坏3" : {
-      "comment" : "Mainland China edition; keep the official Chinese name in every language",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "崩坏3"
-          }
-        }
-      }
-    },
     "崩坏：星穹铁道" : {
       "comment" : "Mainland China edition; keep the official Chinese name in every language",
       "localizations" : {
@@ -5136,6 +5482,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "崩坏：星穹铁道"
+          }
+        }
+      }
+    },
+    "崩坏3" : {
+      "comment" : "Mainland China edition; keep the official Chinese name in every language",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩坏3"
           }
         }
       }
@@ -5158,257 +5515,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "绝区零"
-          }
-        }
-      }
-    },
-    "Close %@ while playing" : {
-      "comment" : "Optimize option; the argument is a list of apps that keep a window over the game",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đóng %@ khi đang chơi"
-          }
-        }
-      }
-    },
-    "Close apps over the game" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đóng ứng dụng đè lên game"
-          }
-        }
-      }
-    },
-    "Effects" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiệu ứng"
-          }
-        }
-      }
-    },
-    "Frame rate" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tốc độ khung hình"
-          }
-        }
-      }
-    },
-    "Global illumination" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chiếu sáng toàn cục"
-          }
-        }
-      }
-    },
-    "High-precision animation" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoạt ảnh độ chính xác cao"
-          }
-        }
-      }
-    },
-    "Image quality" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chất lượng hình ảnh"
-          }
-        }
-      }
-    },
-    "Reflections" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phản chiếu"
-          }
-        }
-      }
-    },
-    "Render resolution" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Độ phân giải kết xuất"
-          }
-        }
-      }
-    },
-    "Resolution" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Độ phân giải"
-          }
-        }
-      }
-    },
-    "Shadows" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đổ bóng"
-          }
-        }
-      }
-    },
-    "Volumetric fog" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sương mù thể tích"
-          }
-        }
-      }
-    },
-    "Balanced" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cân bằng"
-          }
-        }
-      }
-    },
-    "Battery" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pin"
-          }
-        }
-      }
-    },
-    "Very high" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rất cao"
-          }
-        }
-      }
-    },
-    "Visual effects" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiệu ứng hình ảnh"
-          }
-        }
-      }
-    },
-    "Environment detail" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chi tiết môi trường"
-          }
-        }
-      }
-    },
-    "Anti-aliasing" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khử răng cưa"
-          }
-        }
-      }
-    },
-    "Motion blur" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nhòe chuyển động"
-          }
-        }
-      }
-    },
-    "Crowd density" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mật độ nhân vật"
-          }
-        }
-      }
-    },
-    "Subsurface scattering" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tán xạ dưới bề mặt"
-          }
-        }
-      }
-    },
-    "Anisotropic filtering" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lọc bất đẳng hướng"
-          }
-        }
-      }
-    },
-    "Lighting" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ánh sáng"
-          }
-        }
-      }
-    },
-    "Characters" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nhân vật"
-          }
-        }
-      }
-    },
-    "Bloom" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiệu ứng bloom"
           }
         }
       }

@@ -74,7 +74,6 @@ struct GameFooter: View {
                         if case .failed(let failure) = launch, failure.hasLog, model.sessionLogsEnabled {
                             Button("Open Log") { model.openLaunchLog(game.id) }
                                 .buttonStyle(.mgSecondary)
-                                .underline()
                         }
                     }
                     .font(.callout)

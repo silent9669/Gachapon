@@ -159,6 +159,7 @@ struct RuntimeSetupSheet: View {
                 dismiss()
                 chooseManually()
             }
+            .buttonStyle(.mgSecondary)
         }
     }
 

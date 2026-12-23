@@ -146,6 +146,33 @@ private let dxmt = GraphicsSetup(backend: .dxmt, directX12: false)
         #expect(!covered.trying && covered.changes == [.gameGraphics(from: nil, to: .low)])
     }
 
+    /// A simpler picture that ran no faster comes back, and isn't tried a second time.
+    @Test func aSimplerPictureThatDoesntHelpIsUndone() {
+        var before = LaunchSettings.defaults(for: "zzz"); before.fullscreen = true; before.frameLimit = 60; before.inGameOptions = ["10": 2]
+        var current = before; current.inGameOptions = nil; current.gameGraphics = .medium
+        let measured = [dx12: 46.0, d3d: 30, dxmt: 30]
+        let undo = OptimizeUndo(previous: before, applied: current, pace: 46)
+        func advise(_ settings: LaunchSettings, _ fps: Double, undo: OptimizeUndo? = nil, paceAt: (LaunchSettings) -> Double? = { _ in nil }) -> GameSetupAdvice {
+            GameSetupAdvisor.advise(game: "zzz", current: settings, mac: pro, measured: measured, atLevel: .init(fps: fps, gpuMilliseconds: 5), refreshRate: 120, undo: undo, paceAt: paceAt)
+        }
+        let back = advise(current, 47, undo: undo)
+        #expect(back.settings.inGameOptions == ["10": 2] && back.settings.gameGraphics == nil && back.settings.frameLimit == 40)
+        // It did help: the graphics keep going down.
+        #expect(advise(current, 49.5, undo: undo).settings.gameGraphics == .low)
+        // Back on the better picture, the measured medium sessions say another try is pointless.
+        let stay = advise(before, 46) { $0.gameGraphics == .medium ? 47 : nil }
+        #expect(stay.settings.inGameOptions == ["10": 2] && stay.settings.gameGraphics == nil && stay.settings.frameLimit == 40)
+        #expect(!GameSetupAdvisor.hasBetterPicture(current, than: before) && GameSetupAdvisor.hasBetterPicture(before, than: current))
+    }
+
+    /// ZZZ on DirectX 12 once reported 0.4 ms of GPU time at 66 FPS.
+    @Test func directX12GPUTimeNeverRaisesTheGraphics() {
+        var current = LaunchSettings.defaults(for: "zzz"); current.fullscreen = true; current.frameLimit = 60; current.gameGraphics = .medium
+        #expect(GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [dx12: 59], atLevel: .init(fps: 59.5, gpuMilliseconds: 0.4)).changes.isEmpty)
+        current.directX12 = false
+        #expect(GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [d3d: 59], atLevel: .init(fps: 59.5, gpuMilliseconds: 4)).settings.gameGraphics == .high)
+    }
+
     @Test func presetsAreFixedTargetsThatFitEachGame() {
         var current = LaunchSettings.defaults(for: "zzz"); current.fullscreen = true; current.frameLimit = 120; current.inGameOptions = ["10": 1]
         func preset(_ preset: OptimizePreset, _ game: String = "zzz") -> GameSetupAdvice {

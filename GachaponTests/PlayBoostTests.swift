@@ -59,11 +59,58 @@ private final class RecordingShortcuts: ShortcutRunning {
         next.reopenOverlays(); next.reopenOverlays()
         #expect(overlays.opened == [URL(fileURLWithPath: "/Applications/Notch.app")])
     }
+
+    @Test func pickedAppsQuitOnceAndUtilitiesThatOpenLaterCloseWithTheWindow() async throws {
+        let overlays = FakeOverlays(), boost = PlayBoost(defaults: try defaults(), shortcuts: RecordingShortcuts(), overlays: overlays)
+        boost.settings.quitApps = ["/Applications/Browser.app", "/Applications/Gone.app"]
+        #expect(boost.openApps().map(\.name).contains("Browser") && boost.openApps().count == 3)
+        await boost.gameStarted("zzz")
+        #expect(overlays.closed == ["Browser"])
+        boost.gameWindowOpened()
+        #expect(overlays.closed == ["Browser"])
+        boost.settings.closeOverlays = true
+        boost.gameWindowOpened()
+        #expect(overlays.closed == ["Browser", "Notch"])
+        await boost.gameEnded("zzz")
+        #expect(Set(overlays.opened.map(\.lastPathComponent)) == ["Browser.app", "Notch.app"])
+        boost.gameWindowOpened()
+        #expect(overlays.closed.count == 2)
+    }
+
+    @Test func closedAppsStayClosedWhenThePlayerWantsThat() async throws {
+        let overlays = FakeOverlays(), boost = PlayBoost(defaults: try defaults(), shortcuts: RecordingShortcuts(), overlays: overlays)
+        boost.settings.closeOverlays = true; boost.settings.reopenApps = false
+        await boost.gameStarted("zzz"); await boost.gameEnded("zzz")
+        #expect(overlays.closed == ["Notch"] && overlays.opened.isEmpty)
+    }
+
+    /// The game was running when Gachapon opened: its start actions already ran, its end actions still have to.
+    @Test func aResumedGameSkipsTheStartActionsOnly() async throws {
+        let overlays = FakeOverlays(), shortcuts = RecordingShortcuts(), store = try defaults()
+        store.set(["/Applications/Notch.app"], forKey: "closedOverlayApps")
+        let boost = PlayBoost(defaults: store, shortcuts: shortcuts, overlays: overlays)
+        boost.settings.closeOverlays = true; boost.settings.startShortcut = "Game Focus"; boost.settings.endShortcut = "Work"
+        await boost.gameStarted("zzz", resumed: true)
+        #expect(boost.isKeepingAwake && overlays.closed.isEmpty)
+        await boost.gameEnded("zzz")
+        #expect(shortcuts.runs.withLock { $0 } == ["Work"])
+        #expect(overlays.opened.map(\.lastPathComponent) == ["Notch.app"])
+    }
+
+    @Test func settingsSavedBeforeTheNewOptionsStillLoad() throws {
+        let store = try defaults()
+        store.set(Data(#"{"closeOverlays":true,"hideOtherApps":false,"keepAwake":true}"#.utf8), forKey: "playBoost")
+        let settings = PlayBoost(defaults: store, shortcuts: RecordingShortcuts(), overlays: FakeOverlays()).settings
+        #expect(settings.closeOverlays == true && settings.quitApps == nil && settings.showSummary == nil)
+    }
 }
 
 @MainActor private final class FakeOverlays: OverlayControlling {
     var closed: [String] = [], opened: [URL] = []
     func running() -> [OverlayApp] { [OverlayApp(name: "Notch", url: URL(fileURLWithPath: "/Applications/Notch.app"))] }
+    func regularApps() -> [OverlayApp] {
+        ["Browser", "Notes"].map { OverlayApp(name: $0, url: URL(fileURLWithPath: "/Applications/\($0).app")) }
+    }
     func quit(_ apps: [OverlayApp]) { closed += apps.map(\.name) }
     func open(_ urls: [URL]) { opened += urls }
 }

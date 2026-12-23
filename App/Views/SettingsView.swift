@@ -250,7 +250,7 @@ private struct AboutCard: View {
                 .font(.callout.monospacedDigit())
                 .foregroundStyle(.secondary)
             Link(destination: Brand.sourceURL) { Label(String("silent9669/Gachapon"), systemImage: "chevron.left.forwardslash.chevron.right") }
-                .font(.callout)
+                .buttonStyle(.mgSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 24)

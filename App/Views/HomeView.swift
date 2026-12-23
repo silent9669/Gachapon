@@ -19,8 +19,8 @@ struct HomeView: View {
                 HomeCard("Today") { TodayCard() }
                 HomeCard("Redeem Code") { CodesCard() } accessory: {
                     Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.redeemCodes.refresh(force: true) } }
-                        .labelStyle(.iconOnly)
-                        .buttonStyle(.borderless)
+                        .buttonStyle(.mgIcon)
+                        .controlSize(.small)
                 }
                 HomeCard("Activity") { StreakCard(page: $page) }
             }
@@ -198,15 +198,20 @@ private struct CodeRow: View {
             } label: {
                 Image(systemName: copied ? "checkmark" : "doc.on.doc").contentTransition(.symbolEffect(.replace))
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.mgIcon)
             .help("Copy")
+            .accessibilityLabel("Copy")
             Button(action: redeem) { Image(systemName: "arrow.up.forward.app") }
-                .buttonStyle(.borderless)
+                .buttonStyle(.mgIcon)
                 .help("Redeem Code")
+                .accessibilityLabel("Redeem Code")
         }
-        .padding(.horizontal, 12)
+        .controlSize(.small)
+        .padding(.leading, 12)
+        .padding(.trailing, 4)
         .frame(minHeight: 32)
-        .glassEffect(.regular, in: .capsule)
+        // The buttons are the glass; the row under them stays flat.
+        .background(.quaternary.opacity(0.5), in: .capsule)
     }
 }
 

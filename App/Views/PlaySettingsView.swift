@@ -29,7 +29,6 @@ struct PlaySettingsView: View {
                             Text(verbatim: ControllerMode.playStation.optionTitle).tag(ControllerMode.playStation)
                             Text(verbatim: ControllerMode.xbox.optionTitle).tag(ControllerMode.xbox)
                         }
-                        .pickerStyle(.segmented)
                         .fixedSize()
                     }
                     SettingRow("Discord status", symbol: "bubble.left.and.text.bubble.right") {
@@ -40,7 +39,7 @@ struct PlaySettingsView: View {
                         Toggle("Save session logs", isOn: Binding(get: { model.sessionLogsEnabled }, set: { model.sessionLogsEnabled = $0 }))
                     }
                 }
-                WhilePlayingCard(boost: model.playBoost)
+                PlayActionCards(boost: model.playBoost)
             }
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -231,36 +230,68 @@ private struct GameSetupStatus: View {
     }
 }
 
-/// Keep awake, hide other apps and the user's own Shortcuts (such as Set Focus) around play.
-private struct WhilePlayingCard: View {
+/// What the Mac does around a game: one card for its start, one for its end.
+private struct PlayActionCards: View {
     @Bindable var boost: PlayBoost
+    @State private var apps: [OverlayApp] = []
 
-    var body: some View {
-        SettingsCard("While Playing", symbol: "moon.stars") {
-            SettingRow("Keep Mac awake", symbol: "sun.max") { Toggle("Keep Mac awake", isOn: $boost.settings.keepAwake) }
-            SettingRow("Hide other apps", symbol: "eye.slash") { Toggle("Hide other apps", isOn: $boost.settings.hideOtherApps) }
-            SettingRow("Hide Gachapon", symbol: "macwindow") {
-                Toggle("Hide Gachapon", isOn: Binding(get: { boost.settings.hideLauncher ?? false }, set: { boost.settings.hideLauncher = $0 }))
-            }
-            SettingRow("Close apps over the game", symbol: "square.stack.3d.up.slash") {
-                Toggle("Close apps over the game", isOn: Binding(get: { boost.settings.closeOverlays ?? false }, set: { boost.settings.closeOverlays = $0 }))
-            }
-            SettingRow("When a game starts", symbol: "play.circle") { shortcutPicker("When a game starts", selection: $boost.settings.startShortcut) }
-            SettingRow("When the game quits", symbol: "stop.circle") { shortcutPicker("When the game quits", selection: $boost.settings.endShortcut) }
-        }
-        .task { await boost.refreshShortcuts() }
+    /// Options added later are saved as nil until the player touches them.
+    private func option(_ key: WritableKeyPath<PlayBoostSettings, Bool?>, default value: Bool) -> Binding<Bool> {
+        Binding(get: { boost.settings[keyPath: key] ?? value }, set: { boost.settings[keyPath: key] = $0 })
     }
 
-    private func shortcutPicker(_ title: LocalizedStringKey, selection: Binding<String?>) -> some View {
-        Picker(title, selection: selection) {
+    var body: some View {
+        SettingsCard("When a game starts", symbol: "play.circle") {
+            toggle("Keep Mac awake", symbol: "sun.max", isOn: $boost.settings.keepAwake)
+            toggle("Close apps over the game", symbol: "square.stack.3d.up.slash", isOn: option(\.closeOverlays, default: false))
+            SettingRow("Quit apps", symbol: "xmark.app") { appsMenu }
+            toggle("Hide other apps", symbol: "eye.slash", isOn: $boost.settings.hideOtherApps)
+            toggle("Hide Gachapon", symbol: "macwindow", isOn: option(\.hideLauncher, default: false))
+            SettingRow("Run Shortcut", symbol: "command") { shortcutPicker($boost.settings.startShortcut) }
+        }
+        SettingsCard("When the game quits", symbol: "stop.circle") {
+            toggle("Show session summary", symbol: "chart.bar.doc.horizontal", isOn: option(\.showSummary, default: true))
+            toggle("Reopen closed apps", symbol: "arrow.uturn.backward", isOn: option(\.reopenApps, default: true))
+            toggle("Show Gachapon", symbol: "macwindow", isOn: option(\.showLauncher, default: true))
+            SettingRow("Run Shortcut", symbol: "command") { shortcutPicker($boost.settings.endShortcut) }
+        }
+        .task { await boost.refreshShortcuts() }
+        .task { apps = boost.openApps() }
+    }
+
+    private func toggle(_ title: LocalizedStringKey, symbol: String, isOn: Binding<Bool>) -> some View {
+        SettingRow(title, symbol: symbol) { Toggle(title, isOn: isOn) }
+    }
+
+    private var appsMenu: some View {
+        let picked = boost.settings.quitApps ?? []
+        return Menu {
+            ForEach(apps, id: \.url) { app in
+                Toggle(app.name, isOn: Binding(get: { picked.contains(app.url.path) }, set: { on in
+                    let others = picked.filter { $0 != app.url.path }
+                    boost.settings.quitApps = on ? others + [app.url.path] : others
+                }))
+            }
+        } label: {
+            if picked.isEmpty { Text("None") } else { Text(picked.count, format: .number) }
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.capsule)
+        .fixedSize()
+        .onHover { if $0 { apps = boost.openApps() } }
+        .accessibilityLabel("Quit apps")
+    }
+
+    private func shortcutPicker(_ selection: Binding<String?>) -> some View {
+        Picker("Run Shortcut", selection: selection) {
             Text("None").tag(String?.none)
             ForEach(boost.availableShortcuts, id: \.self) { Text(verbatim: $0).tag(String?.some($0)) }
             if let chosen = selection.wrappedValue, !boost.availableShortcuts.contains(chosen) {
                 Text(verbatim: chosen).tag(String?.some(chosen))
             }
         }
+        .frame(maxWidth: 130, alignment: .trailing)
         .fixedSize()
-        .help("Runs one of your Shortcuts, such as Set Focus")
     }
 }
 

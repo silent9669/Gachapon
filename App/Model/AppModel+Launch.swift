@@ -130,6 +130,7 @@ import RuntimeManager
         launchStates[id] = .starting(.preflight)
         let generation = UUID(); launchTaskGenerations[id] = generation
         let services = launchServices
+        preloadShaders(id)
         launchTasks[id] = Task { [weak self] in
             guard let self else { return }
             defer {
@@ -179,10 +180,9 @@ import RuntimeManager
             if launchStates[id] != .ready { launchStates[id] = .running }
             await captureLog(id)
             observeGameWindow(id)
+            sessionSummary = nil
+            beginPlaySession(id, settings: launchSettings(for: id))
             await playBoost.gameStarted(id)
-            let settings = launchSettings(for: id)
-            performanceStarts[id] = (Date.now, settings.backend.rawValue, usesDirectX12(id),
-                settings.unlockFPS ? settings.unlockTarget : settings.frameLimit, settings.graphicsLabel, settings.resolutionScale)
             Task {
                 await refreshInGameGraphics(id)
                 sessionGraphics[id] = inGameGraphics[id]?.now
@@ -190,7 +190,7 @@ import RuntimeManager
             // Discord detects a Discord-named helper itself as the verified game; Rich Presence would only duplicate it.
             if let family = GameDefinition.find(id)?.family, !launchSettings(for: id).discordDetection { discordPresence.started(family: family) }
         case .ready: launchStates[id] = .ready; launchWindows.ready(gameID: id)
-        case .ended: recordVerifiedEnd(id); await playBoost.gameEnded(id); discordPresence.ended(); measurePerformance(id)
+        case .ended: recordVerifiedEnd(id); await playBoost.gameEnded(id); discordPresence.ended()
         case .restored(let outcome):
             switch outcome {
             case .pending:
@@ -241,6 +241,7 @@ import RuntimeManager
     private func windowBecameReady(_ id: String) {
         guard liveLaunchGames.contains(id), launchStates[id] == .running else { return }
         launchStates[id] = .ready
+        playBoost.gameWindowOpened()
     }
     /// The running game's process IDs, for following its sound.
     func gameProcessIDs(_ id: String) async -> [Int32] { await launchServices.gameProcessIDs(id) }

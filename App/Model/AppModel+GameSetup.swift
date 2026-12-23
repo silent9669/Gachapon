@@ -99,7 +99,8 @@ import RuntimeManager
     func setupAdvice(for gameID: String, preset: OptimizePreset = .automatic, mac: MacProfile = .current()) -> GameSetupAdvice {
         let current = launchSettings(for: gameID)
         return GameSetupAdvisor.advise(preset, game: gameID, current: current, mac: mac, measured: measuredSetups(for: gameID),
-            atLevel: measured(for: gameID, settings: current), refreshRate: refreshRate(for: gameID), covered: coveredByOverlays(gameID))
+            atLevel: measured(for: gameID, settings: current), refreshRate: refreshRate(for: gameID), covered: coveredByOverlays(gameID),
+            undo: optimizeUndo(for: gameID), paceAt: { self.measured(for: gameID, settings: $0)?.fps })
     }
 
     /// Applies the advice, turns Game Mode on, installs dependency updates and then what the game still needs.
@@ -116,11 +117,16 @@ import RuntimeManager
         }
     }
 
+    /// How the game ran lately on the settings it has now, or at least on their graphics setup.
+    func currentPace(_ id: String) -> Double? {
+        let settings = launchSettings(for: id)
+        return measured(for: id, settings: settings)?.fps ?? measuredSetups(for: id)[GameSetupAdvisor.setup(of: settings, game: id)]
+    }
+
     /// Installed games whose current setup measured slow and that Optimize has something better for.
     var slowGames: [LauncherGame] {
         optimizationAdvice().filter { item in
-            let used = GameSetupAdvisor.setup(of: launchSettings(for: item.game.id), game: item.game.id)
-            guard let fps = measured(for: item.game.id, settings: launchSettings(for: item.game.id))?.fps ?? measuredSetups(for: item.game.id)[used] else { return false }
+            guard let fps = currentPace(item.game.id) else { return false }
             return fps < GameSetupAdvisor.steadyThreshold && !item.advice.changes.isEmpty
         }.map(\.game)
     }
@@ -133,7 +139,9 @@ import RuntimeManager
     /// Optimize in one step: the advice, Game Mode, dependency updates, then whatever those games still need.
     func applyOptimization(_ advice: [(game: LauncherGame, advice: GameSetupAdvice)]) {
         for item in advice where !item.advice.changes.isEmpty {
-            do { try saveLaunchSettings(item.advice.settings, for: item.game.id) } catch { show(error); return }
+            let id = item.game.id, previous = launchSettings(for: id), pace = currentPace(id)
+            do { try saveLaunchSettings(item.advice.settings, for: id) } catch { show(error); return }
+            setOptimizeUndo(OptimizeUndo(previous: previous, applied: item.advice.settings, pace: pace), for: id)
         }
         if !gameModeEnabled && advice.contains(where: { !$0.advice.settings.discordDetection }) { gameModeEnabled = true }
         let games = advice.map(\.game.id)

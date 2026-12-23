@@ -48,6 +48,8 @@ struct GameWindowDetector: GameWindowProviding {
 }
 
 @MainActor protocol LaunchWindowActions: AnyObject {
+    /// Whether the launcher hides once the game is in front, and comes back when it quits.
+    var behavior: () -> (hides: Bool, returns: Bool) { get set }
     func minimize()
     func restore()
     /// Brings the game to the front, so its controller and keyboard input work without a click.
@@ -56,6 +58,7 @@ struct GameWindowDetector: GameWindowProviding {
 
 @MainActor final class SystemLaunchWindowActions: LaunchWindowActions {
     private weak var launcherWindow: NSWindow?
+    var behavior: () -> (hides: Bool, returns: Bool) = { (false, true) }
 
     func minimize() {
         launcherWindow = NSApp.windows.first(where: \.isMainWindow)
@@ -63,14 +66,18 @@ struct GameWindowDetector: GameWindowProviding {
     }
 
     func restore() {
+        defer { launcherWindow = nil }
+        guard behavior().returns else { return }
+        NSApp.unhide(nil)
         launcherWindow?.deminiaturize(nil)
         NSApp.activate()
-        launcherWindow = nil
     }
 
     func focus(pid: Int32) {
         // Gachapon is active (Play was just pressed), so it can hand activation to the game.
         NSRunningApplication(processIdentifier: pid)?.activate(from: .current, options: [])
+        // Only now: a hidden Gachapon isn't active and couldn't hand activation over.
+        if behavior().hides { NSApp.hide(nil) }
     }
 }
 
@@ -84,6 +91,10 @@ struct GameWindowDetector: GameWindowProviding {
     private var fallback: Task<Void, Never>?
     private var active: (game: String, generation: UUID)?
     private var minimized = false
+    var behavior: () -> (hides: Bool, returns: Bool) {
+        get { actions.behavior }
+        set { actions.behavior = newValue }
+    }
 
     init(detector: any GameWindowProviding = GameWindowDetector(),
         actions: any LaunchWindowActions = SystemLaunchWindowActions(),

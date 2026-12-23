@@ -200,6 +200,10 @@ final class AppModel {
     /// The graphics choices each running game started with.
     @ObservationIgnored var sessionGraphics: [String: [String: Int]] = [:]
     var inGameGraphics: [String: InGameGraphics] = [:]
+    /// The session that just ended, until its summary is closed.
+    var sessionSummary: SessionSummary?
+    /// The settings each game had before its last Optimize (`optimizeUndo` in defaults).
+    var optimizeUndos: [String: OptimizeUndo] = [:]
     /// Ends of logged sessions Optimize already tried to measure.
     @ObservationIgnored var performanceAttempts: Set<Date> = []
     @ObservationIgnored let purgeableSpace: any PurgeableSpaceProbe
@@ -352,7 +356,9 @@ final class AppModel {
         self.services = services ?? LiveRuntimeServices(paths: paths)
         self.defaults = defaults; self.now = now
         performanceSamples = Self.loadPerformanceSamples(defaults)
+        optimizeUndos = Self.loadOptimizeUndo(defaults)
         self.playBoost = PlayBoost(defaults: defaults ?? UserDefaults(suiteName: "gachapon.ephemeral") ?? .standard)
+        launchWindows.behavior = { [playBoost] in (hides: playBoost.settings.hideLauncher ?? false, returns: playBoost.settings.showLauncher ?? true) }
         self.redeemCodes = RedeemCodeFeed(defaults: defaults ?? UserDefaults(suiteName: "gachapon.ephemeral") ?? .standard)
         let preferred = Self.persistedRegion(defaults: defaults, locale: locale)
         defaults?.set(preferred.rawValue, forKey: "region")

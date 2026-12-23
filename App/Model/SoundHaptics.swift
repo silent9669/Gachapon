@@ -27,6 +27,7 @@ import os
     private(set) var stats = (ticks: 0, pulses: 0, errors: 0, maxRMS: Float(0))
 
     var running: Bool { pid != nil }
+    static var hasPad: Bool { GCController.controllers().contains { $0.extendedGamepad is GCDualSenseGamepad } }
 
     /// Starts following `pid`'s sound on the first connected DualSense. Returns false when
     /// there is no DualSense, the process has no audio yet, or macOS refuses the tap.
