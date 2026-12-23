@@ -21,7 +21,7 @@ import DownloadEngine
     @Test func redirectPolicyRestrictsMetadataOrigin() throws {
         #expect(RuntimeCatalogFetcher.allows(RuntimeCatalogFetcher.url))
         #expect(RuntimeCatalogFetcher.allows(URL(string: "https://release-assets.githubusercontent.com/asset")!))
-        for value in ["http://github.com/deruta74/MacGacha/releases/download/runtime-catalog-v1/runtime-catalog.json",
+        for value in ["http://github.com/silent9669/Gachapon/releases/download/runtime-catalog-v1/runtime-catalog.json",
             "https://github.com/other/repository/releases/download/catalog.json",
             "https://github.com.evil.example/asset", "https://user@release-assets.githubusercontent.com/asset",
             "https://release-assets.githubusercontent.com:8443/asset"] {

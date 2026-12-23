@@ -6,7 +6,7 @@ import DownloadEngine
 
 /// Metadata only. Archive downloads still use the existing verified installer.
 public struct RuntimeCatalogFetcher: Sendable {
-    public static let url = URL(string: "https://github.com/deruta74/MacGacha/releases/download/runtime-catalog-v1/runtime-catalog.json")!
+    public static let url = URL(string: "https://github.com/silent9669/Gachapon/releases/download/runtime-catalog-v1/runtime-catalog.json")!
     public static let byteLimit = 1 << 20
     private let client: any HTTPClient
     private let timeout: Duration

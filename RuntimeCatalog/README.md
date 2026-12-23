@@ -2,7 +2,7 @@
 <!-- Gachapon — see LICENSE and NOTICE. -->
 # Runtime catalog
 
-The catalog users receive is published from [MacGacha/runtime-catalog](https://github.com/MacGacha/runtime-catalog). This copy is a test fixture for package and app tests and the CI check. Copy a newer revision here when an app change needs it.
+The catalog users receive is this file, published from `main` by `runtime-catalog.yml` to the `runtime-catalog-v1` release of this repository. It started from the upstream [MacGacha/runtime-catalog](https://github.com/MacGacha/runtime-catalog); copy newer upstream entries here after checking them.
 
 `runtime-catalog.json` is the independently published dependency catalog for clients that implement `macgacha-runtime-v1`. One app update is needed to add this capability. Later compatible Wine/graphics bundle or helper revisions can be published without another DMG. Libraries linked into MacGacha and new launch/ABI compatibility profiles still require an application release.
 
@@ -14,7 +14,7 @@ The catalog users receive is published from [MacGacha/runtime-catalog](https://g
 4. Update the relevant recommendation and increment `revision`. Run `python3 -I scripts/test-runtime-catalog.py` and `python3 -I scripts/check-runtime-catalog.py RuntimeCatalog/runtime-catalog.json --previous <previous-catalog.json> --verify-assets`.
 5. Commit the change in the catalog repository. Its publish workflow validates immutable history against the highest committed snapshot, checks every new archive's size and SHA-256 (consent-required Apple payloads use GitHub’s stored-asset digest without downloading the binary), signs, commits `snapshots/r<revision>/` with a tag, deploys GitHub Pages and copies the catalog to the `runtime-catalog-v1` release of this repository for older app versions. A rerun keeps an already committed snapshot and its signature, and a revision published earlier with different bytes is refused. A failed copy can be retried with the workflow's mirror-only option.
 
-The app reads `https://macgacha.lo7ted.com/runtime-catalog/v1/runtime-catalog.json` first and falls back to the GitHub channel asset `https://github.com/deruta74/MacGacha/releases/download/runtime-catalog-v1/runtime-catalog.json` when the site fails, serves a signature the built-in keys reject or is behind the cached revision. Apps before this change read only the GitHub channel. The signature, not the host, is the trust boundary. Clients accept at most 1 MiB and bound metadata requests to 20 seconds. They retain validated local metadata and reject revision regression, modified historical identities, unsupported profiles and incompatible selections. A failing/offline refresh does not replace the working catalog or selected versions.
+The app reads `https://github.com/silent9669/Gachapon/releases/download/runtime-catalog-v1/runtime-catalog.json`. Clients accept at most 1 MiB and bound metadata requests to 20 seconds. They retain validated local metadata and reject revision regression, modified historical identities, unsupported profiles and incompatible selections. A failing/offline refresh does not replace the working catalog or selected versions.
 
 ## Activation and rollback
 

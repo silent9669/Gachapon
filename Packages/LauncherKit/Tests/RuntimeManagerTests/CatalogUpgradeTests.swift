@@ -7,7 +7,7 @@ import Testing
 /// Gachapon 1.0 stored revision 1 against a three-profile baseline. After the app bundles
 /// upstream's seven profiles, restoring adds app-owned bindings for the new ones; the first
 /// published revision that binds them differently must still be accepted.
-@Test func storedRevisionOneAcceptsPublishedRevisionSixAfterBaselineExpansion() async throws {
+@Test func storedRevisionOneAcceptsThePublishedRevisionAfterBaselineExpansion() async throws {
     var root = URL(fileURLWithPath: #filePath)
     for _ in 0..<5 { root.deleteLastPathComponent() }
     let fixtures = root.appendingPathComponent("Packages/LauncherKit/Tests/RuntimeManagerTests/Fixtures")
@@ -19,5 +19,5 @@ import Testing
     let upgraded = RuntimeCatalogService(baseline: baseline, store: store)
     #expect(try await upgraded.snapshot().catalog.revision == 1)
     let current = try Data(contentsOf: root.appendingPathComponent("RuntimeCatalog/runtime-catalog.json"))
-    #expect(try await upgraded.accept(metadata: current).catalog.revision == 6)
+    #expect(try await upgraded.accept(metadata: current).catalog.revision == 9)
 }

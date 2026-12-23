@@ -291,7 +291,14 @@ import TestSupport
         let service = RuntimeCatalogService(baseline: baseline)
         let snapshot = try await service.accept(metadata: bytes)
         #expect(snapshot.catalog.revision >= 1)
-        #expect(snapshot.selectedHelper(for: .surroundAudio)?.id == snapshot.catalog.recommendedHelpers[.surroundAudio])
+        // A refresh only offers newer versions; the selection stays until they are installed.
+        let bundled = try await RuntimeCatalogService(baseline: baseline).snapshot()
+        #expect(snapshot.selections == bundled.selections)
+        // Every recommendation can be taken together, and DXMT 0.81 is offered without being recommended.
+        #expect(try snapshot.replacingSelections(snapshot.recommendedSelections).selectedBundle(for: .d3dmetal)?.id == snapshot.catalog.recommendedBundles[.d3dmetal])
+        let newer = try SafeIdentifier("dxmt-wine11.22mg1.4-dxmt0.81")
+        #expect(try snapshot.selectingBundle(id: newer, pinned: true).selectedBundle(for: .dxmt)?.id == newer)
+        #expect(snapshot.catalog.recommendedBundles[.dxmt] != newer)
         let migrated = RuntimeCatalogService(baseline: baseline,
             installedBundleIDs: [try SafeIdentifier(SurroundAudio.bundleID)],
             installedComponentIDs: [try SafeIdentifier("surround-audio-wine-11.20-1")])
