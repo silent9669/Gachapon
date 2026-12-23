@@ -15,14 +15,16 @@
 
 <table>
 <tr><td><img src="assets/screenshots/home.jpg" alt="Home"></td><td><img src="assets/screenshots/play-settings.jpg" alt="Play Settings"></td></tr>
+<tr><td><img src="assets/screenshots/game-settings.jpg" alt="Game settings"></td><td><img src="assets/screenshots/performance.jpg" alt="Help &amp; Performance"></td></tr>
 <tr><td><img src="assets/screenshots/dependencies.jpg" alt="Dependencies"></td><td><img src="assets/screenshots/diagnostics.jpg" alt="Diagnostics"></td></tr>
 </table>
 
 ## Features
 
 - **Install and play in one place.** A short guide installs each game from HoYoverse's official servers; updates, repairs and voice packs follow.
-- **Settings per game, tuned for you.** Graphics (D3DMetal or DXMT), frame limit, in-game graphics and fullscreen for each game, plus Game Mode, controller and Discord status. Optimize sets them all from how each game actually ran on your Mac.
-- **Libraries handled for you.** Wine, DXMT and D3DMetal download and update on their own, each with a line on what it does.
+- **Settings per game, tuned for you.** Click a game's poster to set its graphics (D3DMetal or DXMT), frame limit, in-game graphics and fullscreen. Optimize sets them all from how each game actually ran on your Mac.
+- **See how games run.** Gachapon measures the frame rate of your sessions and charts them by graphics setup.
+- **Libraries handled for you.** Wine, DXMT and D3DMetal install inside the app. One click updates them, and you can go back to an older version.
 - **Wish, Warp and Signal history.** Pulls, pity and 5-stars per banner, read from the link the game saves.
 - **Codes and check-in.** New redemption codes and daily check-in for each game, right on Home.
 - **Crash help.** Diagnostics names what crashed and exports a bundle you can attach to a bug report.

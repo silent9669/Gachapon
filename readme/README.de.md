@@ -15,14 +15,16 @@
 
 <table>
 <tr><td><img src="../assets/screenshots/home.jpg" alt="Start"></td><td><img src="../assets/screenshots/play-settings.jpg" alt="Spieleinstellungen"></td></tr>
+<tr><td><img src="../assets/screenshots/game-settings.jpg" alt="Einstellungen eines Spiels"></td><td><img src="../assets/screenshots/performance.jpg" alt="Hilfe &amp; Leistung"></td></tr>
 <tr><td><img src="../assets/screenshots/dependencies.jpg" alt="Abhängigkeiten"></td><td><img src="../assets/screenshots/diagnostics.jpg" alt="Diagnose"></td></tr>
 </table>
 
 ## Funktionen
 
 - **Installieren und spielen an einem Ort.** Eine kurze Anleitung installiert jedes Spiel von den offiziellen HoYoverse-Servern; Updates, Reparaturen und Sprachpakete folgen.
-- **Einstellungen pro Spiel, für dich abgestimmt.** Grafik (D3DMetal oder DXMT), Bildratenlimit, Grafik im Spiel und Vollbild für jedes Spiel, dazu Spielmodus, Controller und Discord-Status. „Optimieren“ stellt alles danach ein, wie jedes Spiel auf deinem Mac tatsächlich lief.
-- **Bibliotheken werden verwaltet.** Wine, DXMT und D3DMetal laden und aktualisieren sich selbst, jeweils mit einer Zeile, wofür sie da sind.
+- **Einstellungen pro Spiel, für dich abgestimmt.** Klicke auf das Poster eines Spiels und stelle Grafik (D3DMetal oder DXMT), Bildratenlimit, Grafik im Spiel und Vollbild ein. „Optimieren“ stellt alles danach ein, wie jedes Spiel auf deinem Mac tatsächlich lief.
+- **Sehen, wie Spiele laufen.** Gachapon misst die Bildrate deiner Sitzungen und zeigt sie als Diagramm nach Grafikvariante.
+- **Bibliotheken werden verwaltet.** Wine, DXMT und D3DMetal installierst du direkt in der App. Ein Klick aktualisiert sie, und du kannst zu einer älteren Version zurück.
 - **Wunsch-, Sprung- und Signalverlauf.** Züge, Pity und 5-Sterne pro Banner, gelesen aus dem Link, den das Spiel speichert.
 - **Codes und Check-in.** Neue Einlösecodes und der tägliche Check-in für jedes Spiel direkt auf der Startseite.
 - **Hilfe bei Abstürzen.** Die Diagnose zeigt, was abgestürzt ist, und exportiert ein Paket für Fehlerberichte.
@@ -49,7 +51,7 @@ Erfordert einen Mac mit Apple Silicon und macOS 27 oder neuer. Fehlt Rosetta 2, 
 
 ## Hilfe
 
-Fehler gefunden oder eine Idee? [Eröffne ein Issue](https://github.com/silent9669/Gachapon/issues). Bei Problemen mit Installation oder Start hänge ein Diagnosepaket an: **Diagnose** in der Seitenleiste → **Diagnosepaket exportieren…**. Pfade und Tokens werden entfernt.
+Fehler gefunden oder eine Idee? [Eröffne ein Issue](https://github.com/silent9669/Gachapon/issues). Bei Problemen mit Installation oder Start hänge ein Diagnosepaket an: **Diagnose** in der unteren Leiste → **Diagnosepaket exportieren…**. Pfade und Tokens werden entfernt.
 
 ## Ist das sicher?
 
