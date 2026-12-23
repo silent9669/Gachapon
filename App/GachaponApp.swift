@@ -20,7 +20,7 @@ struct GachaponApp: App {
     private var theme: AppTheme { AppTheme(rawValue: appTheme) ?? .system }
 
     private static func makeModel() -> AppModel {
-        if !AppModel.isRunningUnderXCTest { LegacyDefaults.migrate() }
+        if !AppModel.isRunningUnderXCTest { LegacyDefaults.migrate(); InterfaceLanguageSettings.discardUnsupportedChoice() }
         #if DEBUG
         if let model = AppModel.debugPreview(defaults: .standard) { return model }
         #endif

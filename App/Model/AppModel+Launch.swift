@@ -239,9 +239,11 @@ import RuntimeManager
             })
     }
     private func windowBecameReady(_ id: String) {
-        guard liveLaunchGames.contains(id), launchStates[id] == .running else { return }
-        launchStates[id] = .ready
+        guard liveLaunchGames.contains(id) else { return }
+        // The core's `.ready` event may have changed the state already.
         playBoost.gameWindowOpened()
+        guard launchStates[id] == .running else { return }
+        launchStates[id] = .ready
     }
     /// The running game's process IDs, for following its sound.
     func gameProcessIDs(_ id: String) async -> [Int32] { await launchServices.gameProcessIDs(id) }

@@ -39,6 +39,18 @@ import HoYoPlayAPI
         settings.reload()
         #expect(settings.selection == .vi && settings.effective == "vi")
     }
+    /// A German choice from before 1.7.0 on a Vietnamese Mac: one restart, then it's settled.
+    @Test func aRemovedLanguageIsDroppedAtLaunch() {
+        let domain = "lang-\(UUID())", defaults = UserDefaults.standard
+        defer { defaults.removePersistentDomain(forName: domain) }
+        defaults.setPersistentDomain(["AppleLanguages": ["de"], "kept": 1], forName: domain)
+        InterfaceLanguageSettings.discardUnsupportedChoice(appDomain: domain, defaults: defaults)
+        #expect(defaults.persistentDomain(forName: domain)?["AppleLanguages"] == nil && defaults.persistentDomain(forName: domain)?["kept"] as? Int == 1)
+        #expect(!InterfaceLanguageSettings(appDomain: domain, defaults: defaults, globalLanguages: { ["vi"] }, running: "vi").needsRestart)
+        defaults.setPersistentDomain(["AppleLanguages": ["vi-VN"]], forName: domain)
+        InterfaceLanguageSettings.discardUnsupportedChoice(appDomain: domain, defaults: defaults)
+        #expect(defaults.persistentDomain(forName: domain)?["AppleLanguages"] as? [String] == ["vi-VN"])
+    }
     @Test func contentFollowsTheInterfaceOrEnglish() {
         #expect(HoYoPlayLanguage.content(forInterface: "vi") == .viVN)
         #expect(HoYoPlayLanguage.content(forInterface: "it") == .enUS)

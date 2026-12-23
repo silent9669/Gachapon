@@ -46,6 +46,14 @@ enum InterfaceLanguage: String, CaseIterable, Identifiable, Sendable {
         let stored = defaults.persistentDomain(forName: appDomain)?["AppleLanguages"] as? [String]
         selection = stored?.first.flatMap(InterfaceLanguage.init(localization:))
     }
+    /// Drops a saved language Gachapon no longer has. The picker shows it as System, but macOS would
+    /// keep starting the app in English and Settings would keep asking for a restart.
+    static func discardUnsupportedChoice(appDomain: String = Bundle.main.bundleIdentifier ?? "com.silent9669.gachapon", defaults: UserDefaults = .standard) {
+        guard var domain = defaults.persistentDomain(forName: appDomain), let first = (domain["AppleLanguages"] as? [String])?.first,
+              InterfaceLanguage(localization: first) == nil else { return }
+        domain.removeValue(forKey: "AppleLanguages")
+        defaults.setPersistentDomain(domain, forName: appDomain)
+    }
     func select(_ language: InterfaceLanguage?) {
         var domain = defaults.persistentDomain(forName: appDomain) ?? [:]
         if let language { domain["AppleLanguages"] = [language.rawValue] }

@@ -118,7 +118,8 @@ struct GameWindowDetector: GameWindowProviding {
                     guard !Task.isCancelled, self?.active?.generation == generation else { return }
                     if let owner {
                         await markReady()
-                        guard !Task.isCancelled, self?.active?.generation == generation else { return }
+                        // The `.ready` event this sends can cancel the poll first; only a new or ended session stops here.
+                        guard self?.active?.generation == generation else { return }
                         self?.ready(gameID: gameID)
                         self?.actions.focus(pid: owner)
                         return
