@@ -66,7 +66,8 @@ import Sparkle
         ]
         controller.startUpdater()
         NotificationCenter.default.addObserver(self, selector: #selector(checkInBackground), name: NSApplication.didBecomeActiveNotification, object: nil)
-        checkInBackground()
+        // Startup still counts as busy until the model's start returns.
+        Task { checkInBackground() }
     }
 
     /// Quietly, and only with automatic checks on and nothing running.

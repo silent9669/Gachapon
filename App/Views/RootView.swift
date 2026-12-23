@@ -234,7 +234,7 @@ struct RootView: View {
             if !model.isStarting { playTime.update(live: live) }
         }
         .onChange(of: model.isStarting) { _, starting in
-            if !starting { playTime.update(live: liveGames); model.playBoost.reopenOverlays() }
+            if !starting { playTime.update(live: liveGames); if liveGames.isEmpty { model.playBoost.reopenOverlays() } }
         }
         // A heartbeat every minute bounds how far a session orphaned by a quit or crash
         // can over-count when it's reconciled on the next launch.

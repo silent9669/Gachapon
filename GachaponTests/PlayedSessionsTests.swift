@@ -107,7 +107,8 @@ autopatchos.zenlesszonezero.com:443 allow
         model.record(PerformanceSample(game: "zzz", backend: "d3dmetal", date: now.addingTimeInterval(Double(index - 5) * 3_600), seconds: 600,
             fps: session.fps, gpuMilliseconds: 12, directX12: true, frameLimit: 60, low: session.low, direct: index == 0 ? 0.8 : 0.1))
     }
-    #expect(model.measuredSetups(for: "zzz")[dx12] == 38.5)
+    // One session ran uncovered; the others had an app over the game.
+    #expect(model.measuredSetups(for: "zzz")[dx12] == 46)
     #expect(model.coveredByOverlays("zzz") && !model.coveredByOverlays("genshin"))
     // A session measured again with its slow seconds replaces the older sample.
     let count = model.performanceSamples.count

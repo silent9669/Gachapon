@@ -40,7 +40,9 @@ import Launch
         let paced = performanceSamples.contains { $0.game == gameID && $0.low != nil }
         for setup in GameSetupAdvisor.setups(for: gameID) {
             let all = evidence(for: gameID, setup: setup), known = all.filter { $0.low != nil }
-            let recent = (known.isEmpty ? all : known).suffix(5), free = recent.filter { !$0.capped }
+            // Sessions without another app's window over the game show the setup itself.
+            let direct = known.filter { ($0.direct ?? 0) >= 0.5 }
+            let recent = (!direct.isEmpty ? direct : known.isEmpty ? all : known).suffix(5), free = recent.filter { !$0.capped }
             let counted = !free.isEmpty && free.count * 2 >= recent.count ? Array(free) : Array(recent)
             if !counted.isEmpty { result[setup] = counted.map(\.pace).reduce(0, +) / Double(counted.count) * (paced && known.isEmpty ? 0.75 : 1) }
         }
