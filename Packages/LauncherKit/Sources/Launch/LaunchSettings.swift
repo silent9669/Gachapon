@@ -24,6 +24,11 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
     public var fullscreen: Bool?
     /// The share of the display's resolution, in percent, the game renders at in fullscreen; nil keeps the game's own.
     public var resolutionScale: Int?
+    /// Single choices in ZZZ's own graphics menu (`ZenlessGraphics.Entry` to option index), on top of `gameGraphics`.
+    public var inGameOptions: [String: Int]?
+
+    /// What measured sessions record as the in-game graphics: single choices aren't one of the levels.
+    public var graphicsLabel: String? { inGameOptions == nil ? gameGraphics?.rawValue : "custom" }
 
     public static let resolutionScales = [90, 80, 70, 60]
     public static let frameLimits = [30, 40, 60, 90, 120]
@@ -41,7 +46,7 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
             directX12: GameDefinition.find(game)?.family == .zzz, compatibilityPatches: true)
     }
 
-    private enum CodingKeys: CodingKey { case backend, retina, frameLimit, directX12, compatibilityPatches, display, unlockFPS, unlockTarget, surroundSound, metalHUD, discordDetection, gameGraphics, fullscreen, resolutionScale }
+    private enum CodingKeys: CodingKey { case backend, retina, frameLimit, directX12, compatibilityPatches, display, unlockFPS, unlockTarget, surroundSound, metalHUD, discordDetection, gameGraphics, fullscreen, resolutionScale, inGameOptions }
     // The store supplies the game so absent fields get that game's defaults.
     // A standalone decoder uses the shared defaults (60 FPS, DirectX 12 off).
     static let gameKey = CodingUserInfoKey(rawValue: "Gachapon.launchSettings.game")!
@@ -62,6 +67,7 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
         gameGraphics = try c.decodeIfPresent(GameGraphicsLevel.self, forKey: .gameGraphics)
         fullscreen = try c.decodeIfPresent(Bool.self, forKey: .fullscreen)
         resolutionScale = try c.decodeIfPresent(Int.self, forKey: .resolutionScale)
+        inGameOptions = try c.decodeIfPresent([String: Int].self, forKey: .inGameOptions)
         try validate(for: decoder.userInfo[Self.gameKey] as? String)
     }
 
@@ -79,6 +85,7 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
         try c.encodeIfPresent(gameGraphics, forKey: .gameGraphics)
         try c.encodeIfPresent(fullscreen, forKey: .fullscreen)
         try c.encodeIfPresent(resolutionScale, forKey: .resolutionScale)
+        try c.encodeIfPresent(inGameOptions, forKey: .inGameOptions)
     }
 
     public func validate(for game: String? = nil) throws {
@@ -88,6 +95,11 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
         }
         if let resolutionScale, !Self.resolutionScales.contains(resolutionScale) {
             throw LauncherError.io("Resolution must be the game's own, 90, 80, 70 or 60 percent")
+        }
+        for (key, value) in inGameOptions ?? [:] {
+            guard let entry = ZenlessGraphics.Entry(rawValue: key), entry != .preset, (0..<entry.optionCount).contains(value) else {
+                throw LauncherError.io("Unknown in-game graphics option")
+            }
         }
         guard (61...360).contains(unlockTarget) else { throw LauncherError.io("Unlock target must be between 61 and 360") }
         if let game, GameDefinition.find(game)?.family == .starrail, unlockTarget != 120 {

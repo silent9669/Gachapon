@@ -53,9 +53,9 @@ import Launch
     /// in-game graphics level and resolution Gachapon set.
     func measuredAtLevel(for gameID: String) -> GameSetupAdvisor.LevelStats? {
         let settings = launchSettings(for: gameID)
-        guard settings.gameGraphics != nil || settings.resolutionScale != nil else { return nil }
+        guard settings.graphicsLabel != nil || settings.resolutionScale != nil else { return nil }
         let setup = GameSetupAdvisor.setup(of: settings, game: gameID)
-        let recent = evidence(for: gameID, setup: setup).filter { $0.graphicsLevel == settings.gameGraphics?.rawValue && $0.resolutionScale == settings.resolutionScale }.suffix(3)
+        let recent = evidence(for: gameID, setup: setup).filter { $0.graphicsLevel == settings.graphicsLabel && $0.resolutionScale == settings.resolutionScale }.suffix(3)
         guard !recent.isEmpty else { return nil }
         let count = Double(recent.count)
         return .init(fps: recent.map(\.pace).reduce(0, +) / count, gpuMilliseconds: recent.map(\.gpuMilliseconds).reduce(0, +) / count)
@@ -81,13 +81,13 @@ import Launch
         }
     }
 
-    /// Whether an installed game's current setup measured slow and Optimize has something better for it.
-    var hasSlowGame: Bool {
-        optimizationAdvice().contains { item in
+    /// Installed games whose current setup measured slow and that Optimize has something better for.
+    var slowGames: [LauncherGame] {
+        optimizationAdvice().filter { item in
             let used = GameSetupAdvisor.setup(of: launchSettings(for: item.game.id), game: item.game.id)
             guard let fps = measuredAtLevel(for: item.game.id)?.fps ?? measuredSetups(for: item.game.id)[used] else { return false }
             return fps < GameSetupAdvisor.steadyThreshold && !item.advice.changes.isEmpty
-        }
+        }.map(\.game)
     }
 
     /// Optimize: the advice for every installed game in view.
@@ -95,7 +95,7 @@ import Launch
         visibleGames.filter { gameRecord($0.id) != nil && Recipes.recipe(for: $0.id) != nil }.map { ($0, setupAdvice(for: $0.id, mac: mac)) }
     }
 
-    /// Optimize in one step: every game's advice, Game Mode, dependency updates, then whatever those games still need.
+    /// Optimize in one step: the advice, Game Mode, dependency updates, then whatever those games still need.
     func applyOptimization(_ advice: [(game: LauncherGame, advice: GameSetupAdvice)]) {
         for item in advice where !item.advice.changes.isEmpty {
             do { try saveLaunchSettings(item.advice.settings, for: item.game.id) } catch { show(error); return }

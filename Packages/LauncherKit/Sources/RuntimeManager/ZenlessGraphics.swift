@@ -10,6 +10,14 @@ public enum ZenlessGraphics {
     public enum Entry: String, CaseIterable, Sendable {
         case preset = "3", renderResolution = "9", shadows = "10", volumetricFog = "13", reflections = "15"
         case effects = "16", globalIllumination = "12155", characterAnimation = "13162"
+
+        /// How many options the game's menu has for the entry.
+        public var optionCount: Int {
+            switch self {
+            case .preset, .volumetricFog, .reflections, .effects: 4
+            case .renderResolution, .shadows, .globalIllumination, .characterAnimation: 3
+            }
+        }
     }
 
     public static let path = "Persistent/LocalStorage/GENERAL_DATA.bin"
@@ -31,6 +39,18 @@ public enum ZenlessGraphics {
 
     /// What a level sets, for showing beside the game's current choices.
     public static func preview(_ level: GameGraphicsLevel) -> [Entry: Int] { values(level) }
+
+    /// The player's own choices: the originals saved before Gachapon's first change, else what the game holds now.
+    public static func own(dataFolder: URL, supportRoot: URL, gameID: String) -> [Entry: Int]? {
+        guard let current = read(dataFolder: dataFolder) else { return nil }
+        guard let fs = try? ContainedFileSystem(root: supportRoot), let path = try? backupPath(gameID),
+              let data = try? fs.readFile(at: path, maxBytes: 4_096), let saved = try? JSONDecoder().decode([String: Int].self, from: data) else { return current }
+        return current.merging(saved.compactMap { key, value in Entry(rawValue: key).map { ($0, value) } }) { $1 }
+    }
+
+    static func backupPath(_ gameID: String) throws -> SafeRelativePath {
+        try SafeRelativePath("Games/\(SafeIdentifier(gameID))/in-game-graphics.json")
+    }
 
     /// The game's current choices, read without changing anything; nil when absent or unreadable.
     public static func read(dataFolder: URL) -> [Entry: Int]? {
@@ -99,26 +119,24 @@ public enum ZenlessGraphics {
         return entries(data) == current.merging(wanted) { $1 } ? data : nil
     }
 
-    /// Sets a level, or puts the player's own choices back when `level` is nil. The originals are
-    /// saved once, outside the game's folder, before the first change.
-    static func apply(_ level: GameGraphicsLevel?, game: ContainedFileSystem, support: ContainedFileSystem, backup: SafeRelativePath) throws {
+    /// Sets a level and single choices over it, or puts the player's own choices back when there are
+    /// neither. The originals are saved once, outside the game's folder, before the first change.
+    static func apply(_ level: GameGraphicsLevel?, options: [Entry: Int] = [:], game: ContainedFileSystem, support: ContainedFileSystem, backup: SafeRelativePath) throws {
         let saved = try support.itemType(at: backup) == nil ? nil
             : try JSONDecoder().decode([String: Int].self, from: support.readFile(at: backup, maxBytes: 4_096))
-        if level == nil && saved == nil { return }
+        let restores = level == nil && options.isEmpty
+        if restores && saved == nil { return }
         let file = try SafeRelativePath(path)
         guard try game.itemType(at: file) != nil, let text = decode(try game.readFile(at: file, maxBytes: maximumBytes)), let current = entries(text) else { return }
-        let target: [Entry: Int]
-        if let level {
-            target = values(level)
-            if saved == nil {
-                let originals = Dictionary(uniqueKeysWithValues: current.map { ($0.key.rawValue, $0.value) })
-                try support.writeAtomically(try JSONEncoder().encode(originals), to: backup)
-            }
-        } else {
-            target = Dictionary(uniqueKeysWithValues: (saved ?? [:]).compactMap { key, value in Entry(rawValue: key).map { ($0, value) } })
+        if saved == nil {
+            let originals = Dictionary(uniqueKeysWithValues: current.map { ($0.key.rawValue, $0.value) })
+            try support.writeAtomically(try JSONEncoder().encode(originals), to: backup)
         }
+        var target = level.map(values) ?? Dictionary(uniqueKeysWithValues: (saved ?? [:]).compactMap { key, value in Entry(rawValue: key).map { ($0, value) } })
+        // Single choices only count while the game's preset is Custom.
+        if !options.isEmpty { target.merge(options) { $1 }; target[.preset] = 3 }
         guard let changed = replacing(target, in: text) else { return }
         if changed != text { try game.writeAtomically(encode(changed), to: file) }
-        if level == nil { try support.removeItem(at: backup) }
+        if restores { try support.removeItem(at: backup) }
     }
 }

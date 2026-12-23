@@ -54,6 +54,20 @@ import Testing
         try apply(nil)
         #expect(try Data(contentsOf: file) == original)
         #expect(!FileManager.default.fileExists(atPath: support.appendingPathComponent(backup.description).path))
+        // One choice: the rest stays the player's own, and a level goes under it.
+        let options: [ZenlessGraphics.Entry: Int] = [.shadows: 1]
+        func choose(_ level: GameGraphicsLevel?) throws {
+            try ZenlessGraphics.apply(level, options: options, game: ContainedFileSystem(root: game), support: ContainedFileSystem(root: support), backup: backup)
+        }
+        try choose(nil)
+        #expect(ZenlessGraphics.read(dataFolder: game) == [.preset: 3, .characterAnimation: 2, .shadows: 1])
+        try choose(.low)
+        #expect(ZenlessGraphics.read(dataFolder: game) == [.preset: 3, .characterAnimation: 0, .shadows: 1])
+        #expect(ZenlessGraphics.own(dataFolder: game, supportRoot: support, gameID: "zzz") == [.preset: 0, .characterAnimation: 2, .shadows: 2])
+        try choose(nil)
+        #expect(ZenlessGraphics.read(dataFolder: game) == [.preset: 3, .characterAnimation: 2, .shadows: 1])
+        try apply(nil)
+        #expect(try Data(contentsOf: file) == original)
         // A file in another format is left alone.
         try Data("other".utf8).write(to: file)
         try apply(.low)

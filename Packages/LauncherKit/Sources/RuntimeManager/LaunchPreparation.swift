@@ -128,8 +128,8 @@ public struct LaunchPreparation: Sendable {
                 binary: binary, environment: environment)
             if graphics.settings == .zenless, let gameID = graphics.gameID, let folder = graphics.dataFolder {
                 // An unreadable file leaves the game's settings alone and never stops the launch.
-                try? ZenlessGraphics.apply(graphics.level, game: ContainedFileSystem(root: folder), support: fs,
-                    backup: SafeRelativePath("Games/\(SafeIdentifier(gameID))/in-game-graphics.json"))
+                try? ZenlessGraphics.apply(graphics.level, options: graphics.options, game: ContainedFileSystem(root: folder), support: fs,
+                    backup: ZenlessGraphics.backupPath(gameID))
             }
         }
         let frameRate = try await applyStarRailFrameRate(request, binary: binary, environment: environment)

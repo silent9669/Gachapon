@@ -216,7 +216,7 @@ private struct StreakCard: View {
     @Environment(PlayTimeStore.self) private var playTime
     @Environment(\.calendar) private var calendar
     @Binding var page: Page
-    @State private var optimizing = false
+    @State private var optimizing: LauncherGame?
 
     private struct Item: Identifiable {
         let id: String
@@ -246,8 +246,9 @@ private struct StreakCard: View {
             items.append(Item(id: "update-\(id)", symbol: "shippingbox.fill", tint: .blue,
                 title: Text("\(row.kindName): Update to \(DependencyText.name(row))"), target: .tool(.dependencies)))
         }
-        if model.hasSlowGame {
-            items.append(Item(id: "optimize", symbol: "wand.and.sparkles", tint: .purple, title: Text("Optimize"), target: nil))
+        for game in model.slowGames {
+            items.append(Item(id: "optimize-\(game.id)", symbol: "wand.and.sparkles", tint: .purple,
+                title: Text(verbatim: "\(game.name): \(String(localized: "Optimize"))"), target: nil))
         }
         return items
     }
@@ -271,7 +272,7 @@ private struct StreakCard: View {
                 ScrollView {
                     VStack(spacing: 12) {
                         ForEach(items) { item in
-                            Button { if let target = item.target { page = target } else if item.id == "gachapon" { model.installReadyUpdate() } else { optimizing = true } } label: {
+                            Button { if let target = item.target { page = target } else if item.id == "gachapon" { model.installReadyUpdate() } else { optimizing = model.visibleGames.first { item.id == "optimize-\($0.id)" } } } label: {
                                 HStack(spacing: 8) {
                                     Image(systemName: item.symbol).foregroundStyle(item.tint)
                                     item.title.lineLimit(1)
@@ -288,7 +289,7 @@ private struct StreakCard: View {
                 .scrollBounceBehavior(.basedOnSize)
             }
         }
-        .sheet(isPresented: $optimizing) { OptimizeSheet() }
+        .sheet(item: $optimizing) { OptimizeSheet(game: $0) }
     }
 
     private func days(_ count: Int) -> String {

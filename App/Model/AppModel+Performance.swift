@@ -48,12 +48,12 @@ import RuntimeManager
     /// Measures the recent sessions in the logs that have no sample yet, newest first.
     /// Each session takes macOS several seconds to collect, so only the newest few are measured, and
     /// one macOS no longer has is not tried again while Gachapon runs.
-    func measurePlayedSessions(since: Date = .now.addingTimeInterval(-7 * 86_400), limit: Int = 6,
+    func measurePlayedSessions(of game: String? = nil, since: Date = .now.addingTimeInterval(-7 * 86_400), limit: Int = 6,
         progress: (_ done: Int, _ total: Int) -> Void = { _, _ in },
         measure: @escaping @Sendable (Date, Date) async -> Data? = { await GamePerformance.measure(start: $0, end: $1) }) async {
         let logs = paths.logs
         let sessions = await Task.detached(priority: .utility) { PlayedSessions.scan(logs: logs, since: since) }.value
-        let pending = unmeasuredSessions(sessions).filter { !liveLaunchGames.contains($0.game) && !performanceAttempts.contains($0.end) }.prefix(limit)
+        let pending = unmeasuredSessions(sessions).filter { (game == nil || $0.game == game) && !liveLaunchGames.contains($0.game) && !performanceAttempts.contains($0.end) }.prefix(limit)
         for (index, session) in pending.enumerated() {
             progress(index, pending.count)
             performanceAttempts.insert(session.end)

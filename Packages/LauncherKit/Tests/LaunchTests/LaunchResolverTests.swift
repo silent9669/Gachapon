@@ -289,6 +289,14 @@ func windows11ProfileIsScopedAndIndependentOfPatches(game: String, backend: Runt
     #expect(try launch { $0.resolutionScale = 80; $0.fullscreen = false }.preparation.gameGraphics?.resolution == nil)
     var saved = LaunchSettings.defaults(for: "zzz"); saved.resolutionScale = 70
     #expect(try JSONDecoder().decode(LaunchSettings.self, from: JSONEncoder().encode(saved)).resolutionScale == 70)
+    saved.inGameOptions = ["10": 1]
+    #expect(try JSONDecoder().decode(LaunchSettings.self, from: JSONEncoder().encode(saved)) == saved && saved.graphicsLabel == "custom")
+    #expect(LaunchResolver.gameGraphicsRequest("zzz", settings: saved)?.options == [.shadows: 1])
+    for unknown in [["10": 3], ["10": -1], ["3": 0], ["110": 1]] {
+        saved.inGameOptions = unknown
+        #expect(throws: LauncherError.self) { try saved.validate() }
+    }
+    saved.inGameOptions = nil
     saved.resolutionScale = 75
     #expect(throws: LauncherError.self) { try saved.validate() }
 }

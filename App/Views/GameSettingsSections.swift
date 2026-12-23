@@ -12,6 +12,11 @@ struct GameSettingsSheet: View {
     let game: LauncherGame
     @State private var inGame: [ZenlessGraphics.Entry: Int]?
 
+    private var settings: Binding<LaunchSettings> {
+        Binding(get: { model.launchSettings(for: game.id) },
+            set: { value in do { try model.saveLaunchSettings(value, for: game.id) } catch { model.show(error) } })
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
@@ -20,7 +25,7 @@ struct GameSettingsSheet: View {
             }
             HStack(alignment: .top, spacing: 16) {
                 GameSettingsSections(game: game).frame(width: 440)
-                if let inGame { InGameGraphicsPanel(current: inGame, level: model.launchSettings(for: game.id).gameGraphics) }
+                if let inGame { InGameGraphicsPanel(own: inGame, settings: settings) }
             }
             HStack {
                 Spacer()
@@ -30,20 +35,21 @@ struct GameSettingsSheet: View {
             }
         }
         .padding(20)
-        .frame(width: inGame == nil ? 480 : 760)
+        .frame(width: inGame == nil ? 480 : 820)
         .task(id: model.gameRecord(game.id)?.installPath) {
             guard LaunchResolver.gameGraphicsSettings(game.id) == .zenless, let record = model.gameRecord(game.id),
                   let definition = GameDefinition.find(game.id) else { return }
             let folder = record.installPath.appendingPathComponent(definition.dataDirectoryName)
-            inGame = await Task.detached { ZenlessGraphics.read(dataFolder: folder) }.value
+            let support = model.paths.root, id = game.id
+            inGame = await Task.detached { ZenlessGraphics.own(dataFolder: folder, supportRoot: support, gameID: id) }.value
         }
     }
 }
 
-/// The game's own graphics menu as it was last saved, and what the chosen level changes at the next launch.
+/// The game's own graphics menu, each entry adjustable. Changes apply at the next launch.
 private struct InGameGraphicsPanel: View {
-    let current: [ZenlessGraphics.Entry: Int]
-    let level: GameGraphicsLevel?
+    let own: [ZenlessGraphics.Entry: Int]
+    @Binding var settings: LaunchSettings
 
     private static let rows: [(ZenlessGraphics.Entry, LocalizedStringKey)] = [
         (.renderResolution, "Render resolution"), (.shadows, "Shadows"), (.volumetricFog, "Volumetric fog"), (.reflections, "Reflections"),
@@ -51,19 +57,33 @@ private struct InGameGraphicsPanel: View {
     ]
 
     var body: some View {
-        let target = level.map(ZenlessGraphics.preview) ?? [:]
         StripPanel(title: "In-game graphics") {
-            ForEach(Self.rows.filter { current[$0.0] != nil }, id: \.0) { entry, title in
-                let now = current[entry]!, next = target[entry] ?? now
+            ForEach(Self.rows.filter { own[$0.0] != nil }, id: \.0) { entry, title in
                 PanelRow(hairline: entry != Self.rows.last?.0) {
                     Text(title).lineLimit(1).minimumScaleFactor(0.8)
                 } control: {
-                    Text(next == now ? Self.name(entry, now) : RuntimeSetupSheet.change(Self.name(entry, now), Self.name(entry, next)))
-                        .foregroundStyle(next == now ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
-                        .lineLimit(1)
+                    Picker(title, selection: selection(entry)) {
+                        ForEach(0..<entry.optionCount, id: \.self) { Text(Self.name(entry, $0)).tag($0) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
                 }
             }
         }
+        .buttonBorderShape(.capsule)
+    }
+
+    /// What the entry will be at the next launch: the player's single choice, the level's, or the game's own.
+    private func selection(_ entry: ZenlessGraphics.Entry) -> Binding<Int> {
+        let base = settings.gameGraphics.map { ZenlessGraphics.preview($0)[entry]! } ?? own[entry]!
+        return Binding(
+            get: { settings.inGameOptions?[entry.rawValue] ?? base },
+            set: { value in
+                var options = settings.inGameOptions ?? [:]
+                options[entry.rawValue] = value == base ? nil : value
+                settings.inGameOptions = options.isEmpty ? nil : options
+            }
+        )
     }
 
     private static func name(_ entry: ZenlessGraphics.Entry, _ value: Int) -> String {
@@ -125,6 +145,18 @@ struct GameSettingsSections: View {
                 } else {
                     value.display = nil
                 }
+                settings.wrappedValue = value
+            }
+        )
+    }
+
+    /// A level replaces the single choices made before it.
+    private var gameGraphics: Binding<GameGraphicsLevel?> {
+        Binding(
+            get: { settings.wrappedValue.gameGraphics },
+            set: { level in
+                var value = settings.wrappedValue
+                value.gameGraphics = level; value.inGameOptions = nil
                 settings.wrappedValue = value
             }
         )
@@ -352,7 +384,7 @@ struct GameSettingsSections: View {
                     PanelRow {
                         cell("In-game graphics", settings.wrappedValue.gameGraphics.map { $0 == .high ? .heavy : $0 == .medium ? .moderate : .light } ?? .light)
                     } control: {
-                        Picker("In-game graphics", selection: settings.gameGraphics) {
+                        Picker("In-game graphics", selection: gameGraphics) {
                             Text("Game's own").tag(GameGraphicsLevel?.none)
                             ForEach(GameGraphicsLevel.allCases, id: \.self) { Text(Self.name(of: $0)).tag(GameGraphicsLevel?.some($0)) }
                         }
@@ -383,14 +415,15 @@ struct GameSettingsSections: View {
                     // A windowed game keeps the size of its window.
                     .disabled(settings.wrappedValue.fullscreen == false)
                 }
-                if settings.wrappedValue.gameGraphics != nil || settings.wrappedValue.fullscreen != nil || settings.wrappedValue.resolutionScale != nil {
+                if settings.wrappedValue.gameGraphics != nil || settings.wrappedValue.fullscreen != nil || settings.wrappedValue.resolutionScale != nil
+                    || settings.wrappedValue.inGameOptions != nil {
                     PanelRow {
                         Spacer()
                     } control: {
                         // The game's saved values come back the next time it starts.
                         Button("Restore In-Game Settings") {
                             var value = settings.wrappedValue
-                            value.gameGraphics = nil; value.fullscreen = nil; value.resolutionScale = nil
+                            value.gameGraphics = nil; value.fullscreen = nil; value.resolutionScale = nil; value.inGameOptions = nil
                             settings.wrappedValue = value
                         }
                         .buttonStyle(.mgSecondary)
