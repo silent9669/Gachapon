@@ -63,7 +63,7 @@ public enum LaunchResolver {
     }
     public static func resolve(recipe: LaunchRecipe, settings: LaunchSettings, installRoot: URL, prefix: URL,
         wineBinary: URL, proxyPort: UInt16, componentRoots: [ComponentKind: URL], baseEnvironment: [String: String],
-        runtimeBundleID: String? = nil, displays: [String] = [], refreshRates: [Double?] = [],
+        runtimeBundleID: String? = nil, displays: [String] = [], refreshRates: [Double?] = [], displaySizes: [DisplaySize?] = [],
         gameModeRuntime: GameModeRuntime? = nil, gameModeEnabled: Bool = true,
         genshinFpsRiskAcknowledged: Bool = false, crossOverRoot: URL? = nil, dualSenseAsXInput: Bool = false) throws -> ResolvedLaunch {
         guard Recipes.recipe(for: recipe.game) != nil else { throw LauncherError.io("Unknown launch game: \(recipe.game)") }
@@ -100,13 +100,18 @@ public enum LaunchResolver {
         }
         var displayFallback = false
         var refreshRate: Double?
+        var resolution: GameResolution?
         if !displays.isEmpty {
             let selected = settings.display.flatMap { choice in
                 displays.firstIndex { $0.caseInsensitiveCompare(choice.id) == .orderedSame }
             }
             displayFallback = settings.display != nil && selected == nil
             arguments.append(contentsOf: ["-monitor", String((selected ?? 0) + 1)])
+            if displaySizes.indices.contains(selected ?? 0) { resolution = Self.resolution(settings, display: displaySizes[selected ?? 0]) }
             refreshRate = refreshRates.indices.contains(selected ?? 0) ? refreshRates[selected ?? 0] : nil
+        }
+        if let resolution {
+            arguments.append(contentsOf: ["-screen-width", String(resolution.width), "-screen-height", String(resolution.height)])
         }
         if recipe.supportsDirectX12 && settings.directX12 && settings.backend == .d3dmetal {
             arguments.append("-use-d3d12")
@@ -178,25 +183,36 @@ public enum LaunchResolver {
                 starRailFrameRate: offersStarRailUnlock(recipe.game) ? (settings.unlockFPS ? .unlock120 : .restore) : nil,
                 starRailRegion: starRail ? (GameDefinition.find(recipe.game)?.region ?? .global) : .global,
                 windowsVersion: [GameFamily.genshin, .zzz, .petitPlanet].contains(GameDefinition.find(recipe.game)?.family ?? .starrail) ? .win11 : nil,
-                dualSenseAsXInput: dualSenseAsXInput, gameGraphics: gameGraphicsRequest(recipe.game, settings: settings)),
+                dualSenseAsXInput: dualSenseAsXInput, gameGraphics: gameGraphicsRequest(recipe.game, settings: settings, resolution: resolution, installRoot: installRoot)),
             requiredComponents: requiredComponents, componentCopies: componentCopies, displayFallback: displayFallback, fpsInjector: fpsInjector)
     }
 
-    /// Which of the game's own settings Gachapon can set: graphics for Genshin and Star Rail,
+    /// Which of the game's own settings Gachapon can set: graphics for Genshin, Star Rail and ZZZ,
     /// fullscreen for every game.
     public static func gameGraphicsSettings(_ game: String) -> GameGraphicsRequest.Settings? {
         switch GameDefinition.find(game)?.family {
         case .genshin: .genshin
         case .starrail: .starRail
+        case .zzz: .zenless
         case nil: nil
         default: .screenOnly
         }
     }
 
-    package static func gameGraphicsRequest(_ game: String, settings: LaunchSettings) -> GameGraphicsRequest? {
+    /// The size the game renders at: a share of what the display shows it (points, or pixels with
+    /// Retina), in even numbers. A windowed game keeps its own size.
+    package static func resolution(_ settings: LaunchSettings, display: DisplaySize?) -> GameResolution? {
+        guard let scale = settings.resolutionScale, settings.fullscreen != false, let display else { return nil }
+        let (width, height) = settings.retina ? (display.pixelWidth, display.pixelHeight) : (display.width, display.height)
+        return GameResolution(width: width * scale / 200 * 2, height: height * scale / 200 * 2)
+    }
+
+    package static func gameGraphicsRequest(_ game: String, settings: LaunchSettings, resolution: GameResolution? = nil,
+        installRoot: URL? = nil) -> GameGraphicsRequest? {
         guard let kind = gameGraphicsSettings(game), let definition = GameDefinition.find(game) else { return nil }
         return GameGraphicsRequest(registryKey: definition.registryKey, settings: kind,
-            level: kind == .screenOnly ? nil : settings.gameGraphics, fullscreen: settings.fullscreen)
+            level: kind == .screenOnly ? nil : settings.gameGraphics, fullscreen: settings.fullscreen, resolution: resolution,
+            gameID: kind == .zenless ? game : nil, dataFolder: kind == .zenless ? installRoot?.appendingPathComponent(definition.dataDirectoryName) : nil)
     }
 
     private static func requiredRoot(_ kind: ComponentKind, in roots: [ComponentKind: URL]) throws -> URL {

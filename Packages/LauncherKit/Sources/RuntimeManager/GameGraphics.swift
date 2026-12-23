@@ -11,6 +11,11 @@ public enum GameGraphicsLevel: String, Codable, Sendable, CaseIterable, Comparab
     public var higher: Self? { self == .high ? nil : Self.allCases[Self.allCases.firstIndex(of: self)! + 1] }
 }
 
+public struct GameResolution: Equatable, Sendable {
+    public let width: Int, height: Int
+    public init(width: Int, height: Int) { self.width = width; self.height = height }
+}
+
 /// What launch preparation sets in the game's own settings (its registry key in the prefix).
 /// A nil choice puts back the values saved before Gachapon first changed them.
 public struct GameGraphicsRequest: Equatable, Sendable {
@@ -19,6 +24,8 @@ public struct GameGraphicsRequest: Equatable, Sendable {
         case genshin
         /// Star Rail's `GraphicsSettings_Model` JSON.
         case starRail
+        /// Zenless Zone Zero's settings file in its data folder (see `ZenlessGraphics`).
+        case zenless
         /// Only Unity's screen values.
         case screenOnly
     }
@@ -26,8 +33,14 @@ public struct GameGraphicsRequest: Equatable, Sendable {
     public let settings: Settings
     public let level: GameGraphicsLevel?
     public let fullscreen: Bool?
-    public init(registryKey: String, settings: Settings, level: GameGraphicsLevel?, fullscreen: Bool?) {
+    public let resolution: GameResolution?
+    /// The game's ID and data folder, for settings kept in a file.
+    public let gameID: String?
+    public let dataFolder: URL?
+    public init(registryKey: String, settings: Settings, level: GameGraphicsLevel?, fullscreen: Bool?, resolution: GameResolution? = nil,
+        gameID: String? = nil, dataFolder: URL? = nil) {
         self.registryKey = registryKey; self.settings = settings; self.level = level; self.fullscreen = fullscreen
+        self.resolution = resolution; self.gameID = gameID; self.dataFolder = dataFolder
     }
 }
 
@@ -42,6 +55,11 @@ public enum GameGraphics {
     /// Unity's newer fullscreen mode (1 fullscreen window, 3 windowed) and older on/off flag.
     static let fullscreenMode = "Screenmanager Fullscreen mode_h3630240806"
     static let fullscreenFlag = "Screenmanager Is Fullscreen mode_h3981298716"
+
+    static let resolutionWidth = "Screenmanager Resolution Width_h182942802"
+    static let resolutionHeight = "Screenmanager Resolution Height_h2627697771"
+    /// 1 makes Unity ignore the two values above in fullscreen.
+    static let resolutionNative = "Screenmanager Resolution Use Native_h1405027254"
 
     public enum Value: Equatable, Sendable {
         case binary(Data), dword(Int)
@@ -174,7 +192,7 @@ public enum GameGraphics {
         let qualityNames: [String] = switch request.settings {
         case .genshin: [genshinData]
         case .starRail: values.keys.filter { $0.hasPrefix(starRailModelPrefix) }.sorted() + [starRailQuality]
-        case .screenOnly: []
+        case .screenOnly, .zenless: []
         }
         if let level = request.level {
             switch request.settings {
@@ -185,7 +203,7 @@ public enum GameGraphics {
                 for name in qualityNames where name.hasPrefix(starRailModelPrefix) { set(name, fields: starRailFields(level)) }
                 // 0 is Custom: the game uses the model's values instead of a preset.
                 setNumber(starRailQuality, 0)
-            case .screenOnly: break
+            case .screenOnly, .zenless: break
             }
         } else {
             restore(qualityNames)
@@ -195,6 +213,13 @@ public enum GameGraphics {
             setNumber(fullscreenFlag, fullscreen ? 1 : 0)
         } else {
             restore([fullscreenMode, fullscreenFlag])
+        }
+        if let resolution = request.resolution {
+            setNumber(resolutionWidth, resolution.width)
+            setNumber(resolutionHeight, resolution.height)
+            setNumber(resolutionNative, 0)
+        } else {
+            restore([resolutionWidth, resolutionHeight, resolutionNative])
         }
         return (writes, backup)
     }

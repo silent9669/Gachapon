@@ -22,7 +22,10 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
     public var gameGraphics: GameGraphicsLevel?
     /// The game's own fullscreen mode, set at each launch; nil keeps (or restores) the game's own.
     public var fullscreen: Bool?
+    /// The share of the display's resolution, in percent, the game renders at in fullscreen; nil keeps the game's own.
+    public var resolutionScale: Int?
 
+    public static let resolutionScales = [90, 80, 70, 60]
     public static let frameLimits = [30, 40, 60, 90, 120]
 
     public init(backend: RuntimeBackend, retina: Bool, frameLimit: Int?, directX12: Bool, compatibilityPatches: Bool, display: DisplayChoice? = nil,
@@ -38,7 +41,7 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
             directX12: GameDefinition.find(game)?.family == .zzz, compatibilityPatches: true)
     }
 
-    private enum CodingKeys: CodingKey { case backend, retina, frameLimit, directX12, compatibilityPatches, display, unlockFPS, unlockTarget, surroundSound, metalHUD, discordDetection, gameGraphics, fullscreen }
+    private enum CodingKeys: CodingKey { case backend, retina, frameLimit, directX12, compatibilityPatches, display, unlockFPS, unlockTarget, surroundSound, metalHUD, discordDetection, gameGraphics, fullscreen, resolutionScale }
     // The store supplies the game so absent fields get that game's defaults.
     // A standalone decoder uses the shared defaults (60 FPS, DirectX 12 off).
     static let gameKey = CodingUserInfoKey(rawValue: "Gachapon.launchSettings.game")!
@@ -58,6 +61,7 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
         discordDetection = try c.decodeIfPresent(Bool.self, forKey: .discordDetection) ?? false
         gameGraphics = try c.decodeIfPresent(GameGraphicsLevel.self, forKey: .gameGraphics)
         fullscreen = try c.decodeIfPresent(Bool.self, forKey: .fullscreen)
+        resolutionScale = try c.decodeIfPresent(Int.self, forKey: .resolutionScale)
         try validate(for: decoder.userInfo[Self.gameKey] as? String)
     }
 
@@ -74,12 +78,16 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
         try c.encode(discordDetection, forKey: .discordDetection)
         try c.encodeIfPresent(gameGraphics, forKey: .gameGraphics)
         try c.encodeIfPresent(fullscreen, forKey: .fullscreen)
+        try c.encodeIfPresent(resolutionScale, forKey: .resolutionScale)
     }
 
     public func validate(for game: String? = nil) throws {
         try display?.validate()
         if let frameLimit, !Self.frameLimits.contains(frameLimit) {
             throw LauncherError.io("Frame limit must be Off, 30, 40, 60, 90 or 120")
+        }
+        if let resolutionScale, !Self.resolutionScales.contains(resolutionScale) {
+            throw LauncherError.io("Resolution must be the game's own, 90, 80, 70 or 60 percent")
         }
         guard (61...360).contains(unlockTarget) else { throw LauncherError.io("Unlock target must be between 61 and 360") }
         if let game, GameDefinition.find(game)?.family == .starrail, unlockTarget != 120 {

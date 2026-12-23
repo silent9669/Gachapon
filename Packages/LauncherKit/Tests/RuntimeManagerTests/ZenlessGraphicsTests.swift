@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Gachapon — see LICENSE and NOTICE.
+import Foundation
+import LauncherCore
+import TestSupport
+import Testing
+@testable import RuntimeManager
+
+@Suite struct ZenlessGraphicsTests {
+    /// The layout the game writes; "10" also appears in a later map that must not change.
+    private let text = Data("""
+    {\r
+        "$Type" : "MoleMole.GeneralLocalData",
+        "curAccountName" : "Belle é",
+        "SystemSettingDataMap" : {
+            "110" : { "$Type" : "MoleMole.SystemSettingLocalData", "Version" : 0, "Data" : 2 },
+            "3" : { "$Type" : "MoleMole.SystemSettingLocalData", "Version" : 1, "Data" : 0 },
+            "13162" : {
+                "$Type" : "MoleMole.SystemSettingLocalData",
+                "Version" : 0,
+                "Data"    : 2
+            },
+            "10" : { "$Type" : "MoleMole.SystemSettingLocalData", "Version" : 0, "Data" : 2 }
+        },
+        "KeyboardBindingMap" : { "10" : { "Data" : 7 }, "13" : { "Data" : 7 } }
+    }
+    """.utf8)
+
+    @Test func maskedTextRoundTripsAndForeignBytesAreRefused() throws {
+        let file = ZenlessGraphics.encode(text)
+        #expect(ZenlessGraphics.decode(file) == text)
+        #expect(ZenlessGraphics.decode(text) == nil && ZenlessGraphics.decode(file.dropLast()) == nil && ZenlessGraphics.decode(Data()) == nil)
+        #expect(ZenlessGraphics.entries(text) == [.preset: 0, .characterAnimation: 2, .shadows: 2])
+    }
+
+    @Test func aLevelChangesOnlySavedEntriesAndRestoreIsByteExact() throws {
+        let temp = try TempDir(), game = temp.url.appendingPathComponent("Data"), support = temp.url.appendingPathComponent("Support")
+        let file = game.appendingPathComponent(ZenlessGraphics.path)
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: support.appendingPathComponent("Games/zzz"), withIntermediateDirectories: true)
+        let original = ZenlessGraphics.encode(text)
+        try original.write(to: file)
+        let backup = try SafeRelativePath("Games/zzz/in-game-graphics.json")
+        func apply(_ level: GameGraphicsLevel?) throws {
+            try ZenlessGraphics.apply(level, game: ContainedFileSystem(root: game), support: ContainedFileSystem(root: support), backup: backup)
+        }
+        try apply(nil)
+        #expect(try Data(contentsOf: file) == original)
+        try apply(.medium); try apply(.low)
+        #expect(ZenlessGraphics.read(dataFolder: game) == [.preset: 3, .characterAnimation: 0, .shadows: 0])
+        let changed = try #require(ZenlessGraphics.decode(Data(contentsOf: file)).flatMap { String(data: $0, encoding: .utf8) })
+        #expect(changed.contains(#""KeyboardBindingMap" : { "10" : { "Data" : 7 }, "13" : { "Data" : 7 } }"#))
+        #expect(changed.contains(#""Version" : 0, "Data" : 2 },"#))
+        try apply(nil)
+        #expect(try Data(contentsOf: file) == original)
+        #expect(!FileManager.default.fileExists(atPath: support.appendingPathComponent(backup.description).path))
+        // A file in another format is left alone.
+        try Data("other".utf8).write(to: file)
+        try apply(.low)
+        #expect(try Data(contentsOf: file) == Data("other".utf8))
+    }
+}

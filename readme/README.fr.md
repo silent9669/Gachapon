@@ -22,7 +22,7 @@
 ## Fonctionnalités
 
 - **Installer et jouer au même endroit.** Un court guide installe chaque jeu depuis les serveurs officiels de HoYoverse ; mises à jour, réparations et packs de voix suivent.
-- **Réglages par jeu, ajustés pour vous.** Cliquez sur l’affiche d’un jeu pour régler les graphismes (D3DMetal ou DXMT), la limite d’images, les graphismes du jeu et le plein écran. « Optimiser » règle tout d’après la façon dont chaque jeu a vraiment tourné sur votre Mac.
+- **Réglages par jeu, ajustés pour vous.** Cliquez sur l’affiche d’un jeu pour régler les graphismes (D3DMetal ou DXMT), la limite d’images, les graphismes du jeu, la résolution et le plein écran. « Optimiser » règle tout d’après la façon dont chaque jeu a vraiment tourné sur votre Mac.
 - **Voyez comment vos jeux tournent.** Gachapon mesure la fréquence d’images de vos sessions et l’affiche dans un graphique, par configuration graphique.
 - **Bibliothèques gérées pour vous.** Wine, DXMT et D3DMetal s’installent dans l’app. Un clic les met à jour, et vous pouvez revenir à une version plus ancienne.
 - **Historique des vœux, sauts et signaux.** Tirages, pity et 5 étoiles par bannière, lus depuis le lien enregistré par le jeu.

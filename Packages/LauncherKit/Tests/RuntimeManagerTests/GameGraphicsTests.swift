@@ -85,6 +85,19 @@ private func apply(_ writes: [GameGraphics.Write], to values: [String: GameGraph
         #expect(restored.backup.isEmpty)
     }
 
+    @Test func resolutionReplacesTheNativeOneAndComesBack() {
+        let values: [String: GameGraphics.Value] = ["Screenmanager Resolution Width_h182942802": .dword(1728),
+            "Screenmanager Resolution Height_h2627697771": .dword(1117), "Screenmanager Resolution Use Native_h1405027254": .dword(1)]
+        let planned = GameGraphics.plan(GameGraphicsRequest(registryKey: "k", settings: .screenOnly, level: nil, fullscreen: nil,
+            resolution: GameResolution(width: 1382, height: 892)), values: values, backup: [:])
+        let after = apply(planned.writes, to: values)
+        #expect(after["Screenmanager Resolution Width_h182942802"] == .dword(1382) && after["Screenmanager Resolution Height_h2627697771"] == .dword(892))
+        #expect(after["Screenmanager Resolution Use Native_h1405027254"] == .dword(0))
+        let restored = GameGraphics.plan(GameGraphicsRequest(registryKey: "k", settings: .screenOnly, level: nil, fullscreen: nil),
+            values: after, backup: planned.backup)
+        #expect(apply(restored.writes, to: after) == values && restored.backup.isEmpty)
+    }
+
     @Test func levelsStepWithinRange() {
         #expect(GameGraphicsLevel.lowest.lower == nil && GameGraphicsLevel.high.higher == nil)
         #expect(GameGraphicsLevel.medium.lower == .low && GameGraphicsLevel.medium.higher == .high && GameGraphicsLevel.low < .high)

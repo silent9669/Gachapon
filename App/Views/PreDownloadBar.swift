@@ -32,7 +32,7 @@ struct PreDownloadBar: View {
                         .monospacedDigit()
                         .padding(.horizontal, 4)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.mgSecondary)
                 .disabled(blocked)
             case .downloading(let progress):
                 transfer(label: String(localized: "Pre-downloading \(version)…",
@@ -103,8 +103,7 @@ struct PreDownloadBar: View {
                     .frame(width: 24, height: 24)
                     .contentTransition(.symbolEffect(.replace))
             }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
+            .buttonStyle(.mgIcon)
             // Resuming needs the same free session and lease as starting.
             .disabled(paused && blocked)
             .help(paused ? Text("Resume Pre-download") : Text("Pause Pre-download"))

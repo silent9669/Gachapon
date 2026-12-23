@@ -126,6 +126,11 @@ public struct LaunchPreparation: Sendable {
         if let graphics = request.gameGraphics {
             try await applyGameGraphics(graphics, fs: fs, backupPath: SafeRelativePath("\(path)/.macgacha-game-settings.json"),
                 binary: binary, environment: environment)
+            if graphics.settings == .zenless, let gameID = graphics.gameID, let folder = graphics.dataFolder {
+                // An unreadable file leaves the game's settings alone and never stops the launch.
+                try? ZenlessGraphics.apply(graphics.level, game: ContainedFileSystem(root: folder), support: fs,
+                    backup: SafeRelativePath("Games/\(SafeIdentifier(gameID))/in-game-graphics.json"))
+            }
         }
         let frameRate = try await applyStarRailFrameRate(request, binary: binary, environment: environment)
         // reg.exe success only acknowledges wineserver's in-memory state. Wait
@@ -162,7 +167,7 @@ public struct LaunchPreparation: Sendable {
         do {
             let saved = try fs.itemType(at: backupPath) == nil ? nil : try fs.readFile(at: backupPath, maxBytes: GameGraphics.maximumPayloadBytes)
             let backup = saved.flatMap { try? JSONSerialization.jsonObject(with: $0) as? GameGraphics.Backup } ?? [:]
-            if request.level == nil && request.fullscreen == nil && backup.isEmpty { return }
+            if request.level == nil && request.fullscreen == nil && request.resolution == nil && backup.isEmpty { return }
             let query = try await runner.run(binary, arguments: ["reg", "query", request.registryKey], environment: environment,
                 currentDirectory: nil, timeout: .seconds(10), timeoutWait: timeoutWait)
             try Task.checkCancellation()

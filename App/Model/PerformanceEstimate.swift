@@ -111,7 +111,8 @@ struct PerformanceEstimate: Equatable {
     static func estimate(_ settings: LaunchSettings, mac: MacProfile, genshinTarget: Int? = nil) -> Self {
         var frames = frames(for: settings)
         if settings.frameLimit == nil, let genshinTarget { frames = genshinTarget }
-        let pixels = settings.retina ? 4.0 : 1.0
+        let scale = Double(settings.resolutionScale ?? 100) / 100
+        let pixels = (settings.retina ? 4.0 : 1.0) * scale * scale
         let dx12 = settings.directX12 && settings.backend == .d3dmetal ? 1.15 : 1
         var level = level(cost: pixels * Double(frames) / 60 * dx12, mac: mac)
         var reasons: [Reason] = []

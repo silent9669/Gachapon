@@ -12,6 +12,7 @@ struct PlayedSession: Equatable, Sendable {
     let frameLimit: Int?
     /// The game's own graphics level Gachapon set, if any.
     var graphicsLevel: String? = nil
+    var resolutionScale: Int? = nil
     let start: Date
     let end: Date
 }
@@ -41,7 +42,8 @@ enum PlayedSessions {
         let level = settings.range(of: #"gameGraphics: Optional\([A-Za-z.]*\.([a-z]+)\)"#, options: .regularExpression)
             .map { String(settings[$0].dropLast().split(separator: ".").last ?? "") }
         return PlayedSession(game: game, backend: backend, directX12: directX12,
-            frameLimit: flag("unlockFPS") ? value("unlockTarget") : value("frameLimit"), graphicsLevel: level, start: start, end: end)
+            frameLimit: flag("unlockFPS") ? value("unlockTarget") : value("frameLimit"), graphicsLevel: level,
+            resolutionScale: value("resolutionScale"), start: start, end: end)
     }
 
     /// Finished sessions logged since `since`, newest first.

@@ -26,7 +26,7 @@ private let dxmt = GraphicsSetup(backend: .dxmt, directX12: false)
         // Both D3DMetal paths are slow: DXMT is tried next.
         let next = GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [d3d: 32, dx12: 44])
         #expect(next.settings.backend == .dxmt && next.trying && next.settings.frameLimit == 60)
-        let ranked = GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [d3d: 32, dx12: 44, dxmt: 40])
+        let ranked = GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [d3d: 32, dx12: 44, dxmt: 40], goal: .quality)
         #expect(ranked.settings.directX12 && ranked.settings.frameLimit == 30 && !ranked.trying)
         #expect(ranked.changes == [.graphics(from: d3d, to: dx12), .frameLimit(from: 60, to: 30)])
     }
@@ -70,7 +70,13 @@ private let dxmt = GraphicsSetup(backend: .dxmt, directX12: false)
         current.gameGraphics = .lowest
         let paced = GameSetupAdvisor.advise(game: "genshin", current: current, mac: pro, measured: [d3d: 36, dxmt: 30],
             atLevel: .init(fps: 44, gpuMilliseconds: 20))
-        #expect(paced.settings.gameGraphics == .lowest && paced.settings.frameLimit == 30)
+        // The resolution comes down before the limit does; then an even limit is all that's left.
+        #expect(paced.settings.gameGraphics == .lowest && paced.settings.resolutionScale == 80 && paced.settings.frameLimit == 60)
+        current.resolutionScale = 70
+        let last = GameSetupAdvisor.advise(game: "genshin", current: current, mac: pro, measured: [d3d: 36, dxmt: 30],
+            atLevel: .init(fps: 41, gpuMilliseconds: 20))
+        #expect(last.settings.resolutionScale == 70 && last.settings.frameLimit == 30)
+        current.resolutionScale = nil
         current.gameGraphics = .medium
         let roomy = GameSetupAdvisor.advise(game: "genshin", current: current, mac: pro, measured: [d3d: 59, dxmt: 50],
             atLevel: .init(fps: 59.5, gpuMilliseconds: 6))
@@ -85,14 +91,15 @@ private let dxmt = GraphicsSetup(backend: .dxmt, directX12: false)
         #expect(GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [:]).settings.fullscreen == true)
         current.discordDetection = true
         #expect(GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [:]).settings.fullscreen == nil)
-        // ZZZ has no in-game graphics Gachapon can set.
-        #expect(GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [dx12: 30]).settings.gameGraphics == nil)
+        // Petit Planet has no in-game graphics Gachapon can set; ZZZ steps down like the others.
+        #expect(GameSetupAdvisor.advise(game: "petitplanet", current: .defaults(for: "petitplanet"), mac: pro, measured: [d3d: 30, dxmt: 30]).settings.gameGraphics == nil)
+        #expect(GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [dx12: 45, d3d: 30, dxmt: 30]).settings.gameGraphics == .medium)
     }
 
     /// Slow at the lowest level: the headroom a 30 FPS limit leaves the GPU isn't a reason to raise the graphics.
     @Test func aThirtyLimitDoesntRaiseGraphics() {
         var current = LaunchSettings.defaults(for: "genshin"); current.fullscreen = true; current.gameGraphics = .lowest; current.frameLimit = 30
-        let advice = GameSetupAdvisor.advise(game: "genshin", current: current, mac: pro, measured: [d3d: 44, dxmt: 40], atLevel: .init(fps: 44, gpuMilliseconds: 10))
+        let advice = GameSetupAdvisor.advise(game: "genshin", current: current, mac: pro, measured: [d3d: 44, dxmt: 40], atLevel: .init(fps: 44, gpuMilliseconds: 10), goal: .quality)
         #expect(advice.changes.isEmpty)
     }
 
@@ -100,7 +107,7 @@ private let dxmt = GraphicsSetup(backend: .dxmt, directX12: false)
     @Test func a120HzDisplayPacesAtForty() {
         var current = LaunchSettings.defaults(for: "petitplanet"); current.fullscreen = true
         func limit(_ fps: Double, _ refresh: Double?) -> Int? {
-            GameSetupAdvisor.advise(game: "petitplanet", current: current, mac: pro, measured: [d3d: fps, dxmt: fps - 5], refreshRate: refresh).settings.frameLimit
+            GameSetupAdvisor.advise(game: "petitplanet", current: current, mac: pro, measured: [d3d: fps, dxmt: fps - 5], refreshRate: refresh, goal: .quality).settings.frameLimit
         }
         #expect(limit(47, 120) == 40)
         #expect(limit(47, 60) == 30)
@@ -109,5 +116,33 @@ private let dxmt = GraphicsSetup(backend: .dxmt, directX12: false)
         #expect(limit(55, 120) == 60)
         var battery = pro; battery.lowPowerMode = true
         #expect(GameSetupAdvisor.advise(game: "petitplanet", current: current, mac: battery, measured: [d3d: 47], refreshRate: 120).settings.frameLimit == 30)
+    }
+
+    /// A game without graphics Gachapon can set lowers its resolution.
+    @Test func resolutionFollowsTheMeasuredPaceAndTheGoal() {
+        var current = LaunchSettings.defaults(for: "petitplanet"); current.fullscreen = true; current.frameLimit = 60
+        let measured = [d3d: 36.0, dxmt: 30]
+        let faster = GameSetupAdvisor.advise(game: "petitplanet", current: current, mac: pro, measured: measured, refreshRate: 120)
+        #expect(faster.changes == [.resolution(from: nil, to: 80)])
+        var reverted = faster.settings; faster.changes[0].revert(&reverted)
+        #expect(reverted == current)
+        let sharper = GameSetupAdvisor.advise(game: "petitplanet", current: current, mac: pro, measured: measured, refreshRate: 120, goal: .quality)
+        #expect(sharper.changes == [.frameLimit(from: 60, to: 30)])
+        // Not measured at the new resolution yet: nothing more changes.
+        current.resolutionScale = 80
+        #expect(GameSetupAdvisor.advise(game: "petitplanet", current: current, mac: pro, measured: measured).changes.isEmpty)
+        #expect(GameSetupAdvisor.advise(game: "petitplanet", current: current, mac: pro, measured: measured, atLevel: .init(fps: 59, gpuMilliseconds: 6)).settings.resolutionScale == 90)
+        #expect(GameSetupAdvisor.advise(game: "petitplanet", current: current, mac: pro, measured: measured, atLevel: .init(fps: 59, gpuMilliseconds: 12)).changes.isEmpty)
+        // A window has its own size.
+        current.resolutionScale = nil; current.fullscreen = false
+        #expect(GameSetupAdvisor.advise(game: "petitplanet", current: current, mac: pro, measured: measured).settings.resolutionScale == nil)
+    }
+
+    /// Slow sessions with another app's window over the game don't send the player to an unmeasured setup.
+    @Test func coveredSessionsKeepTheSetup() {
+        var current = LaunchSettings.defaults(for: "zzz"); current.fullscreen = true; current.frameLimit = 60
+        #expect(GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [dx12: 36]).trying)
+        let covered = GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [dx12: 36], covered: true)
+        #expect(!covered.trying && covered.changes == [.gameGraphics(from: nil, to: .low)])
     }
 }

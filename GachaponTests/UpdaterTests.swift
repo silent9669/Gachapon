@@ -88,6 +88,15 @@ import RuntimeManager
         #expect(!model.isBusyForUpdates)
     }
 
+    @Test func returningToTheAppChecksAtMostEveryQuarterHour() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        #expect(SparkleUpdaterService.isDue(last: nil, now: now))
+        #expect(!SparkleUpdaterService.isDue(last: now.addingTimeInterval(-14 * 60), now: now))
+        #expect(SparkleUpdaterService.isDue(last: now.addingTimeInterval(-15 * 60), now: now))
+        // A clock set back doesn't stop the checks.
+        #expect(SparkleUpdaterService.isDue(last: now.addingTimeInterval(86_400), now: now))
+    }
+
     @Test func debugConfigurationNeverStartsSparkle() {
         #if DEBUG
         #expect(!SparkleUpdaterService.permitsStartup(environment: [:], testBundleLoaded: false))
@@ -153,6 +162,9 @@ import RuntimeManager
     var started = false
     var checks = 0
     var isInstallingUpdate = false
+    var readyUpdateVersion: String?
+    var installs = 0
+    func installReadyUpdate() { installs += 1 }
     var isBusy: (@MainActor () -> Bool)?
     func start(isBusy: @escaping @MainActor () -> Bool) { started = true; self.isBusy = isBusy }
     func checkForUpdates() { checks += 1 }

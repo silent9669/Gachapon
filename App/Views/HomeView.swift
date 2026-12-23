@@ -134,7 +134,7 @@ private struct CodesCard: View {
                     moreButton(codes, definition)
                     if let url = GameLinks.checkIn(definition) {
                         Button("Check In", systemImage: "calendar.badge.checkmark") { NSWorkspace.shared.open(url) }
-                            .buttonStyle(.glass)
+                            .buttonStyle(.mgSecondary)
                             .controlSize(.small)
                             .help("Daily Check-In")
                     }
@@ -152,7 +152,7 @@ private struct CodesCard: View {
     @ViewBuilder private func moreButton(_ codes: [RedeemCode], _ definition: GameDefinition) -> some View {
                 if codes.count > 3 {
                     Button { showsAll = true } label: { Text(codes.count - 3, format: .number.sign(strategy: .always())) }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.mgSecondary)
                         .help("More codes")
                         .controlSize(.small)
                         .popover(isPresented: $showsAll) {
@@ -223,12 +223,15 @@ private struct StreakCard: View {
         let symbol: String
         let tint: Color
         let title: Text
-        /// nil opens Optimize.
+        /// nil opens Optimize, or installs Gachapon's own update.
         let target: Page?
     }
 
     private var items: [Item] {
         var items: [Item] = []
+        if let version = model.readyUpdateVersion {
+            items.append(Item(id: "gachapon", symbol: "arrow.down.app.fill", tint: .green, title: Text("\(Brand.appName): Update to \(version)"), target: nil))
+        }
         for game in model.visibleGames {
             if case .updateAvailable(_, let to) = model.games[game.id]?.status {
                 items.append(Item(id: "update-\(game.id)", symbol: "arrow.down.circle.fill", tint: .blue,
@@ -268,7 +271,7 @@ private struct StreakCard: View {
                 ScrollView {
                     VStack(spacing: 12) {
                         ForEach(items) { item in
-                            Button { if let target = item.target { page = target } else { optimizing = true } } label: {
+                            Button { if let target = item.target { page = target } else if item.id == "gachapon" { model.installReadyUpdate() } else { optimizing = true } } label: {
                                 HStack(spacing: 8) {
                                     Image(systemName: item.symbol).foregroundStyle(item.tint)
                                     item.title.lineLimit(1)

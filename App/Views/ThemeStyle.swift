@@ -7,9 +7,11 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Paints a theme over the window. `.system` adds nothing and keeps the stock look.
+    /// Paints a theme over the window. `.system` keeps the stock colors.
     func appTheme(_ theme: AppTheme) -> some View {
         modifier(AppThemeStyle(theme: theme))
+            // Buttons, menus and segmented pickers are capsules at every size, like the large ones.
+            .buttonBorderShape(.capsule)
     }
 
     /// The page's own background behind grouped forms and lists.

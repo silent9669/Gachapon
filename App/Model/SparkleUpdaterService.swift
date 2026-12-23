@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Gachapon — see LICENSE and NOTICE.
-import Foundation
+import AppKit
 import Observation
 import Sparkle
 
@@ -9,6 +9,10 @@ import Sparkle
     private var automaticChecks = false
     private var automaticDownloads = false
     var isInstallingUpdate: Bool { gate?.isInstallingUpdate ?? false }
+    private(set) var readyUpdateVersion: String?
+    @ObservationIgnored private var installReady: (() -> Void)?
+    /// Returning to Gachapon looks for a new version, at most this often.
+    private nonisolated static let activationInterval: TimeInterval = 15 * 60
     @ObservationIgnored private var gate: UpdateRelaunchGate?
     @ObservationIgnored private var observations: [NSKeyValueObservation] = []
     @ObservationIgnored private lazy var controller = SPUStandardUpdaterController(startingUpdater: false,
@@ -61,6 +65,34 @@ import Sparkle
             }
         ]
         controller.startUpdater()
+        NotificationCenter.default.addObserver(self, selector: #selector(checkInBackground), name: NSApplication.didBecomeActiveNotification, object: nil)
+        checkInBackground()
+    }
+
+    /// Quietly, and only with automatic checks on and nothing running.
+    @objc private func checkInBackground() {
+        let updater = controller.updater
+        guard updater.automaticallyChecksForUpdates, !updater.sessionInProgress, readyUpdateVersion == nil, gate?.isBusy() == false,
+              Self.isDue(last: updater.lastUpdateCheckDate, now: .now) else { return }
+        updater.checkForUpdatesInBackground()
+    }
+
+    nonisolated static func isDue(last: Date?, now: Date) -> Bool {
+        guard let last else { return true }
+        return abs(now.timeIntervalSince(last)) >= activationInterval
+    }
+
+    func installReadyUpdate() {
+        // A running game or download delays it; the gate installs once everything is done.
+        guard let gate, let installReady, !gate.postponeRelaunch(installReady) else { return }
+        installReady()
+    }
+
+    func updater(_ updater: SPUUpdater, willInstallUpdateOnQuit item: SUAppcastItem,
+        immediateInstallationBlock immediateInstallHandler: @escaping () -> Void) -> Bool {
+        installReady = immediateInstallHandler
+        readyUpdateVersion = item.displayVersionString
+        return true
     }
 
     func checkForUpdates() {
@@ -72,5 +104,8 @@ import Sparkle
         gate?.postponeRelaunch(installHandler) ?? true
     }
 
-    func updater(_ updater: SPUUpdater, didAbortWithError error: Error) { gate?.installationAborted() }
+    func updater(_ updater: SPUUpdater, didAbortWithError error: Error) {
+        gate?.installationAborted()
+        installReady = nil; readyUpdateVersion = nil
+    }
 }

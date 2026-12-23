@@ -41,3 +41,20 @@ private func overview(presented: Int, skipped: Int, active: Double, gpuTotal: Do
     #expect(short.start == start.addingTimeInterval(30))
     #expect(GamePerformance.range(start: start, end: start.addingTimeInterval(80)) == nil)
 }
+
+/// Menus at 120 FPS lift the mean over a session whose play drops to 36, and an app over the game shows as composed frames.
+@Test func slowSecondsAndCoveredFramesComeFromTheTimeline() throws {
+    func second(_ frames: Double, direct: Bool) -> [String: Any] {
+        ["Time Active (sec)": 1.0, "Presented Frame Stats": ["Frame Count": frames, "Detach Count": direct ? frames : 0.0]]
+    }
+    let loading = Array(repeating: second(3, direct: false), count: 30)
+    let menus = Array(repeating: second(120, direct: true), count: 90), play = Array(repeating: second(36, direct: false), count: 60)
+    let detail = try #require(GamePerformance.detail(loading + menus + play))
+    #expect(detail.low == 36)
+    #expect(abs(detail.direct - 10_800 / 12_960) < 0.001)
+    #expect(GamePerformance.detail(loading + menus) == nil)
+    var sample = PerformanceSample(game: "zzz", backend: "d3dmetal", date: .now, seconds: 180, fps: 72, gpuMilliseconds: 9, frameLimit: 60)
+    #expect(sample.capped && sample.pace == 72)
+    sample.low = detail.low
+    #expect(!sample.capped && sample.pace == 36)
+}

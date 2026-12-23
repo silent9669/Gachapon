@@ -43,4 +43,27 @@ private final class RecordingShortcuts: ShortcutRunning {
         await boost.gameStarted("genshin")
         #expect(!boost.isKeepingAwake)
     }
+
+    @Test func appsOverTheGameCloseWhilePlayingAndComeBack() async throws {
+        let store = try defaults(), overlays = FakeOverlays()
+        let boost = PlayBoost(defaults: store, shortcuts: RecordingShortcuts(), overlays: overlays)
+        await boost.gameStarted("zzz"); await boost.gameEnded("zzz")
+        #expect(overlays.closed.isEmpty && overlays.opened.isEmpty)
+        boost.settings.closeOverlays = true
+        await boost.gameStarted("zzz")
+        #expect(overlays.closed == ["Notch"])
+        boost.reopenOverlays()
+        #expect(overlays.opened.isEmpty)
+        // Gachapon quit during the game: the next start opens them once.
+        let next = PlayBoost(defaults: store, shortcuts: RecordingShortcuts(), overlays: overlays)
+        next.reopenOverlays(); next.reopenOverlays()
+        #expect(overlays.opened == [URL(fileURLWithPath: "/Applications/Notch.app")])
+    }
+}
+
+@MainActor private final class FakeOverlays: OverlayControlling {
+    var closed: [String] = [], opened: [URL] = []
+    func running() -> [OverlayApp] { [OverlayApp(name: "Notch", url: URL(fileURLWithPath: "/Applications/Notch.app"))] }
+    func quit(_ apps: [OverlayApp]) { closed += apps.map(\.name) }
+    func open(_ urls: [URL]) { opened += urls }
 }

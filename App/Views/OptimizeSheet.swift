@@ -10,6 +10,11 @@ struct OptimizeSheet: View {
     @State private var mac = MacProfile.current()
     @State private var advice: [(game: LauncherGame, advice: GameSetupAdvice)]?
     @State private var measuring: (done: Int, total: Int)?
+    @State private var goal = OptimizeGoal.frameRate
+    /// Changes the player switched off, as "game/position".
+    @State private var skipped: Set<String> = []
+    @State private var overlays: [OverlayApp] = []
+    @State private var closesOverlays = true
 
     private var updates: [AppModel.RuntimeRow] {
         model.availableRuntimeUpdates.compactMap { id in model.rows.first { $0.id == id } }
@@ -17,7 +22,7 @@ struct OptimizeSheet: View {
     private var enablesGameMode: Bool { !model.gameModeEnabled && advice?.contains { !$0.advice.settings.discordDetection } == true }
     private var needsSetup: Bool { advice?.contains { model.runtimeSetupPlan(for: $0.game.id) != nil } == true }
     private var current: Bool {
-        advice?.allSatisfy { $0.advice.changes.isEmpty } != false && updates.isEmpty && !enablesGameMode && !needsSetup
+        advice?.allSatisfy { $0.advice.changes.isEmpty } != false && updates.isEmpty && !enablesGameMode && !needsSetup && overlays.isEmpty
     }
 
     var body: some View {
@@ -27,6 +32,19 @@ struct OptimizeSheet: View {
                 .padding(.top, 20)
             Form {
                 if let advice {
+                    Section {
+                        Picker("Priority", selection: $goal) {
+                            Text("Frame rate").tag(OptimizeGoal.frameRate)
+                            Text("Image quality").tag(OptimizeGoal.quality)
+                        }
+                        .pickerStyle(.segmented)
+                        if !overlays.isEmpty {
+                            Toggle(isOn: $closesOverlays) {
+                                Text("Close \(overlays.map(\.name).formatted(.list(type: .and))) while playing",
+                                    comment: "Optimize option; the argument is a list of apps that keep a window over the game")
+                            }
+                        }
+                    }
                     ForEach(advice, id: \.game.id) { item in section(item.game, item.advice) }
                     if enablesGameMode {
                         Section { LabeledContent("Game Mode") { Text(RuntimeSetupSheet.change(String(localized: "Off"), String(localized: "On"))) } }
@@ -50,6 +68,7 @@ struct OptimizeSheet: View {
                 }
             }
             .formStyle(.grouped)
+            .buttonBorderShape(.capsule)
             HStack {
                 Spacer()
                 if advice != nil && current {
@@ -62,7 +81,8 @@ struct OptimizeSheet: View {
                         .keyboardShortcut(.cancelAction)
                     // The sheet closes first so Apple's terms, when needed, can take its place.
                     Button("Apply") {
-                        if let advice { model.applyOptimization(advice) }
+                        if closesOverlays && !overlays.isEmpty { model.playBoost.settings.closeOverlays = true }
+                        if let advice { model.applyOptimization(chosen(advice)) }
                         dismiss()
                     }
                     .buttonStyle(.mgPrimary)
@@ -76,7 +96,27 @@ struct OptimizeSheet: View {
         .frame(width: 520, height: 600)
         .task {
             await model.measurePlayedSessions { done, total in measuring = (done, total) }
+            goal = model.optimizeGoal
+            if model.playBoost.settings.closeOverlays != true { overlays = model.playBoost.overlayApps() }
             advice = model.optimizationAdvice(mac: mac)
+        }
+        .onChange(of: goal) {
+            model.optimizeGoal = goal
+            skipped = []
+            if advice != nil { advice = model.optimizationAdvice(mac: mac) }
+        }
+    }
+
+    /// The advice without the changes the player switched off.
+    private func chosen(_ advice: [(game: LauncherGame, advice: GameSetupAdvice)]) -> [(game: LauncherGame, advice: GameSetupAdvice)] {
+        advice.map { item in
+            var settings = item.advice.settings
+            let kept = item.advice.changes.enumerated().filter { index, change in
+                guard skipped.contains("\(item.game.id)/\(index)") else { return true }
+                change.revert(&settings)
+                return false
+            }
+            return (item.game, GameSetupAdvice(settings: settings, changes: kept.map(\.element), trying: item.advice.trying))
         }
     }
 
@@ -95,9 +135,15 @@ struct OptimizeSheet: View {
                     Text(verbatim: RuntimeSetupSheet.name(setup))
                 }
             }
-            ForEach(Array(advice.changes.enumerated()), id: \.offset) { _, change in
-                let (label, from, to) = RuntimeSetupSheet.describe(change)
-                LabeledContent(label) { Text(RuntimeSetupSheet.change(from, to)).monospacedDigit() }
+            ForEach(Array(advice.changes.enumerated()), id: \.offset) { index, change in
+                let (label, from, to) = RuntimeSetupSheet.describe(change), id = "\(game.id)/\(index)"
+                Toggle(isOn: Binding(get: { !skipped.contains(id) }, set: { if $0 { skipped.remove(id) } else { skipped.insert(id) } })) {
+                    HStack {
+                        Text(label)
+                        Spacer()
+                        Text(RuntimeSetupSheet.change(from, to)).monospacedDigit().foregroundStyle(.secondary)
+                    }
+                }
             }
         } header: {
             Text(game.name)

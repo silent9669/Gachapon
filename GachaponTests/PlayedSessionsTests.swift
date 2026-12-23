@@ -42,7 +42,7 @@ autopatchos.zenlesszonezero.com:443 allow
         try Data(text.utf8).write(to: model.paths.logs.appendingPathComponent(name))
     }
     let end = try #require(try model.paths.logs.appendingPathComponent("zzz-a.log").resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate)
-    model.record(PerformanceSample(game: "genshin", backend: "d3dmetal", date: end, seconds: 600, fps: 58, gpuMilliseconds: 10))
+    model.record(PerformanceSample(game: "genshin", backend: "d3dmetal", date: end, seconds: 600, fps: 58, gpuMilliseconds: 10, low: 55))
     let json = Data(#"[{"Layers":[{"Total Session Stats":{"Time Active (sec)":100.0,"Presented Frame Stats":{"Frame Count":4500.0,"On-GPU Walltime Stats":{"Total (ms)":90000.0,"Count":4500.0}}}}]}]"#.utf8)
     let calls = Counter()
     await model.measurePlayedSessions(measure: { _, _ in await calls.increment(); return json })
@@ -97,6 +97,25 @@ autopatchos.zenlesszonezero.com:443 allow
     let old = AppModel.preview()
     old.record(PerformanceSample(game: "genshin", backend: "d3dmetal", date: now.addingTimeInterval(-40 * 86_400), seconds: 600, fps: 35, gpuMilliseconds: 10, frameLimit: 60))
     #expect(old.measuredSetups(for: "genshin").isEmpty)
+}
+
+/// The five ZZZ sessions of 2026-12-17 to 23: a mean of 60 FPS hid that play ran at 36 to 46.
+@MainActor @Test func dropsHiddenByTheMeanStillCountAsSlow() throws {
+    let model = AppModel.preview(), now = Date.now, dx12 = GraphicsSetup(backend: .d3dmetal, directX12: true)
+    let sessions: [(fps: Double, low: Double?)] = [(77.8, 46), (49.7, 36), (74.4, nil), (49.5, 36), (48.1, 36)]
+    for (index, session) in sessions.enumerated() {
+        model.record(PerformanceSample(game: "zzz", backend: "d3dmetal", date: now.addingTimeInterval(Double(index - 5) * 3_600), seconds: 600,
+            fps: session.fps, gpuMilliseconds: 12, directX12: true, frameLimit: 60, low: session.low, direct: index == 0 ? 0.8 : 0.1))
+    }
+    #expect(model.measuredSetups(for: "zzz")[dx12] == 38.5)
+    #expect(model.coveredByOverlays("zzz") && !model.coveredByOverlays("genshin"))
+    // A session measured again with its slow seconds replaces the older sample.
+    let count = model.performanceSamples.count
+    model.record(PerformanceSample(game: "zzz", backend: "d3dmetal", date: now.addingTimeInterval(-3 * 3_600 + 5), seconds: 600,
+        fps: 74.4, gpuMilliseconds: 9, directX12: true, frameLimit: 60, low: 50))
+    #expect(model.performanceSamples.count == count)
+    #expect(try #require(PlayedSessions.parse(header.replacingOccurrences(of: "discordDetection: false)",
+        with: "discordDetection: false, resolutionScale: Optional(80))") + "\nsession ended: normal", end: .distantFuture)).resolutionScale == 80)
 }
 
 private actor Counter {

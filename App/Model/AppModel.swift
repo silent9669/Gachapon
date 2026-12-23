@@ -196,7 +196,7 @@ final class AppModel {
     /// Measured sessions, newest last (`performanceSamples` in defaults).
     var performanceSamples: [PerformanceSample] = []
     /// When each running game started and on which graphics layer, for its measurement at the end.
-    @ObservationIgnored var performanceStarts: [String: (date: Date, backend: String, directX12: Bool, frameLimit: Int?, graphicsLevel: String?)] = [:]
+    @ObservationIgnored var performanceStarts: [String: (date: Date, backend: String, directX12: Bool, frameLimit: Int?, graphicsLevel: String?, resolutionScale: Int?)] = [:]
     /// Ends of logged sessions Optimize already tried to measure.
     @ObservationIgnored var performanceAttempts: Set<Date> = []
     @ObservationIgnored let purgeableSpace: any PurgeableSpaceProbe

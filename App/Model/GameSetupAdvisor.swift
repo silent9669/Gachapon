@@ -10,6 +10,14 @@ struct GraphicsSetup: Hashable, Sendable {
     let directX12: Bool
 }
 
+/// What Optimize gives up first when a game runs slow.
+enum OptimizeGoal: String, CaseIterable, Sendable {
+    /// Lowers the game's graphics and resolution to hold the frame rate.
+    case frameRate
+    /// Keeps the picture and lowers the frame limit to one the Mac holds evenly.
+    case quality
+}
+
 /// The launch settings that should play smoothest on this Mac, and what they change.
 struct GameSetupAdvice: Equatable {
     enum Change: Equatable {
@@ -19,6 +27,20 @@ struct GameSetupAdvice: Equatable {
         case unlock(from: Bool, to: Bool)
         case gameGraphics(from: GameGraphicsLevel?, to: GameGraphicsLevel?)
         case fullscreen(from: Bool?, to: Bool?)
+        case resolution(from: Int?, to: Int?)
+
+        /// Puts the current value back, for a change the player doesn't want.
+        func revert(_ settings: inout LaunchSettings) {
+            switch self {
+            case .graphics(let from, _): settings.backend = from.backend; if from.backend == .d3dmetal { settings.directX12 = from.directX12 }
+            case .frameLimit(let from, _): settings.frameLimit = from
+            case .retina(let from, _): settings.retina = from
+            case .unlock(let from, _): settings.unlockFPS = from
+            case .gameGraphics(let from, _): settings.gameGraphics = from
+            case .fullscreen(let from, _): settings.fullscreen = from
+            case .resolution(let from, _): settings.resolutionScale = from
+            }
+        }
     }
 
     let settings: LaunchSettings
@@ -37,7 +59,7 @@ enum GameSetupAdvisor {
     /// The even limit under 60: 40 when the display refreshes a multiple of it and the game averages
     /// above it with some room for its dips, else 30.
     static func evenLimit(fps: Double?, refreshRate: Double?) -> Int {
-        guard let fps, fps >= 45, let refreshRate, refreshRate > 0, FrameLimitPolicy.applies(limit: 40, refreshRate: refreshRate) else { return 30 }
+        guard let fps, fps >= 42, let refreshRate, refreshRate > 0, FrameLimitPolicy.applies(limit: 40, refreshRate: refreshRate) else { return 30 }
         return 40
     }
 
@@ -56,15 +78,26 @@ enum GameSetupAdvisor {
         let gpuMilliseconds: Double
     }
 
-    /// `measured` holds the mean FPS of this Mac's recent sessions per setup; `atLevel` those of the
-    /// current setup at the in-game graphics level Gachapon set.
+    /// The next resolution down that should reach 60: GPU time follows the pixel count. Below 70%
+    /// text gets hard to read, so only the player goes there.
+    static func lowerResolution(from scale: Int, fps: Double) -> Int? {
+        let wanted = Double(scale) * (fps / 55).squareRoot()
+        let lower = LaunchSettings.resolutionScales.filter { $0 < scale && $0 >= 70 }
+        return lower.first { Double($0) <= wanted } ?? lower.last
+    }
+
+    /// `measured` holds the pace of this Mac's recent sessions per setup; `atLevel` those of the
+    /// current setup at the in-game graphics level and resolution Gachapon set. `covered` means other
+    /// windows were over the game, so its sessions say little about the setup.
     static func advise(game: String, current: LaunchSettings, mac: MacProfile, measured: [GraphicsSetup: Double],
-        atLevel: LevelStats? = nil, refreshRate: Double? = nil) -> GameSetupAdvice {
+        atLevel: LevelStats? = nil, refreshRate: Double? = nil, goal: OptimizeGoal = .frameRate, covered: Bool = false) -> GameSetupAdvice {
         let candidates = setups(for: game)
         let from = setup(of: current, game: game)
         var best = candidates[0], trying = false
         // Until something is measured, Apple's D3DMetal is the default.
-        if let fastest = candidates.filter({ measured[$0] != nil }).max(by: { measured[$0]! < measured[$1]! }) {
+        if covered, measured[from] != nil {
+            best = from
+        } else if let fastest = candidates.filter({ measured[$0] != nil }).max(by: { measured[$0]! < measured[$1]! }) {
             if measured[fastest]! < steadyThreshold, let untried = candidates.first(where: { measured[$0] == nil }) {
                 // Everything measured is slow: the next session tries a setup this Mac hasn't measured.
                 best = untried; trying = true
@@ -78,26 +111,32 @@ enum GameSetupAdvisor {
         var settings = current
         settings.backend = best.backend
         if best.backend == .d3dmetal { settings.directX12 = best.directX12 }
-        // The game's own graphics, on a setup that stays: a step down before an even 30 FPS limit, and a
-        // step up only with half the frame time to spare, so the level doesn't swing back and forth.
+        // On a setup that stays, the game's own graphics and then its resolution step down before an even
+        // limit under 60, and step up only with half the frame time to spare, so the level doesn't swing back and forth.
         let levels = LaunchResolver.gameGraphicsSettings(game).map { $0 != .screenOnly } ?? false
+        let tuned = (levels && current.gameGraphics != nil) || current.resolutionScale != nil
+        let pace = tuned ? atLevel?.fps : measured[best]
         var stepped = false
-        if levels, !trying, best == from {
+        if !trying, best == from, goal == .frameRate, let pace {
             // A limit under 60 leaves the GPU room it wouldn't have at 60.
             let limit = Double(current.unlockFPS ? current.unlockTarget : max(current.frameLimit ?? 60, 60))
-            if let level = current.gameGraphics, let stats = atLevel {
-                if stats.fps < steadyThreshold, let lower = level.lower {
-                    settings.gameGraphics = lower; stepped = true
-                } else if stats.fps >= 0.95 * limit, stats.gpuMilliseconds < 500 / limit, let higher = level.higher {
+            if pace < steadyThreshold {
+                if levels, current.gameGraphics != .lowest {
+                    settings.gameGraphics = current.gameGraphics.map { $0.lower ?? $0 } ?? (pace < 40 ? .low : .medium); stepped = true
+                } else if current.fullscreen != false, let scale = lowerResolution(from: current.resolutionScale ?? 100, fps: pace) {
+                    settings.resolutionScale = scale; stepped = true
+                }
+            } else if let stats = atLevel, stats.fps >= 0.95 * limit, stats.gpuMilliseconds < 500 / limit {
+                if let scale = current.resolutionScale {
+                    settings.resolutionScale = LaunchSettings.resolutionScales.last { $0 > scale }
+                } else if levels, let higher = current.gameGraphics?.higher {
                     settings.gameGraphics = higher
                 }
-            } else if current.gameGraphics == nil, let fps = measured[best], fps < steadyThreshold {
-                settings.gameGraphics = fps < 40 ? .low : .medium; stepped = true
             }
         }
         // Game Mode engages only while the game is fullscreen.
         if current.fullscreen == nil, !current.discordDetection, LaunchResolver.gameGraphicsSettings(game) != nil { settings.fullscreen = true }
-        let fps = trying || stepped ? nil : (levels && current.gameGraphics != nil ? atLevel?.fps : measured[best])
+        let fps = trying || stepped ? nil : (best == from ? pace : measured[best])
         let steady = mac.lowPowerMode || (fps.map { $0 < steadyThreshold } ?? false)
         if steady {
             settings.frameLimit = mac.lowPowerMode ? 30 : evenLimit(fps: fps, refreshRate: refreshRate); settings.unlockFPS = false
@@ -115,6 +154,7 @@ enum GameSetupAdvisor {
         if current.unlockFPS != settings.unlockFPS { changes.append(.unlock(from: current.unlockFPS, to: settings.unlockFPS)) }
         if current.gameGraphics != settings.gameGraphics { changes.append(.gameGraphics(from: current.gameGraphics, to: settings.gameGraphics)) }
         if current.fullscreen != settings.fullscreen { changes.append(.fullscreen(from: current.fullscreen, to: settings.fullscreen)) }
+        if current.resolutionScale != settings.resolutionScale { changes.append(.resolution(from: current.resolutionScale, to: settings.resolutionScale)) }
         return GameSetupAdvice(settings: settings, changes: changes, trying: trying)
     }
 }

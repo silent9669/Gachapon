@@ -18,7 +18,7 @@ struct StripPanel<Content: View>: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
             VStack(spacing: 0, content: content)
-                .themedCard(radius: 12)
+                .themedCard(radius: 18)
         }
     }
 }
@@ -29,14 +29,14 @@ private struct PanelHairline: View {
         Rectangle()
             .fill(.primary.opacity(0.08))
             .frame(height: 0.5)
-            .padding(.leading, 12)
+            .padding(.horizontal, 16)
     }
 }
 
 /// A panel row with a label on the left and a control sharing the right edge:
 /// toggles end at the same x as the segmented pickers' trailing segment.
 struct PanelRow<Label: View, Control: View>: View {
-    var height: CGFloat = 26
+    var height: CGFloat = 36
     var hairline = true
     @ViewBuilder var label: () -> Label
     @ViewBuilder var control: () -> Control
@@ -48,7 +48,7 @@ struct PanelRow<Label: View, Control: View>: View {
             control()
         }
         .font(.callout)
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 16)
         .frame(height: height)
         .overlay(alignment: .bottom) {
             if hairline { PanelHairline() }
@@ -73,7 +73,7 @@ struct PanelContent<Content: View>: View {
             }
         }
         .font(.callout)
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .bottom) {
             if hairline { PanelHairline() }

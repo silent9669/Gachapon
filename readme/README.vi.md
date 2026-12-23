@@ -22,7 +22,7 @@
 ## Tính năng
 
 - **Cài đặt và chơi ở một nơi.** Hướng dẫn ngắn cài từng game từ máy chủ chính thức của HoYoverse; cập nhật, sửa lỗi và gói giọng nói cũng ở đây.
-- **Cài đặt riêng cho từng game, tối ưu cho bạn.** Bấm vào poster của game để chỉnh đồ họa (D3DMetal hoặc DXMT), giới hạn khung hình, đồ họa trong game và toàn màn hình. Nút Tối ưu chỉnh tất cả theo cách mỗi game thực sự chạy trên máy Mac của bạn.
+- **Cài đặt riêng cho từng game, tối ưu cho bạn.** Bấm vào poster của game để chỉnh đồ họa (D3DMetal hoặc DXMT), giới hạn khung hình, đồ họa trong game, độ phân giải và toàn màn hình. Nút Tối ưu chỉnh tất cả theo cách mỗi game thực sự chạy trên máy Mac của bạn.
 - **Xem game chạy thế nào.** Gachapon đo tốc độ khung hình của các phiên chơi và vẽ thành biểu đồ theo từng thiết lập đồ họa.
 - **Thư viện được lo sẵn.** Wine, DXMT và D3DMetal cài ngay trong ứng dụng. Một lần bấm là cập nhật, và bạn có thể quay lại phiên bản cũ.
 - **Lịch sử Cầu Nguyện, Bước Nhảy và Tín hiệu.** Số lượt quay, pity và 5 sao theo từng banner, đọc từ liên kết game lưu lại.
