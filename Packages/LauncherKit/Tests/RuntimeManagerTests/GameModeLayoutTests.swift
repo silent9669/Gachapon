@@ -60,7 +60,7 @@ private struct LayoutRegistration: GameModeRegistering { func register(_ app: UR
         let english = "The game connects to a helper on this Mac that Gachapon starts for the session."
         #expect(plist["NSLocalNetworkUsageDescription"] as? String == english)
         #expect(plist["CFBundleDevelopmentRegion"] as? String == "en")
-        let locales = ["en", "zh-Hans", "zh-Hant", "ja", "ko", "ru", "uk", "de", "fr", "es", "pt", "id", "th", "vi"]
+        let locales = ["en", "vi"]
         #expect(Set(plist["CFBundleLocalizations"] as? [String] ?? []) == Set(locales))
         let appBundle = try #require(CFBundleCreate(nil, helper.root.deletingLastPathComponent() as CFURL))
         for locale in locales {
@@ -78,7 +78,7 @@ private struct LayoutRegistration: GameModeRegistering { func register(_ app: UR
             }
         }
         try await manager.validate(helper, bundle: bundle)
-        try fs.writeAtomically(Data("corrupted".utf8), to: SafeRelativePath("\(root)/Resources/zh-Hans.lproj/InfoPlist.strings"))
+        try fs.writeAtomically(Data("corrupted".utf8), to: SafeRelativePath("\(root)/Resources/vi.lproj/InfoPlist.strings"))
         await #expect(throws: (any Error).self) { try await manager.validate(helper, bundle: bundle) }
     }
 

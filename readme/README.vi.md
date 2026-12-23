@@ -3,12 +3,6 @@
 <p align="center">Chơi Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd và Petit Planet trên Mac.<br>Trình khởi chạy Liquid Glass gốc cho Apple Silicon.</p>
 
 [![English](https://img.shields.io/badge/English-555555?style=for-the-badge)](../README.md)
-[![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-555555?style=for-the-badge)](README.ru.md)
-[![Українська](https://img.shields.io/badge/%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B0-555555?style=for-the-badge)](README.uk.md)
-[![Deutsch](https://img.shields.io/badge/Deutsch-555555?style=for-the-badge)](README.de.md)
-[![Français](https://img.shields.io/badge/Fran%C3%A7ais-555555?style=for-the-badge)](README.fr.md)
-[![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-555555?style=for-the-badge)](README.zh-CN.md)
-[![日本語](https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-555555?style=for-the-badge)](README.ja.md)
 [![Tiếng Việt](https://img.shields.io/badge/Ti%E1%BA%BFng_Vi%E1%BB%87t-0078D4?style=for-the-badge)](README.vi.md)
 
 ![Gachapon: trang Zenless Zone Zero](../assets/screenshots/launcher.jpg)
@@ -60,6 +54,8 @@ Hãy tự chịu rủi ro. Để chạy trên Wine, Gachapon dùng các giải p
 Gachapon là dự án không chính thức, không liên kết với HoYoverse (COGNOSPHERE) hay Apple Inc. Tên game và thương hiệu thuộc về chủ sở hữu của chúng. Mã nguồn và tài liệu ở đây có thể được viết với sự hỗ trợ của tác nhân AI. Phần mềm được cung cấp nguyên trạng, không bảo hành.
 
 ## Ghi công
+
+Gachapon dựa trên [MacGacha](https://github.com/deruta74/MacGacha) của deruta74 và cài các bản dựng Wine của dự án này.
 
 [Wine](https://www.winehq.org) và CodeWeavers · [DXMT](https://github.com/3Shain/dxmt) của 3Shain · [jadeite](https://codeberg.org/mkrsym1/jadeite) của mkrsym1 · [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) của 34736384 (MIT), phương pháp của dự án này được dùng cho tính năng mở khóa tốc độ khung hình · [Collapse Launcher](https://github.com/CollapseLauncher/Collapse) (MIT), có định dạng cài đặt mà tính năng đồ họa trong game sử dụng · Proton của Valve, nguồn của lớp giả lập Steam · dbc-hbin cho bản dựng Wine 11.20 + D3DMetal · an-anime-team và Michael Nelson cho bản sửa lỗi treo ở Trung Quốc đại lục · Apple cho D3DMetal và Game Porting Toolkit, theo điều khoản của Apple mà ứng dụng yêu cầu bạn chấp nhận.
 

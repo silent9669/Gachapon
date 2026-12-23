@@ -5,36 +5,17 @@ import Observation
 import HoYoPlayAPI
 
 enum InterfaceLanguage: String, CaseIterable, Identifiable, Sendable {
-    case en, zhHans = "zh-Hans", zhHant = "zh-Hant", ja, ko, ru, uk, de, fr, es, pt, id, th, vi
+    case en, vi
     var id: String { rawValue }
     var endonym: String {
         switch self {
         case .en: "English"
-        case .zhHans: "简体中文"
-        case .zhHant: "繁體中文"
-        case .ja: "日本語"
-        case .ko: "한국어"
-        case .ru: "Русский"
-        case .uk: "Українська"
-        case .de: "Deutsch"
-        case .fr: "Français"
-        case .es: "Español"
-        case .pt: "Português"
-        case .id: "Bahasa Indonesia" // comment: Language endonyms do not change with the interface.
-        case .th: "ไทย"
         case .vi: "Tiếng Việt" // comment: Language endonyms do not change with the interface.
         }
     }
     init?(localization: String) {
-        let language = Locale.Language(identifier: localization)
-        if language.languageCode?.identifier == "zh" {
-            let traditional = language.script?.identifier == "Hant" ||
-                (language.script == nil && ["TW", "HK", "MO"].contains(language.region?.identifier ?? ""))
-            self = traditional ? .zhHant : .zhHans
-        } else {
-            guard let code = language.languageCode?.identifier, let value = Self(rawValue: code) else { return nil }
-            self = value
-        }
+        guard let code = Locale.Language(identifier: localization).languageCode?.identifier else { return nil }
+        self.init(rawValue: code)
     }
 }
 
