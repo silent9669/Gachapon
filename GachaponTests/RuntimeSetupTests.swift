@@ -417,6 +417,8 @@ import Launch
         model.finishPlaySession("genshin", end: start.addingTimeInterval(59))
         #expect(model.sessionSummary == nil)
         model.beginPlaySession("genshin", start: start, settings: settings)
+        // A second start event doesn't restart the clock.
+        model.beginPlaySession("genshin", start: start.addingTimeInterval(70), settings: settings)
         model.finishPlaySession("genshin", end: start.addingTimeInterval(80))
         let summary = try #require(model.sessionSummary)
         #expect(summary.seconds == 80 && !summary.measuring)
