@@ -343,12 +343,14 @@ struct VoicePacksSheet: View {
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
+                    .buttonStyle(.mgSecondary)
                     .keyboardShortcut(.cancelAction)
                 Button("Apply") {
                     guard !model.isGameOperationRunning else { return }
                     model.setVoices(game.id, voices)
                     dismiss()
                 }
+                .buttonStyle(.mgPrimary)
                 .keyboardShortcut(.defaultAction)
                 .disabled(voices.isEmpty || voices == installed || model.isGameOperationRunning)
                 .help(model.isGameOperationRunning ? Text("Wait for the current download to finish or pause it") : Text(verbatim: ""))

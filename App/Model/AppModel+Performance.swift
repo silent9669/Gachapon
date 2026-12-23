@@ -20,23 +20,27 @@ import RuntimeManager
         Task.detached(priority: .utility) { [weak self] in
             guard let json = await GamePerformance.measure(start: range.start, end: range.end),
                 let sample = GamePerformance.sample(from: json, game: id, backend: started.backend, directX12: started.directX12,
-                    frameLimit: started.frameLimit, graphicsLevel: started.graphicsLevel, date: range.end) else { return }
+                    frameLimit: started.frameLimit, graphicsLevel: started.graphicsLevel, resolutionScale: started.resolutionScale, date: range.end) else { return }
             await self?.record(sample)
         }
     }
 
     /// Keeps samples in session order: sessions measured later from their logs can be older.
     func record(_ sample: PerformanceSample) {
-        performanceSamples = Array((performanceSamples + [sample]).sorted { $0.date < $1.date }.suffix(Self.performanceLimit))
+        // A second measurement of a session replaces the first.
+        let others = performanceSamples.filter { $0.game != sample.game || $0.low != nil || abs($0.date.timeIntervalSince(sample.date)) > 60 }
+        performanceSamples = Array((others + [sample]).sorted { $0.date < $1.date }.suffix(Self.performanceLimit))
         if let data = try? JSONEncoder().encode(performanceSamples) { defaults?.set(data, forKey: Self.performanceKey) }
     }
 
     /// Sessions in the logs that no sample covers yet: Gachapon was closed when they ended, or
-    /// they ended before measuring existed. macOS keeps its Metal record for a few days.
+    /// they ended before measuring (or measuring the slow seconds) existed. macOS keeps its Metal record for a few days.
     func unmeasuredSessions(_ sessions: [PlayedSession]) -> [PlayedSession] {
         sessions.filter { session in
-            GamePerformance.range(start: session.start, end: session.end) != nil && !performanceSamples.contains {
-                $0.game == session.game && $0.date >= session.start && $0.date <= session.end.addingTimeInterval(300)
+            guard let range = GamePerformance.range(start: session.start, end: session.end) else { return false }
+            let short = range.end.timeIntervalSince(range.start) < 180
+            return !performanceSamples.contains {
+                $0.game == session.game && ($0.low != nil || short) && $0.date >= session.start && $0.date <= session.end.addingTimeInterval(300)
             }
         }
     }
@@ -56,7 +60,8 @@ import RuntimeManager
             guard !Task.isCancelled, let range = GamePerformance.range(start: session.start, end: session.end) else { return }
             let json = await Task.detached(priority: .utility) { await measure(range.start, range.end) }.value
             if let json, let sample = GamePerformance.sample(from: json, game: session.game, backend: session.backend,
-                directX12: session.directX12, frameLimit: session.frameLimit, graphicsLevel: session.graphicsLevel, date: range.end) { record(sample) }
+                directX12: session.directX12, frameLimit: session.frameLimit, graphicsLevel: session.graphicsLevel,
+                resolutionScale: session.resolutionScale, date: range.end) { record(sample) }
         }
     }
 
@@ -66,11 +71,11 @@ import RuntimeManager
         return settings.directX12 && settings.backend == .d3dmetal && Recipes.recipe(for: game)?.supportsDirectX12 == true
     }
 
-    /// The mean of a game's last five sessions on one graphics layer (and renderer, for ZZZ).
+    /// The mean pace of a game's last five sessions on one graphics layer (and renderer, for ZZZ).
     func performance(for game: String, backend: RuntimeBackend, directX12: Bool = false) -> (fps: Double, gpuMilliseconds: Double, sessions: Int)? {
         let recent = performanceSamples.filter { $0.game == game && $0.backend == backend.rawValue && ($0.directX12 ?? false) == directX12 }.suffix(5)
         guard !recent.isEmpty else { return nil }
         let count = Double(recent.count)
-        return (recent.map(\.fps).reduce(0, +) / count, recent.map(\.gpuMilliseconds).reduce(0, +) / count, recent.count)
+        return (recent.map(\.pace).reduce(0, +) / count, recent.map(\.gpuMilliseconds).reduce(0, +) / count, recent.count)
     }
 }

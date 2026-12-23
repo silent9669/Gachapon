@@ -270,7 +270,7 @@ private struct DependencyGroupRow: View {
             case .notInstalled(let row), .failed(let row, _):
                 if row.canImportGPTK {
                     Button("Import…") { model.importGPTK(row.id) }
-                        .buttonStyle(.mgQuiet).controlSize(.small)
+                        .buttonStyle(.mgSecondary).controlSize(.small)
                 }
                 SetUpButton(row: row, prominent: true)
             case .updateAvailable(_, let newer):
@@ -345,7 +345,7 @@ private struct DependencyDetails: View {
             .scrollDisabled(true)
             HStack {
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                Button("Done") { dismiss() }.buttonStyle(.mgPrimary).keyboardShortcut(.defaultAction)
             }
         }
         .padding(20)
@@ -406,7 +406,7 @@ private struct StorageSection: View {
                 Spacer()
                 Text(totalBytes > 0 ? ByteSize.text(totalBytes) : "—").font(.headline).monospacedDigit()
                 Button("Clean Up…") { cleaning = true }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.mgSecondary)
                     .disabled(items.isEmpty)
             }
             if totalBytes > 0 {
@@ -520,7 +520,8 @@ private struct ActiveMenu: View {
             Image(systemName: "ellipsis")
         }
         .menuIndicator(.hidden)
-        .buttonStyle(.mgIcon)
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
         .fixedSize()
         .help("More actions")
     }
@@ -581,7 +582,7 @@ private struct VersionRow: View {
         case .installed:
             if model.runtimeCatalog != nil {
                 Button("Use") { model.useRuntimeVersion(row.id) }
-                    .buttonStyle(.mgQuiet)
+                    .buttonStyle(.mgSecondary)
                     .controlSize(.small)
                     .disabled(!model.canUseRuntimeVersion(row.id))
                     .help(String(localized: "Use \(DependencyText.name(row)) for every game"))

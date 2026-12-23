@@ -41,11 +41,11 @@ struct WishHistoryView: View {
         if showsHoYoLAB, let url = Self.hoyolabRecordURL(definition) {
             VStack(spacing: 12) {
                 HStack {
-                    Button("Back", systemImage: "chevron.left") { showsHoYoLAB = false }.buttonStyle(.glass)
+                    Button("Back", systemImage: "chevron.left") { showsHoYoLAB = false }.buttonStyle(.mgSecondary)
                     Spacer()
                     Text("HoYoLAB").font(.headline)
                     Spacer()
-                    Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                    Button("Done") { dismiss() }.buttonStyle(.mgPrimary).keyboardShortcut(.defaultAction)
                 }
                 WebView(url: url).clipShape(.rect(cornerRadius: 14, style: .continuous))
             }
@@ -93,11 +93,11 @@ struct WishHistoryView: View {
                 }
                 if Self.hoyolabRecordURL(definition) != nil {
                     Button("HoYoLAB", systemImage: "globe") { showsHoYoLAB = true }
-                        .buttonStyle(.glass)
+                        .buttonStyle(.mgSecondary)
                         .help("Open HoYoLAB's Signal Search records and sign in once")
                 }
                 Button("Refresh", systemImage: "arrow.clockwise") { refreshTask = Task { await refresh() } }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.mgSecondary)
                     .disabled(loading)
                     .help("Reads the history link the game saved after you opened its history screen")
             }
@@ -130,10 +130,11 @@ struct WishHistoryView: View {
             }
             HStack {
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                Button("Done") { dismiss() }.buttonStyle(.mgPrimary).keyboardShortcut(.defaultAction)
             }
         }
         .padding(20)
+        .buttonBorderShape(.capsule)
         .frame(minWidth: 780, idealWidth: 880, maxWidth: .infinity, minHeight: 600, idealHeight: 700, maxHeight: .infinity)
         .task {
             banner = banners.first?.id ?? ""

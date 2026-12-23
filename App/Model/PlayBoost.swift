@@ -9,6 +9,8 @@ struct PlayBoostSettings: Codable, Equatable, Sendable {
     var hideOtherApps = false
     /// Optional so settings saved before this option existed still decode.
     var hideLauncher: Bool?
+    /// Closes utilities that keep a window over the game, and opens them again afterwards.
+    var closeOverlays: Bool?
     /// Names of the user's Shortcuts, run when the first game starts and the last one ends.
     var startShortcut: String?
     var endShortcut: String?
@@ -49,7 +51,9 @@ struct SystemShortcuts: ShortcutRunning {
 @MainActor @Observable final class PlayBoost {
     static let defaultsKey = "playBoost"
     private let defaults: UserDefaults
+    private static let closedKey = "closedOverlayApps"
     private let shortcuts: any ShortcutRunning
+    private let overlays: any OverlayControlling
     private var activity: (any NSObjectProtocol)?
     private(set) var playing: Set<String> = []
     private(set) var availableShortcuts: [String] = []
@@ -58,12 +62,31 @@ struct SystemShortcuts: ShortcutRunning {
         didSet { if let data = try? JSONEncoder().encode(settings) { defaults.set(data, forKey: Self.defaultsKey) } }
     }
 
-    init(defaults: UserDefaults = .standard, shortcuts: any ShortcutRunning = SystemShortcuts()) {
-        self.defaults = defaults; self.shortcuts = shortcuts
+    init(defaults: UserDefaults = .standard, shortcuts: any ShortcutRunning = SystemShortcuts(),
+        overlays: (any OverlayControlling)? = nil) {
+        self.defaults = defaults; self.shortcuts = shortcuts; self.overlays = overlays ?? SystemOverlays()
         settings = defaults.data(forKey: Self.defaultsKey).flatMap { try? JSONDecoder().decode(PlayBoostSettings.self, from: $0) } ?? PlayBoostSettings()
     }
 
     var isKeepingAwake: Bool { activity != nil }
+
+    func overlayApps() -> [OverlayApp] { overlays.running() }
+
+    /// Opens the utilities closed for a game again. The list is saved, so they also come back when
+    /// Gachapon quit before the game did.
+    func reopenOverlays() {
+        guard playing.isEmpty, let paths = defaults.stringArray(forKey: Self.closedKey) else { return }
+        defaults.removeObject(forKey: Self.closedKey)
+        overlays.open(paths.map { URL(fileURLWithPath: $0) })
+    }
+
+    private func closeOverlays() {
+        let apps = overlays.running()
+        guard !apps.isEmpty else { return }
+        let paths = Set(defaults.stringArray(forKey: Self.closedKey) ?? []).union(apps.map(\.url.path))
+        defaults.set(paths.sorted(), forKey: Self.closedKey)
+        overlays.quit(apps)
+    }
 
     func refreshShortcuts() async { availableShortcuts = await shortcuts.list() }
 
@@ -75,6 +98,7 @@ struct SystemShortcuts: ShortcutRunning {
         }
         if settings.hideLauncher == true { NSApp.hide(nil) }
         if settings.hideOtherApps { NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular && $0 != .current && !$0.isHidden }.forEach { $0.hide() } }
+        if settings.closeOverlays == true { closeOverlays() }
         if let name = settings.startShortcut { await shortcuts.run(name) }
     }
 
@@ -82,6 +106,7 @@ struct SystemShortcuts: ShortcutRunning {
         guard playing.remove(id) != nil, playing.isEmpty else { return }
         if let activity { ProcessInfo.processInfo.endActivity(activity); self.activity = nil }
         if settings.hideLauncher == true { NSApp.unhide(nil) }
+        reopenOverlays()
         if let name = settings.endShortcut { await shortcuts.run(name) }
     }
 }

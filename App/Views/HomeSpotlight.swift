@@ -68,8 +68,7 @@ struct HomeSpotlight: View {
                 Button(action: primary) {
                     label.font(.headline).padding(.horizontal, 10).frame(minHeight: 36)
                 }
-                .buttonStyle(.glassProminent)
-                .buttonBorderShape(.capsule)
+                .buttonStyle(.mgPrimary)
                 .gamepadTarget("primary", action: primary)
             }
             .padding(24)

@@ -10,6 +10,7 @@ struct GameSettingsSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let game: LauncherGame
+    @State private var inGame: [ZenlessGraphics.Entry: Int]?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -17,7 +18,10 @@ struct GameSettingsSheet: View {
                 GameAvatar(game: game, art: model.gameArt[game.id], size: 44)
                 Text(game.name).font(.title2.weight(.semibold))
             }
-            GameSettingsSections(game: game)
+            HStack(alignment: .top, spacing: 16) {
+                GameSettingsSections(game: game).frame(width: 440)
+                if let inGame { InGameGraphicsPanel(current: inGame, level: model.launchSettings(for: game.id).gameGraphics) }
+            }
             HStack {
                 Spacer()
                 Button("Done") { dismiss() }
@@ -26,7 +30,53 @@ struct GameSettingsSheet: View {
             }
         }
         .padding(20)
-        .frame(width: 480)
+        .frame(width: inGame == nil ? 480 : 760)
+        .task(id: model.gameRecord(game.id)?.installPath) {
+            guard LaunchResolver.gameGraphicsSettings(game.id) == .zenless, let record = model.gameRecord(game.id),
+                  let definition = GameDefinition.find(game.id) else { return }
+            let folder = record.installPath.appendingPathComponent(definition.dataDirectoryName)
+            inGame = await Task.detached { ZenlessGraphics.read(dataFolder: folder) }.value
+        }
+    }
+}
+
+/// The game's own graphics menu as it was last saved, and what the chosen level changes at the next launch.
+private struct InGameGraphicsPanel: View {
+    let current: [ZenlessGraphics.Entry: Int]
+    let level: GameGraphicsLevel?
+
+    private static let rows: [(ZenlessGraphics.Entry, LocalizedStringKey)] = [
+        (.renderResolution, "Render resolution"), (.shadows, "Shadows"), (.volumetricFog, "Volumetric fog"), (.reflections, "Reflections"),
+        (.effects, "Effects"), (.globalIllumination, "Global illumination"), (.characterAnimation, "High-precision animation"),
+    ]
+
+    var body: some View {
+        let target = level.map(ZenlessGraphics.preview) ?? [:]
+        StripPanel(title: "In-game graphics") {
+            ForEach(Self.rows.filter { current[$0.0] != nil }, id: \.0) { entry, title in
+                let now = current[entry]!, next = target[entry] ?? now
+                PanelRow(hairline: entry != Self.rows.last?.0) {
+                    Text(title).lineLimit(1).minimumScaleFactor(0.8)
+                } control: {
+                    Text(next == now ? Self.name(entry, now) : RuntimeSetupSheet.change(Self.name(entry, now), Self.name(entry, next)))
+                        .foregroundStyle(next == now ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
+                        .lineLimit(1)
+                }
+            }
+        }
+    }
+
+    private static func name(_ entry: ZenlessGraphics.Entry, _ value: Int) -> String {
+        let off = String(localized: "Off"), quality = [GameGraphicsLevel.low, .medium, .high].map(GameSettingsSections.name(of:))
+        let names: [String] = switch entry {
+        case .preset: []
+        case .renderResolution: [80, 100, 120].map { $0.formatted(.percent) }
+        case .shadows, .globalIllumination: quality
+        case .volumetricFog, .reflections: [off] + quality
+        case .effects: [GameSettingsSections.name(of: .lowest)] + quality
+        case .characterAnimation: [off, String(localized: "Automatic"), String(localized: "On")]
+        }
+        return names.indices.contains(value) ? names[value] : value.formatted()
     }
 }
 
@@ -161,7 +211,7 @@ struct GameSettingsSections: View {
             Toggle(title, isOn: isOn)
                 .labelsHidden()
                 .toggleStyle(.switch)
-                .controlSize(.mini)
+                .controlSize(.small)
                 .disabled(disabled)
                 .gamepadTarget("setting-\(String(describing: title))") { if !disabled { isOn.wrappedValue.toggle() } }
         }
@@ -173,7 +223,8 @@ struct GameSettingsSections: View {
             Text(title)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            LoadDot(level: level)
+            // Only a setting that costs something is marked.
+            if level != .light { LoadDot(level: level) }
         }
     }
 
@@ -195,20 +246,20 @@ struct GameSettingsSections: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
         StripPanel(title: "Settings") {
-            PanelContent(height: 26) {
+            PanelContent(height: 44) {
                 HStack {
                     LoadSummary(estimate: PerformanceEstimate.estimate(settings.wrappedValue, mac: mac, genshinTarget: genshinTarget), compact: true)
                     Spacer(minLength: 8)
                     if showsSetup {
                         Button("Set Up…") { showsSetupSheet = true }
-                            .buttonStyle(.mgQuiet)
+                            .buttonStyle(.mgSecondary)
                             .controlSize(.small)
                             .help("Recommended settings and dependencies for this Mac")
                             .gamepadTarget("setting-setup") { showsSetupSheet = true }
                     }
                 }
             }
-            PanelRow(height: 28) {
+            PanelRow {
                 Text("Graphics")
             } control: {
                 Picker("Graphics", selection: settings.backend) {
@@ -222,7 +273,7 @@ struct GameSettingsSections: View {
                     settings.backend.wrappedValue = settings.backend.wrappedValue == .d3dmetal ? .dxmt : .d3dmetal
                 }
             }
-            PanelRow(height: 28) {
+            PanelRow {
                 cell("Frame limit", PerformanceEstimate.level(frames: frames, mac: mac))
             } control: {
                 // Six segments need ~240 pt; a menu keeps the label whole when
@@ -254,7 +305,7 @@ struct GameSettingsSections: View {
                 }
             }
             if model.offersGenshinFps(for: game.id), genshinFpsUnlock.wrappedValue {
-                PanelRow(height: 28) {
+                PanelRow {
                     Text("Target")
                 } control: {
                     Picker("Target", selection: genshinFpsCustom) {
@@ -266,7 +317,7 @@ struct GameSettingsSections: View {
                     .fixedSize()
                 }
                 if customFpsTarget {
-                    PanelRow(height: 28) {
+                    PanelRow {
                         Text("Frames per second")
                     } control: {
                         TextField("Frames per second", value: genshinFpsTarget, format: .number,
@@ -278,7 +329,7 @@ struct GameSettingsSections: View {
                 }
             }
             if offersDisplayChoice {
-                PanelRow(height: 28) {
+                PanelRow {
                     Text("Display")
                 } control: {
                     Picker("Display", selection: displayID) {
@@ -298,7 +349,7 @@ struct GameSettingsSections: View {
             }
             if let kind = LaunchResolver.gameGraphicsSettings(game.id) {
                 if kind != .screenOnly {
-                    PanelRow(height: 28) {
+                    PanelRow {
                         cell("In-game graphics", settings.wrappedValue.gameGraphics.map { $0 == .high ? .heavy : $0 == .medium ? .moderate : .light } ?? .light)
                     } control: {
                         Picker("In-game graphics", selection: settings.gameGraphics) {
@@ -309,7 +360,7 @@ struct GameSettingsSections: View {
                         .fixedSize()
                     }
                 }
-                PanelRow(height: 28) {
+                PanelRow {
                     Text("Fullscreen")
                 } control: {
                     Picker("Fullscreen", selection: settings.fullscreen) {
@@ -320,17 +371,29 @@ struct GameSettingsSections: View {
                     .labelsHidden()
                     .fixedSize()
                 }
-                if settings.wrappedValue.gameGraphics != nil || settings.wrappedValue.fullscreen != nil {
-                    PanelRow(height: 28) {
+                PanelRow {
+                    Text("Resolution")
+                } control: {
+                    Picker("Resolution", selection: settings.resolutionScale) {
+                        Text("Game's own").tag(Int?.none)
+                        ForEach(LaunchSettings.resolutionScales, id: \.self) { Text($0.formatted(.percent)).tag(Int?.some($0)) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                    // A windowed game keeps the size of its window.
+                    .disabled(settings.wrappedValue.fullscreen == false)
+                }
+                if settings.wrappedValue.gameGraphics != nil || settings.wrappedValue.fullscreen != nil || settings.wrappedValue.resolutionScale != nil {
+                    PanelRow {
                         Spacer()
                     } control: {
                         // The game's saved values come back the next time it starts.
                         Button("Restore In-Game Settings") {
                             var value = settings.wrappedValue
-                            value.gameGraphics = nil; value.fullscreen = nil
+                            value.gameGraphics = nil; value.fullscreen = nil; value.resolutionScale = nil
                             settings.wrappedValue = value
                         }
-                        .buttonStyle(.mgQuiet)
+                        .buttonStyle(.mgSecondary)
                         .controlSize(.small)
                     }
                 }
@@ -352,7 +415,7 @@ struct GameSettingsSections: View {
                 Toggle("Compatibility patches", isOn: settings.compatibilityPatches)
                     .labelsHidden()
                     .toggleStyle(.switch)
-                    .controlSize(.mini)
+                    .controlSize(.small)
                     .gamepadTarget("setting-compatibility") { settings.compatibilityPatches.wrappedValue.toggle() }
             }
         }
@@ -363,6 +426,8 @@ struct GameSettingsSections: View {
                 .foregroundStyle(.secondary)
         }
         }
+        // Sheets don't take the shape from the window.
+        .buttonBorderShape(.capsule)
         .onAppear { customFpsTarget = model.genshinFpsTarget(for: game.id) != 120 }
         .sheet(isPresented: $showsSetupSheet) { RuntimeSetupSheet(game: game) }
         .sheet(isPresented: $showsFpsRisk) {

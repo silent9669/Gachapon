@@ -73,7 +73,7 @@ struct GameFooter: View {
                             .contentTransition(.opacity)
                         if case .failed(let failure) = launch, failure.hasLog, model.sessionLogsEnabled {
                             Button("Open Log") { model.openLaunchLog(game.id) }
-                                .buttonStyle(.mgQuiet)
+                                .buttonStyle(.mgSecondary)
                                 .underline()
                         }
                     }
@@ -142,8 +142,7 @@ struct GameFooter: View {
                 .frame(width: 44, height: 44)
                 .contentTransition(.symbolEffect(.replace))
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
+        .buttonStyle(.mgIcon)
         .foregroundStyle(.white)
         .help(backgroundToggleLabel)
         .accessibilityLabel(backgroundToggleLabel)
@@ -423,8 +422,7 @@ struct PrimaryActionButton: View {
             .padding(.horizontal, 10)
             .frame(minWidth: 132, minHeight: 36)
         }
-        .buttonStyle(.glassProminent)
-        .buttonBorderShape(.capsule)
+        .buttonStyle(.mgPrimary)
         .font(.headline)
         .keyboardShortcut(.defaultAction)
         .disabled(blocked && !alwaysEnabled)
@@ -441,8 +439,7 @@ struct PrimaryActionButton: View {
             }
             .frame(maxWidth: .infinity, minHeight: labelHeight)
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.capsule)
+        .buttonStyle(.mgSecondary)
         .font(.title3)
         .disabled(true)
     }
@@ -479,8 +476,7 @@ struct PrimaryActionButton: View {
                     Image(systemName: "pause.fill")
                         .frame(width: 30, height: 30)
                 }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
+                .buttonStyle(.mgIcon)
                 .help("Pause")
                 .accessibilityLabel("Pause")
             }
@@ -521,8 +517,7 @@ struct PrimaryActionButton: View {
                 Image(systemName: "xmark")
                     .frame(width: 30, height: 30)
             }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
+            .buttonStyle(.mgIcon)
             .help("Stop Setup")
             .accessibilityLabel("Stop Setup")
         }
@@ -678,12 +673,7 @@ struct GameMenu: View {
         }
         #endif
         .sheet(isPresented: $showsSettings) {
-            VStack(alignment: .trailing, spacing: 12) {
-                GameSettingsSections(game: game)
-                Button("Done") { showsSettings = false }.keyboardShortcut(.defaultAction)
-            }
-            .padding(20)
-            .frame(width: 460)
+            GameSettingsSheet(game: game)
         }
     }
 
@@ -773,7 +763,7 @@ struct OtherRegionNote: View {
                 .font(.callout)
                 .padding(.horizontal, 4)
         }
-        .buttonStyle(.glass)
+        .buttonStyle(.mgSecondary)
         .controlSize(.small)
         .foregroundStyle(.white)
     }

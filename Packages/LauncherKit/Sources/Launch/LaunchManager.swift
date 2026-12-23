@@ -360,7 +360,7 @@ public actor LaunchManager {
             let connected = displayProbe.connectedDisplays()
             let displays = connected.map(\.id)
             let resolved = try LaunchResolver.resolve(recipe: recipe, settings: settings, installRoot: installRoot, prefix: prefix,
-                wineBinary: bundle.wineBinary, proxyPort: context.proxy!.port, componentRoots: selection.componentRoots, baseEnvironment: baseEnvironment, runtimeBundleID: selection.runtimeProfileID, displays: displays, refreshRates: connected.map(\.refreshRate), gameModeRuntime: helper, gameModeEnabled: globalSettings.gameModeEnabled,
+                wineBinary: bundle.wineBinary, proxyPort: context.proxy!.port, componentRoots: selection.componentRoots, baseEnvironment: baseEnvironment, runtimeBundleID: selection.runtimeProfileID, displays: displays, refreshRates: connected.map(\.refreshRate), displaySizes: connected.map(\.size), gameModeRuntime: helper, gameModeEnabled: globalSettings.gameModeEnabled,
                 genshinFpsRiskAcknowledged: globalSettings.genshinFpsRiskAcknowledged, crossOverRoot: crossOverRoot, dualSenseAsXInput: dualSenseAsXInput)
             context.fpsInjector = resolved.fpsInjector // Fresh launches only; reattachment never resolves a command.
             if !displays.isEmpty {

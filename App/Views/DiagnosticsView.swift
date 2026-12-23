@@ -149,7 +149,7 @@ struct DiagnosticsView: View {
                     .disabled(model.isExporting)
                     .help("Save a zip with system details and redacted logs to share in a bug report")
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.mgSecondary)
             .controlSize(.large)
         }
     }
@@ -205,7 +205,7 @@ struct DiagnosticsView: View {
                 Spacer()
                 Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refreshLogs() } }
                     .labelStyle(.iconOnly)
-                    .buttonStyle(.glass)
+                    .buttonStyle(.mgSecondary)
                     .help("Reload recent events")
             }
             .padding(14)

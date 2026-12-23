@@ -22,7 +22,7 @@
 ## Features
 
 - **Install and play in one place.** A short guide installs each game from HoYoverse's official servers; updates, repairs and voice packs follow.
-- **Settings per game, tuned for you.** Click a game's poster to set its graphics (D3DMetal or DXMT), frame limit, in-game graphics and fullscreen. Optimize sets them all from how each game actually ran on your Mac.
+- **Settings per game, tuned for you.** Click a game's poster to set its graphics (D3DMetal or DXMT), frame limit, in-game graphics, resolution and fullscreen. Optimize sets them all from how each game actually ran on your Mac.
 - **See how games run.** Gachapon measures the frame rate of your sessions and charts them by graphics setup.
 - **Libraries handled for you.** Wine, DXMT and D3DMetal install inside the app. One click updates them, and you can go back to an older version.
 - **Wish, Warp and Signal history.** Pulls, pity and 5-stars per banner, read from the link the game saves.

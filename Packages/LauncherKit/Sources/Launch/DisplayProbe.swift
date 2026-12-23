@@ -10,8 +10,17 @@ public struct ConnectedDisplay: Sendable, Equatable, Hashable {
     public let isMain: Bool
     /// The current mode's refresh rate in Hz; nil when the display doesn't report one.
     public let refreshRate: Double?
-    public init(id: String, name: String, isMain: Bool, refreshRate: Double? = nil) {
-        self.id = id; self.name = name; self.isMain = isMain; self.refreshRate = refreshRate
+    /// The current mode's size in points and in pixels; nil when unknown.
+    public let size: DisplaySize?
+    public init(id: String, name: String, isMain: Bool, refreshRate: Double? = nil, size: DisplaySize? = nil) {
+        self.id = id; self.name = name; self.isMain = isMain; self.refreshRate = refreshRate; self.size = size
+    }
+}
+
+public struct DisplaySize: Sendable, Equatable, Hashable {
+    public let width: Int, height: Int, pixelWidth: Int, pixelHeight: Int
+    public init(width: Int, height: Int, pixelWidth: Int, pixelHeight: Int) {
+        self.width = width; self.height = height; self.pixelWidth = pixelWidth; self.pixelHeight = pixelHeight
     }
 }
 
@@ -52,8 +61,10 @@ public struct SystemDisplayProbe: DisplayProbe {
             if mirrors { continue }
             guard let uuid = CGDisplayCreateUUIDFromDisplayID(id)?.takeRetainedValue(),
                 let name = CFUUIDCreateString(nil, uuid) else { return [] }
-            let refresh = CGDisplayCopyDisplayMode(id).map(\.refreshRate).flatMap { $0 > 0 ? $0 : nil }
-            candidates.append((ConnectedDisplay(id: name as String, name: "", isMain: id == main, refreshRate: refresh), false))
+            let mode = CGDisplayCopyDisplayMode(id)
+            let refresh = mode.map(\.refreshRate).flatMap { $0 > 0 ? $0 : nil }
+            let size = mode.map { DisplaySize(width: $0.width, height: $0.height, pixelWidth: $0.pixelWidth, pixelHeight: $0.pixelHeight) }
+            candidates.append((ConnectedDisplay(id: name as String, name: "", isMain: id == main, refreshRate: refresh, size: size), false))
         }
         return candidates
     }

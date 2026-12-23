@@ -50,6 +50,7 @@ struct FpsRiskSheet: View {
                         Text("Turn On")
                     }
                 }
+                .buttonStyle(.mgPrimary)
                 .disabled(remaining > 0)
             }
         }

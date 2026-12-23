@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Gachapon — see LICENSE and NOTICE.
+import Foundation
+import LauncherCore
+
+/// Zenless Zone Zero keeps the choices of its settings menu in `GENERAL_DATA.bin`: masked JSON in a
+/// .NET string record. The format and entry meanings follow Collapse Launcher. Only the numbers of
+/// graphics entries the game already saved are ever changed; every other byte stays the same.
+public enum ZenlessGraphics {
+    public enum Entry: String, CaseIterable, Sendable {
+        case preset = "3", renderResolution = "9", shadows = "10", volumetricFog = "13", reflections = "15"
+        case effects = "16", globalIllumination = "12155", characterAnimation = "13162"
+    }
+
+    public static let path = "Persistent/LocalStorage/GENERAL_DATA.bin"
+    static let maximumBytes = 1 << 20
+    private static let header: [UInt8] = [0, 1, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0, 0, 0, 0, 0, 6, 1, 0, 0, 0]
+    /// "UnityEngine.GameObject" with look-alike letters. A byte from 0xC0 up carries a flag for the next one.
+    private static let mask = Array("Un\u{456}t\u{443}\u{395}ngin\u{435}.G\u{430}me\u{39F}bje\u{441}t".utf8)
+
+    /// The menu's own presets: index per entry.
+    static func values(_ level: GameGraphicsLevel) -> [Entry: Int] {
+        let custom = 3
+        return switch level {
+        case .lowest: [.preset: custom, .renderResolution: 0, .shadows: 0, .volumetricFog: 0, .reflections: 0, .effects: 0, .globalIllumination: 0, .characterAnimation: 0]
+        case .low: [.preset: custom, .renderResolution: 1, .shadows: 0, .volumetricFog: 1, .reflections: 1, .effects: 1, .globalIllumination: 0, .characterAnimation: 0]
+        case .medium: [.preset: custom, .renderResolution: 1, .shadows: 1, .volumetricFog: 2, .reflections: 2, .effects: 2, .globalIllumination: 1, .characterAnimation: 0]
+        case .high: [.preset: custom, .renderResolution: 1, .shadows: 2, .volumetricFog: 3, .reflections: 3, .effects: 3, .globalIllumination: 2, .characterAnimation: 1]
+        }
+    }
+
+    /// What a level sets, for showing beside the game's current choices.
+    public static func preview(_ level: GameGraphicsLevel) -> [Entry: Int] { values(level) }
+
+    /// The game's current choices, read without changing anything; nil when absent or unreadable.
+    public static func read(dataFolder: URL) -> [Entry: Int]? {
+        guard let fs = try? ContainedFileSystem(root: dataFolder), let path = try? SafeRelativePath(path),
+              let data = try? fs.readFile(at: path, maxBytes: maximumBytes) else { return nil }
+        return decode(data).flatMap(entries)
+    }
+
+    static func decode(_ data: Data) -> Data? {
+        let bytes = [UInt8](data)
+        guard bytes.starts(with: header) else { return nil }
+        var index = header.count, length = 0, shift = 0
+        while true {
+            guard index < bytes.count, shift <= 21 else { return nil }
+            let byte = bytes[index]; index += 1
+            length |= Int(byte & 0x7F) << shift; shift += 7
+            if byte < 0x80 { break }
+        }
+        guard index + length + 1 == bytes.count, bytes.last == 11 else { return nil }
+        var text = Data(), raised = false
+        for (position, byte) in bytes[index..<(index + length)].enumerated() {
+            let key = mask[position % mask.count], value = byte ^ key
+            if key >= 0xC0 { raised = value != 0 } else { text.append(raised ? value &+ 0x40 : value); raised = false }
+        }
+        return text
+    }
+
+    static func encode(_ text: Data) -> Data {
+        var body = Data(), position = 0
+        for character in text {
+            var value = character, key = mask[position % mask.count]
+            if key >= 0xC0 {
+                let raised = value >= 0x40
+                if raised { value -= 0x40 }
+                body.append((raised ? 1 : 0) ^ key)
+                position += 1; key = mask[position % mask.count]
+            }
+            body.append(value ^ key); position += 1
+        }
+        var result = Data(header), length = body.count
+        while length >= 0x80 { result.append(UInt8(length & 0x7F) | 0x80); length >>= 7 }
+        result.append(UInt8(length)); result.append(body); result.append(11)
+        return result
+    }
+
+    static func entries(_ text: Data) -> [Entry: Int]? {
+        guard let object = try? JSONSerialization.jsonObject(with: text) as? [String: Any],
+              let map = object["SystemSettingDataMap"] as? [String: Any] else { return nil }
+        return Dictionary(uniqueKeysWithValues: Entry.allCases.compactMap { entry in
+            ((map[entry.rawValue] as? [String: Any])?["Data"] as? Int).map { (entry, $0) }
+        })
+    }
+
+    /// Changes the numbers of entries the file already holds. Nil when the result wouldn't read back as asked.
+    static func replacing(_ values: [Entry: Int], in text: Data) -> Data? {
+        guard let current = entries(text), var result = String(data: text, encoding: .utf8) else { return nil }
+        let wanted = values.filter { current[$0.key] != nil }
+        for (entry, value) in wanted where current[entry] != value {
+            guard let map = result.range(of: "\"SystemSettingDataMap\""),
+                  let found = result.range(of: "\"\(entry.rawValue)\"\\s*:\\s*\\{[^{}]*?\"Data\"\\s*:\\s*-?[0-9]+", options: .regularExpression,
+                      range: map.upperBound..<result.endIndex),
+                  let number = result.range(of: "-?[0-9]+$", options: .regularExpression, range: found) else { return nil }
+            result.replaceSubrange(number, with: String(value))
+        }
+        let data = Data(result.utf8)
+        return entries(data) == current.merging(wanted) { $1 } ? data : nil
+    }
+
+    /// Sets a level, or puts the player's own choices back when `level` is nil. The originals are
+    /// saved once, outside the game's folder, before the first change.
+    static func apply(_ level: GameGraphicsLevel?, game: ContainedFileSystem, support: ContainedFileSystem, backup: SafeRelativePath) throws {
+        let saved = try support.itemType(at: backup) == nil ? nil
+            : try JSONDecoder().decode([String: Int].self, from: support.readFile(at: backup, maxBytes: 4_096))
+        if level == nil && saved == nil { return }
+        let file = try SafeRelativePath(path)
+        guard try game.itemType(at: file) != nil, let text = decode(try game.readFile(at: file, maxBytes: maximumBytes)), let current = entries(text) else { return }
+        let target: [Entry: Int]
+        if let level {
+            target = values(level)
+            if saved == nil {
+                let originals = Dictionary(uniqueKeysWithValues: current.map { ($0.key.rawValue, $0.value) })
+                try support.writeAtomically(try JSONEncoder().encode(originals), to: backup)
+            }
+        } else {
+            target = Dictionary(uniqueKeysWithValues: (saved ?? [:]).compactMap { key, value in Entry(rawValue: key).map { ($0, value) } })
+        }
+        guard let changed = replacing(target, in: text) else { return }
+        if changed != text { try game.writeAtomically(encode(changed), to: file) }
+        if level == nil { try support.removeItem(at: backup) }
+    }
+}

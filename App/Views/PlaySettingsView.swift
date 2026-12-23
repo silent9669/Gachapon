@@ -79,7 +79,7 @@ private struct PerGameCard: View {
         .overlay(alignment: .topTrailing) {
             if model.visibleGames.contains(where: { model.gameRecord($0.id) != nil }) {
                 Button("Optimize", systemImage: "wand.and.sparkles") { optimizing = true }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.mgPrimary)
                     .controlSize(.small)
                     .padding(14)
             }
@@ -204,17 +204,17 @@ private struct GameSetupStatus: View {
                         .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Button("Cancel") { model.cancelRuntimeSetup(for: game.id) }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.mgSecondary)
                     .controlSize(.small)
             }
         } else if model.gameRecord(game.id) == nil {
             // Not installed yet: setup starts with the install guide, which also sets up what it needs.
             Button("Install…") { setUp(game.id) }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.mgPrimary)
                 .controlSize(.small)
         } else if let plan, !plan.items.isEmpty {
             Button("Set Up…") { setUp(game.id) }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.mgPrimary)
                 .controlSize(.small)
                 .help(plan.totalSize.map { Text("About \(ByteSize.text($0)) to download", comment: "Download size in a game setup row's subtitle; the argument is a size") } ?? Text("Set Up…"))
         } else if model.missingComponents(for: game.id) {
@@ -239,6 +239,9 @@ private struct WhilePlayingCard: View {
             SettingRow("Hide other apps", symbol: "eye.slash") { Toggle("Hide other apps", isOn: $boost.settings.hideOtherApps) }
             SettingRow("Hide Gachapon", symbol: "macwindow") {
                 Toggle("Hide Gachapon", isOn: Binding(get: { boost.settings.hideLauncher ?? false }, set: { boost.settings.hideLauncher = $0 }))
+            }
+            SettingRow("Close apps over the game", symbol: "square.stack.3d.up.slash") {
+                Toggle("Close apps over the game", isOn: Binding(get: { boost.settings.closeOverlays ?? false }, set: { boost.settings.closeOverlays = $0 }))
             }
             SettingRow("When a game starts", symbol: "play.circle") { shortcutPicker("When a game starts", selection: $boost.settings.startShortcut) }
             SettingRow("When the game quits", symbol: "stop.circle") { shortcutPicker("When the game quits", selection: $boost.settings.endShortcut) }

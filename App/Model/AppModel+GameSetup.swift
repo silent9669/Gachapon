@@ -19,33 +19,52 @@ import Launch
         }
     }
 
-    /// The mean FPS of this Mac's last five sessions per graphics setup. A limit hides how fast a
+    private static let goalKey = "optimizeGoal"
+
+    var optimizeGoal: OptimizeGoal {
+        get { defaults?.string(forKey: Self.goalKey).flatMap(OptimizeGoal.init) ?? .frameRate }
+        set { defaults?.set(newValue.rawValue, forKey: Self.goalKey) }
+    }
+
+    /// Whether other windows covered the game in most of its last three measured sessions.
+    func coveredByOverlays(_ gameID: String) -> Bool {
+        let shares = performanceSamples.filter { $0.game == gameID }.compactMap(\.direct).suffix(3)
+        return !shares.isEmpty && shares.reduce(0, +) / Double(shares.count) < 0.5
+    }
+
+    /// The mean pace of this Mac's last five sessions per graphics setup. A limit hides how fast a
     /// setup can go, so when at least half of them ran below their limit, only those count.
     func measuredSetups(for gameID: String) -> [GraphicsSetup: Double] {
         var result: [GraphicsSetup: Double] = [:]
+        // Older samples only have the mean, which is higher than the pace of the same session.
+        let paced = performanceSamples.contains { $0.game == gameID && $0.low != nil }
         for setup in GameSetupAdvisor.setups(for: gameID) {
-            let recent = evidence(for: gameID, setup: setup).suffix(5), free = recent.filter { !$0.capped }
+            let all = evidence(for: gameID, setup: setup), known = all.filter { $0.low != nil }
+            // Sessions without another app's window over the game show the setup itself.
+            let direct = known.filter { ($0.direct ?? 0) >= 0.5 }
+            let recent = (!direct.isEmpty ? direct : known.isEmpty ? all : known).suffix(5), free = recent.filter { !$0.capped }
             let counted = !free.isEmpty && free.count * 2 >= recent.count ? Array(free) : Array(recent)
-            if !counted.isEmpty { result[setup] = counted.map(\.fps).reduce(0, +) / Double(counted.count) }
+            if !counted.isEmpty { result[setup] = counted.map(\.pace).reduce(0, +) / Double(counted.count) * (paced && known.isEmpty ? 0.75 : 1) }
         }
         return result
     }
 
-    /// The mean FPS and GPU time of the last three sessions with the game's current setup and the
-    /// in-game graphics level Gachapon set.
+    /// The mean pace and GPU time of the last three sessions with the game's current setup and the
+    /// in-game graphics level and resolution Gachapon set.
     func measuredAtLevel(for gameID: String) -> GameSetupAdvisor.LevelStats? {
         let settings = launchSettings(for: gameID)
-        guard let level = settings.gameGraphics else { return nil }
+        guard settings.gameGraphics != nil || settings.resolutionScale != nil else { return nil }
         let setup = GameSetupAdvisor.setup(of: settings, game: gameID)
-        let recent = evidence(for: gameID, setup: setup).filter { $0.graphicsLevel == level.rawValue }.suffix(3)
+        let recent = evidence(for: gameID, setup: setup).filter { $0.graphicsLevel == settings.gameGraphics?.rawValue && $0.resolutionScale == settings.resolutionScale }.suffix(3)
         guard !recent.isEmpty else { return nil }
         let count = Double(recent.count)
-        return .init(fps: recent.map(\.fps).reduce(0, +) / count, gpuMilliseconds: recent.map(\.gpuMilliseconds).reduce(0, +) / count)
+        return .init(fps: recent.map(\.pace).reduce(0, +) / count, gpuMilliseconds: recent.map(\.gpuMilliseconds).reduce(0, +) / count)
     }
 
     func setupAdvice(for gameID: String, mac: MacProfile = .current()) -> GameSetupAdvice {
         GameSetupAdvisor.advise(game: gameID, current: launchSettings(for: gameID), mac: mac, measured: measuredSetups(for: gameID),
-            atLevel: measuredAtLevel(for: gameID), refreshRate: refreshRate(for: gameID))
+            atLevel: measuredAtLevel(for: gameID), refreshRate: refreshRate(for: gameID),
+            goal: optimizeGoal, covered: coveredByOverlays(gameID))
     }
 
     /// Applies the advice, turns Game Mode on, installs dependency updates and then what the game still needs.

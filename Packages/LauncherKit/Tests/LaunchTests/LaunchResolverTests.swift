@@ -44,7 +44,9 @@ private func resolve(_ game: String, settings: LaunchSettings? = nil, components
         registryKey: "HKCU\\Software\\Cognosphere\\Star Rail", settings: .starRail, level: .low, fullscreen: true))
     // Games without known graphics settings only get the screen values.
     #expect(LaunchResolver.gameGraphicsRequest("zzz-cn", settings: settings) == GameGraphicsRequest(
-        registryKey: "HKCU\\Software\\miHoYo\\绝区零", settings: .screenOnly, level: nil, fullscreen: true))
+        registryKey: "HKCU\\Software\\miHoYo\\绝区零", settings: .zenless, level: .low, fullscreen: true, gameID: "zzz-cn"))
+    #expect(LaunchResolver.gameGraphicsRequest("petitplanet", settings: settings)?.settings == .screenOnly)
+    #expect(try resolve("zzz").preparation.gameGraphics?.dataFolder == installRoot.appendingPathComponent("ZenlessZoneZero_Data"))
     let data = try JSONEncoder().encode(settings)
     #expect(try JSONDecoder().decode(LaunchSettings.self, from: data) == settings)
 }
@@ -269,4 +271,24 @@ func windows11ProfileIsScopedAndIndependentOfPatches(game: String, backend: Runt
     #expect(try environment(.d3dmetal, refresh: nil)["D3DM_MAX_FPS"] == "60")
     #expect(try environment(.dxmt, refresh: 144)["DXMT_CONFIG"]?.contains("preferredMaxFrameRate") != true)
     #expect(try environment(.dxmt, refresh: 120)["DXMT_CONFIG"]?.contains("preferredMaxFrameRate=60") == true)
+}
+
+@Test func resolutionScaleSetsAnEvenShareOfTheDisplayOnlyInFullscreen() throws {
+    let size = DisplaySize(width: 1728, height: 1117, pixelWidth: 3456, pixelHeight: 2234)
+    func launch(_ change: (inout LaunchSettings) -> Void) throws -> ResolvedLaunch {
+        var settings = LaunchSettings.defaults(for: "zzz"); change(&settings)
+        return try LaunchResolver.resolve(recipe: #require(Recipes.recipe(for: "zzz")), settings: settings,
+            installRoot: installRoot, prefix: prefix, wineBinary: wine, proxyPort: 12345, componentRoots: roots,
+            baseEnvironment: [:], displays: ["MAIN"], displaySizes: [size])
+    }
+    #expect(try !launch { _ in }.arguments.contains("-screen-width"))
+    let scaled = try launch { $0.resolutionScale = 80 }
+    #expect(Array(scaled.arguments.suffix(7)) == ["-monitor", "1", "-screen-width", "1382", "-screen-height", "892", "-use-d3d12"])
+    #expect(scaled.preparation.gameGraphics?.resolution == GameResolution(width: 1382, height: 892))
+    #expect(try launch { $0.resolutionScale = 80; $0.retina = true }.preparation.gameGraphics?.resolution == GameResolution(width: 2764, height: 1786))
+    #expect(try launch { $0.resolutionScale = 80; $0.fullscreen = false }.preparation.gameGraphics?.resolution == nil)
+    var saved = LaunchSettings.defaults(for: "zzz"); saved.resolutionScale = 70
+    #expect(try JSONDecoder().decode(LaunchSettings.self, from: JSONEncoder().encode(saved)).resolutionScale == 70)
+    saved.resolutionScale = 75
+    #expect(throws: LauncherError.self) { try saved.validate() }
 }

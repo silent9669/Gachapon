@@ -9,18 +9,23 @@ import LauncherCore
     var automaticallyChecksForUpdates: Bool { get set }
     var automaticallyDownloadsUpdates: Bool { get set }
     var isInstallingUpdate: Bool { get }
+    /// The downloaded version that installs when Gachapon quits, or right away with `installReadyUpdate`.
+    var readyUpdateVersion: String? { get }
     func start(isBusy: @escaping @MainActor () -> Bool)
     func checkForUpdates()
+    func installReadyUpdate()
 }
 
 /// Preview and test models never create Sparkle's controller or perform checks.
 @MainActor @Observable final class InertAppUpdater: AppUpdating {
     let canCheckForUpdates = false
     let isInstallingUpdate = false
+    let readyUpdateVersion: String? = nil
     var automaticallyChecksForUpdates = false
     var automaticallyDownloadsUpdates = false
     func start(isBusy: @escaping @MainActor () -> Bool) {}
     func checkForUpdates() {}
+    func installReadyUpdate() {}
 }
 
 @MainActor extension AppModel {
@@ -37,6 +42,9 @@ import LauncherCore
         guard canCheckForUpdates else { return }
         updater.checkForUpdates()
     }
+
+    var readyUpdateVersion: String? { updater.readyUpdateVersion }
+    func installReadyUpdate() { updater.installReadyUpdate() }
 
     func canBeginGameOrRuntimeOperation(allowingCatalogID: String? = nil) -> Bool {
         guard runtimeCatalogMutationID == nil || runtimeCatalogMutationID == allowingCatalogID else { return false }
@@ -59,7 +67,7 @@ import LauncherCore
 /// Sparkle's install handler is single-use. Re-read reservations on delivery,
 /// since another operation may have started since the idle notification.
 @MainActor @Observable final class UpdateRelaunchGate {
-    private let isBusy: @MainActor () -> Bool
+    let isBusy: @MainActor () -> Bool
     @ObservationIgnored private var pendingRelaunch: (() -> Void)?
     private(set) var isInstallingUpdate = false
     init(isBusy: @escaping @MainActor () -> Bool) { self.isBusy = isBusy }

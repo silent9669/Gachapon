@@ -133,6 +133,9 @@ struct RuntimeSetupSheet: View {
         case .fullscreen(let from, let to):
             let mode = { (value: Bool?) in value.map(onOff) ?? String(localized: "Game's own") }
             return ("Fullscreen", mode(from), mode(to))
+        case .resolution(let from, let to):
+            let share = { (value: Int?) in value?.formatted(.percent) ?? String(localized: "Game's own") }
+            return ("Resolution", share(from), share(to))
         }
     }
 
