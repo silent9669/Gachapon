@@ -105,8 +105,6 @@ struct SettingsView: View {
                 if language.needsRestart {
                     LanguageRestartRow()
                 }
-            } footer: {
-                note("System follows the language order in macOS. HoYoPlay's art and events follow the interface language where HoYoPlay offers it.")
             }
             .onAppear { language.reload() }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in language.reload() }
@@ -233,7 +231,8 @@ struct SettingsView: View {
     }
 }
 
-/// Who made this app and what it is based on. The origin link is a license requirement (see NOTICE).
+/// The app, its version and its source. The origin notice NOTICE requires is in Credits.rtf, which
+/// the About Gachapon window shows.
 private struct AboutCard: View {
     private var version: String {
         "v" + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
@@ -251,10 +250,7 @@ private struct AboutCard: View {
                 .font(.callout.monospacedDigit())
                 .foregroundStyle(.secondary)
             Link(destination: Brand.sourceURL) { Label(String("silent9669/Gachapon"), systemImage: "chevron.left.forwardslash.chevron.right") }
-                .font(.callout)
-            Link(String(localized: "Based on MacGacha", comment: "License-required origin notice in About; keep the project name"), destination: Brand.originURL)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .buttonStyle(.mgSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 24)

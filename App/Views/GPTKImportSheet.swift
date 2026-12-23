@@ -55,6 +55,7 @@ struct GPTKImportSheet: View {
                 Button("Rescan") { model.rescanGPTK() }
                     .buttonStyle(.mgSecondary)
                 Link("Get Game Porting Toolkit from Apple", destination: Self.gptkPage)
+                    .buttonStyle(.mgSecondary)
             }
         case .choose(let candidates):
             List(candidates, id: \.root, selection: $selection) { candidate in

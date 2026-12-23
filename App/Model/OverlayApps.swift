@@ -12,15 +12,23 @@ struct OverlayApp: Equatable, Sendable {
 /// directly. Finds the utilities that keep one on screen, closes them and opens them again.
 @MainActor protocol OverlayControlling {
     func running() -> [OverlayApp]
+    /// Open apps with a Dock icon.
+    func regularApps() -> [OverlayApp]
     func quit(_ apps: [OverlayApp])
     func open(_ urls: [URL])
 }
 
 @MainActor struct SystemOverlays: OverlayControlling {
-    func running() -> [OverlayApp] { applications().map(\.overlay) }
+    func regularApps() -> [OverlayApp] {
+        NSWorkspace.shared.runningApplications.filter {
+            $0.activationPolicy == .regular && $0 != .current && $0.bundleIdentifier != "com.apple.finder"
+        }.compactMap(Self.overlay)
+    }
+
 
     func quit(_ apps: [OverlayApp]) {
-        for item in applications() where apps.contains(item.overlay) { item.app.terminate() }
+        // A normal quit: an app with unsaved work still asks.
+        for app in NSWorkspace.shared.runningApplications where app.bundleURL.map({ url in apps.contains { $0.url == url } }) == true { app.terminate() }
     }
 
     func open(_ urls: [URL]) {
@@ -30,7 +38,7 @@ struct OverlayApp: Equatable, Sendable {
     }
 
     /// Only background utilities outside macOS itself: an app with a Dock icon can hold unsaved work.
-    private func applications() -> [(app: NSRunningApplication, overlay: OverlayApp)] {
+    func running() -> [OverlayApp] {
         guard let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] else { return [] }
         let above = Set(windows.compactMap { window -> pid_t? in
             // Panels that stay above the menu bar also stay above a fullscreen game.
@@ -39,8 +47,12 @@ struct OverlayApp: Equatable, Sendable {
         })
         return above.sorted().compactMap { pid in
             guard pid != getpid(), let app = NSRunningApplication(processIdentifier: pid), app.activationPolicy != .regular,
-                  let url = app.bundleURL, !url.path.hasPrefix("/System/") else { return nil }
-            return (app, OverlayApp(name: app.localizedName ?? url.deletingPathExtension().lastPathComponent, url: url))
+                  app.bundleURL?.path.hasPrefix("/System/") == false else { return nil }
+            return Self.overlay(app)
         }
+    }
+
+    private static func overlay(_ app: NSRunningApplication) -> OverlayApp? {
+        app.bundleURL.map { OverlayApp(name: app.localizedName ?? $0.deletingPathExtension().lastPathComponent, url: $0) }
     }
 }

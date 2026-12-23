@@ -34,7 +34,7 @@ SOURCES = ROOT / "App"
 # Package catalogs aren't synced from code here (SwiftPM builds them), but their
 # translations are checked like the app's.
 PACKAGE_CATALOGS = sorted((ROOT / "Packages/LauncherKit/Sources").glob("*/Localizable.xcstrings"))
-TRANSLATIONS = ["zh-Hans", "zh-Hant", "ja", "ko", "ru", "uk", "de", "fr", "es", "pt", "id", "th", "vi"]
+TRANSLATIONS = ["vi"]
 # Preserve length modifiers: %@, %d, %ld and %lld are different argument types.
 FORMAT_ARGUMENT = re.compile(
     r"%%|%(?:(?P<position>[1-9]\d*)\$)?[-+ #0']*"
@@ -248,7 +248,7 @@ def self_check() -> None:
     for legal in [APPLE_LICENSE_TITLE, APPLE_LICENSE_PREFIX + "\nTerms"]:
         assert not entry_translation_problems(legal, {}, "ja", "fixture")
     assert entry_translation_problems("Read Apple's license terms", {}, "ja", "fixture")
-    assert len(TRANSLATIONS) == 13 and len(set(TRANSLATIONS)) == 13 and "en" not in TRANSLATIONS
+    assert TRANSLATIONS and len(set(TRANSLATIONS)) == len(TRANSLATIONS) and "en" not in TRANSLATIONS
     print("String format self-check passed")
 
 

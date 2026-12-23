@@ -14,15 +14,18 @@ import RuntimeManager
     }
 
     /// Measures the session that just ended, off the main actor and after the game is gone.
-    func measurePerformance(_ id: String) {
-        guard let started = performanceStarts.removeValue(forKey: id),
-            let range = GamePerformance.range(start: started.date, end: .now) else { return }
-        let graphics = sessionGraphics.removeValue(forKey: id)
+    func measurePerformance(_ id: String, end: Date) {
+        let started = performanceStarts.removeValue(forKey: id), graphics = sessionGraphics.removeValue(forKey: id)
+        guard let started, let range = GamePerformance.range(start: started.date, end: end) else { return }
         Task.detached(priority: .utility) { [weak self] in
+            // Whatever happens, the summary stops waiting.
+            var measured: PerformanceSample?
+            defer { Task { @MainActor [weak self, measured] in self?.finishMeasuring(id, measured) } }
             guard let json = await GamePerformance.measure(start: range.start, end: range.end),
                 var sample = GamePerformance.sample(from: json, game: id, backend: started.backend, directX12: started.directX12,
                     frameLimit: started.frameLimit, graphicsLevel: started.graphicsLevel, resolutionScale: started.resolutionScale, date: range.end) else { return }
             sample.graphics = graphics
+            measured = sample
             await self?.record(sample)
         }
     }

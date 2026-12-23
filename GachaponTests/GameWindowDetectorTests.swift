@@ -39,6 +39,18 @@ struct GameWindowDetectorTests {
         #expect(actions.restorations == 1)
     }
 
+    /// Marking the game ready sends `.ready` back, which cancels the poll while it waits.
+    @Test func theReadyEventDoesntCancelTheFocus() async {
+        let clock = NativeWindowClock(), actions = NativeWindowActions(), provider = NativeWindowProvider()
+        let coordinator = LaunchWindowCoordinator(detector: provider, actions: actions, clock: clock)
+        provider.visible.withLock { $0 = true }
+        await withCheckedContinuation { done in
+            actions.onFocus = { done.resume() }
+            coordinator.running(gameID: "genshin", processIDs: { [101] }, markReady: { await coordinator.ready(gameID: "genshin") })
+        }
+        #expect(actions.focused == [101] && actions.minimizations == 1)
+    }
+
     @Test func twentySecondFallbackDoesNotDeclareReady() async {
         let clock = NativeWindowClock(), actions = NativeWindowActions(), provider = NativeWindowProvider()
         let ready = Mutex(0)
@@ -112,8 +124,10 @@ final class NativeWindowProvider: GameWindowProviding, Sendable {
         continuations.forEach { $0.resume() }
     }
     func restore() { restorations += 1 }
+    var behavior: () -> (hides: Bool, returns: Bool) = { (false, true) }
     var focused: [Int32] = []
-    func focus(pid: Int32) { focused.append(pid) }
+    var onFocus: () -> Void = {}
+    func focus(pid: Int32) { focused.append(pid); onFocus() }
     func waitForMinimize() async {
         guard minimizations == 0 else { return }
         await withCheckedContinuation { waiters.append($0) }

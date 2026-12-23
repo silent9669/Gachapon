@@ -124,12 +124,13 @@ import RuntimeManager
         // Reserve before any await, and assume potentially live before spawning.
         // A post-spawn journal write may suspend before the .watch event arrives.
         launchSlotOwner = id; liveLaunchGames.insert(id)
-        launchLogURLs[id] = nil; launchFailures[id] = nil; launchNotes[id] = nil
+        launchLogURLs[id] = nil; launchFailures[id] = nil; launchNotes[id] = nil; performanceStarts[id] = nil
         knownEndedLaunchGames.remove(id); launchRecoveryConflicts.remove(id)
         launchObservationGenerations[id] = UUID()
         launchStates[id] = .starting(.preflight)
         let generation = UUID(); launchTaskGenerations[id] = generation
         let services = launchServices
+        preloadShaders(id)
         launchTasks[id] = Task { [weak self] in
             guard let self else { return }
             defer {
@@ -179,10 +180,9 @@ import RuntimeManager
             if launchStates[id] != .ready { launchStates[id] = .running }
             await captureLog(id)
             observeGameWindow(id)
+            sessionSummary = nil
+            beginPlaySession(id, settings: launchSettings(for: id))
             await playBoost.gameStarted(id)
-            let settings = launchSettings(for: id)
-            performanceStarts[id] = (Date.now, settings.backend.rawValue, usesDirectX12(id),
-                settings.unlockFPS ? settings.unlockTarget : settings.frameLimit, settings.graphicsLabel, settings.resolutionScale)
             Task {
                 await refreshInGameGraphics(id)
                 sessionGraphics[id] = inGameGraphics[id]?.now
@@ -190,7 +190,7 @@ import RuntimeManager
             // Discord detects a Discord-named helper itself as the verified game; Rich Presence would only duplicate it.
             if let family = GameDefinition.find(id)?.family, !launchSettings(for: id).discordDetection { discordPresence.started(family: family) }
         case .ready: launchStates[id] = .ready; launchWindows.ready(gameID: id)
-        case .ended: recordVerifiedEnd(id); await playBoost.gameEnded(id); discordPresence.ended(); measurePerformance(id)
+        case .ended: recordVerifiedEnd(id); await playBoost.gameEnded(id); discordPresence.ended()
         case .restored(let outcome):
             switch outcome {
             case .pending:
@@ -239,7 +239,10 @@ import RuntimeManager
             })
     }
     private func windowBecameReady(_ id: String) {
-        guard liveLaunchGames.contains(id), launchStates[id] == .running else { return }
+        guard liveLaunchGames.contains(id) else { return }
+        // The core's `.ready` event may have changed the state already.
+        playBoost.gameWindowOpened()
+        guard launchStates[id] == .running else { return }
         launchStates[id] = .ready
     }
     /// The running game's process IDs, for following its sound.

@@ -7,8 +7,6 @@ import SwiftUI
 enum Brand {
     static let appName = "Gachapon"
     static let sourceURL = URL(string: "https://github.com/silent9669/Gachapon")!
-    /// Required by the GPL section 7(b) term in NOTICE: the About screen keeps this link.
-    static let originURL = URL(string: "https://github.com/deruta74/MacGacha")!
 }
 
 extension View {

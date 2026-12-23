@@ -5,36 +5,17 @@ import Observation
 import HoYoPlayAPI
 
 enum InterfaceLanguage: String, CaseIterable, Identifiable, Sendable {
-    case en, zhHans = "zh-Hans", zhHant = "zh-Hant", ja, ko, ru, uk, de, fr, es, pt, id, th, vi
+    case en, vi
     var id: String { rawValue }
     var endonym: String {
         switch self {
         case .en: "English"
-        case .zhHans: "简体中文"
-        case .zhHant: "繁體中文"
-        case .ja: "日本語"
-        case .ko: "한국어"
-        case .ru: "Русский"
-        case .uk: "Українська"
-        case .de: "Deutsch"
-        case .fr: "Français"
-        case .es: "Español"
-        case .pt: "Português"
-        case .id: "Bahasa Indonesia" // comment: Language endonyms do not change with the interface.
-        case .th: "ไทย"
         case .vi: "Tiếng Việt" // comment: Language endonyms do not change with the interface.
         }
     }
     init?(localization: String) {
-        let language = Locale.Language(identifier: localization)
-        if language.languageCode?.identifier == "zh" {
-            let traditional = language.script?.identifier == "Hant" ||
-                (language.script == nil && ["TW", "HK", "MO"].contains(language.region?.identifier ?? ""))
-            self = traditional ? .zhHant : .zhHans
-        } else {
-            guard let code = language.languageCode?.identifier, let value = Self(rawValue: code) else { return nil }
-            self = value
-        }
+        guard let code = Locale.Language(identifier: localization).languageCode?.identifier else { return nil }
+        self.init(rawValue: code)
     }
 }
 
@@ -64,6 +45,14 @@ enum InterfaceLanguage: String, CaseIterable, Identifiable, Sendable {
     func reload() {
         let stored = defaults.persistentDomain(forName: appDomain)?["AppleLanguages"] as? [String]
         selection = stored?.first.flatMap(InterfaceLanguage.init(localization:))
+    }
+    /// Drops a saved language Gachapon no longer has. The picker shows it as System, but macOS would
+    /// keep starting the app in English and Settings would keep asking for a restart.
+    static func discardUnsupportedChoice(appDomain: String = Bundle.main.bundleIdentifier ?? "com.silent9669.gachapon", defaults: UserDefaults = .standard) {
+        guard var domain = defaults.persistentDomain(forName: appDomain), let first = (domain["AppleLanguages"] as? [String])?.first,
+              InterfaceLanguage(localization: first) == nil else { return }
+        domain.removeValue(forKey: "AppleLanguages")
+        defaults.setPersistentDomain(domain, forName: appDomain)
     }
     func select(_ language: InterfaceLanguage?) {
         var domain = defaults.persistentDomain(forName: appDomain) ?? [:]

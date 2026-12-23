@@ -60,7 +60,7 @@ private struct LayoutRegistration: GameModeRegistering { func register(_ app: UR
         let english = "The game connects to a helper on this Mac that Gachapon starts for the session."
         #expect(plist["NSLocalNetworkUsageDescription"] as? String == english)
         #expect(plist["CFBundleDevelopmentRegion"] as? String == "en")
-        let locales = ["en", "zh-Hans", "zh-Hant", "ja", "ko", "ru", "uk", "de", "fr", "es", "pt", "id", "th", "vi"]
+        let locales = ["en", "vi"]
         #expect(Set(plist["CFBundleLocalizations"] as? [String] ?? []) == Set(locales))
         let appBundle = try #require(CFBundleCreate(nil, helper.root.deletingLastPathComponent() as CFURL))
         for locale in locales {
@@ -78,8 +78,26 @@ private struct LayoutRegistration: GameModeRegistering { func register(_ app: UR
             }
         }
         try await manager.validate(helper, bundle: bundle)
-        try fs.writeAtomically(Data("corrupted".utf8), to: SafeRelativePath("\(root)/Resources/zh-Hans.lproj/InfoPlist.strings"))
+        try fs.writeAtomically(Data("corrupted".utf8), to: SafeRelativePath("\(root)/Resources/vi.lproj/InfoPlist.strings"))
         await #expect(throws: (any Error).self) { try await manager.validate(helper, bundle: bundle) }
+    }
+
+    /// Helpers built before 1.7.0 declare 14 languages.
+    @Test func aHelperWithOtherLanguagesIsRebuilt() async throws {
+        let f = try BundleFixture(), bundle = try await gameModeTestBundle(f), ids = f.bundle.components.map(\.rawValue)
+        let manager = GameModeHelper(paths: f.store.paths, icons: try FixedGameModeIcon(), registration: LayoutRegistration())
+        let helper = try await manager.prepare(bundle: bundle, game: GameDefinition.all[0], componentIDs: ids)
+        let fs = try ContainedFileSystem(root: f.store.paths.root)
+        let root = try RuntimeJSONFile.relativePath(helper.root, root: f.store.paths.root)
+        let old = try SafeRelativePath("\(root)/Resources/de.lproj/InfoPlist.strings"), info = try SafeRelativePath("\(root)/Info.plist")
+        var plist = try #require(try PropertyListSerialization.propertyList(from: fs.readFile(at: info, maxBytes: 16384), format: nil) as? [String: Any])
+        plist["CFBundleLocalizations"] = ["de", "en", "vi"]
+        try fs.writeAtomically(PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0), to: info)
+        try fs.writeAtomically(Data("old".utf8), to: old)
+        await #expect(throws: (any Error).self) { try await manager.validate(helper, bundle: bundle) }
+        let rebuilt = try await manager.prepare(bundle: bundle, game: GameDefinition.all[0], componentIDs: ids)
+        try await manager.validate(rebuilt, bundle: bundle)
+        #expect(try fs.itemType(at: old) == nil)
     }
 
     @Test func titleNamedHelpersMigrateOnlyAfterPinsDrain() async throws {

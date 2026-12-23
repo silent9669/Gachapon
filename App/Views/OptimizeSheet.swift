@@ -38,19 +38,30 @@ struct OptimizeSheet: View {
                     Text("Optimize").font(.title2.weight(.semibold))
                     Text(game.name).foregroundStyle(.secondary)
                 }
+                Spacer()
+                if advice != nil, let pace = model.currentPace(game.id) {
+                    Text("\(Int(pace.rounded())) FPS")
+                        .font(.title.weight(.bold)).monospacedDigit()
+                        .foregroundStyle(pace < GameSetupAdvisor.steadyThreshold ? .orange : .primary)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.top, 20)
             if let advice {
+                presets
+                    .padding(.horizontal, 24)
+                    .padding(.top, 16)
                 HStack(alignment: .top, spacing: 0) {
                     Form {
-                        presets
+                        changes(advice)
                         measuredSetups(advice)
                     }
                     .formStyle(.grouped)
-                    .frame(width: 330)
-                    Form { changes(advice) }
-                        .formStyle(.grouped)
+                    if model.inGameGraphics[game.id]?.now != nil {
+                        Form { inGameGraphics(advice) }
+                            .formStyle(.grouped)
+                            .frame(width: 370)
+                    }
                 }
             } else {
                 HStack(spacing: 10) {
@@ -66,6 +77,10 @@ struct OptimizeSheet: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             HStack {
+                if model.optimizeUndo(for: game.id) != nil {
+                    Button("Undo Optimize", systemImage: "arrow.uturn.backward") { model.undoOptimization(game.id); dismiss() }
+                        .buttonStyle(.mgSecondary)
+                }
                 Spacer()
                 if advice != nil && current {
                     Button("Done") { dismiss() }
@@ -102,25 +117,36 @@ struct OptimizeSheet: View {
 
     /// The presets, each with the frame rate of past sessions that ran exactly like it.
     private var presets: some View {
-        Section {
-            ForEach(OptimizePreset.allCases, id: \.self) { item in
-                let settings = model.setupAdvice(for: game.id, preset: item, mac: mac).settings
-                let (title, symbol) = Self.describe(item)
-                Button { choose(item) } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: symbol).foregroundStyle(.tint).frame(width: 20)
-                        Text(title)
-                        Spacer(minLength: 4)
-                        if let fps = model.measured(for: game.id, settings: settings)?.fps {
-                            Text("\(Int(fps.rounded())) FPS").monospacedDigit().foregroundStyle(.secondary)
+        GlassEffectContainer(spacing: 10) {
+            HStack(spacing: 10) {
+                ForEach(OptimizePreset.allCases, id: \.self) { item in
+                    let settings = model.setupAdvice(for: game.id, preset: item, mac: mac).settings
+                    let (title, symbol) = Self.describe(item)
+                    Button { choose(item) } label: {
+                        VStack(spacing: 4) {
+                            Image(systemName: symbol).font(.title2).frame(height: 28)
+                            Text(title).font(.callout.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                            Group {
+                                if let fps = model.measured(for: game.id, settings: settings)?.fps {
+                                    Text("\(Int(fps.rounded())) FPS")
+                                } else {
+                                    Text(verbatim: "–")
+                                }
+                            }
+                            .font(.caption).monospacedDigit().opacity(0.8)
                         }
-                        Image(systemName: "checkmark").foregroundStyle(.tint).opacity(item == preset ? 1 : 0)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .contentShape(.rect(cornerRadius: 18, style: .continuous))
                     }
-                    .contentShape(.rect)
+                    .buttonStyle(.plain)
+                    .foregroundStyle(item == preset ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                    .glassEffect(item == preset ? .regular.tint(.accentColor).interactive() : .regular.interactive(),
+                        in: .rect(cornerRadius: 18, style: .continuous))
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(item == preset ? [.isButton, .isSelected] : .isButton)
+                    .gamepadTarget("preset-\(item.rawValue)") { choose(item) }
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(item == preset ? .isSelected : [])
-                .gamepadTarget("preset-\(item.rawValue)") { choose(item) }
             }
         }
     }
@@ -184,6 +210,15 @@ struct OptimizeSheet: View {
                 }
             }
         }
+        if !updates.isEmpty {
+            Section("Updates") {
+                ForEach(updates) { row in LabeledContent(row.kindName, value: DependencyText.name(row)) }
+            }
+        }
+    }
+
+    /// Every entry of the game's own menu, now and at the next launch.
+    @ViewBuilder private func inGameGraphics(_ advice: GameSetupAdvice) -> some View {
         if let now = model.inGameGraphics[game.id]?.now, let next = model.graphicsDetails(for: game.id, settings: chosen(advice).settings) {
             Section("In-game graphics") {
                 ForEach(InGameGraphicsText.rows(kind).filter { now[$0.id] != nil }, id: \.id) { id, title in
@@ -197,11 +232,6 @@ struct OptimizeSheet: View {
                         Text(title)
                     }
                 }
-            }
-        }
-        if !updates.isEmpty {
-            Section("Updates") {
-                ForEach(updates) { row in LabeledContent(row.kindName, value: DependencyText.name(row)) }
             }
         }
     }

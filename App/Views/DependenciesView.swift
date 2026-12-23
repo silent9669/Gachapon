@@ -27,6 +27,7 @@ struct DependenciesView: View {
                         }
                         VStack(spacing: 16) {
                             card(.compatibility)
+                            ShaderCacheSection()
                             StorageSection()
                         }
                     }
@@ -78,11 +79,6 @@ struct DependenciesView: View {
     }
 }
 
-// MARK: - Games
-
-/// One game as an equal-width card: icon, name and status on line 1, the
-/// graphics picker across the card on line 2, and the download note under it.
-
 // MARK: - Runtime families
 
 /// One runtime family as a list row: icon, active version, state, users, action and a quiet menu;
@@ -104,10 +100,12 @@ private struct DependencyGroupRow: View {
     private var active: RuntimeRow? { group.active(selected: model.runtimeIsSelected, hasCatalog: hasCatalog) }
     private var showsVersions: Bool { group.rows.count > 1 }
 
-    /// Only bundles publish their installed folder; standalone components stay unmeasured.
-    private var bundleFolder: URL? {
+    /// Where the version in use is installed: a bundle's own folder, or Runtimes/<kind>/<version>.
+    private var folder: URL? {
         guard let active else { return nil }
-        return model.installedBundles[active.id]?.root
+        if let bundle = model.installedBundles[active.id] { return bundle.root }
+        guard case .installed = active.state, let kind = active.componentKind else { return nil }
+        return model.paths.runtimes.appendingPathComponent(kind.rawValue).appendingPathComponent(active.version)
     }
 
     var body: some View {
@@ -129,9 +127,9 @@ private struct DependencyGroupRow: View {
                 .padding(.vertical, 4)
             }
         }
-        .task(id: bundleFolder) {
+        .task(id: folder) {
             size = nil
-            if let bundleFolder { size = await FolderSize.measure(bundleFolder) }
+            if let folder { size = await FolderSize.measure(folder) }
         }
         .confirmationDialog(removalTitle, isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })) {
             Button("Remove", role: .destructive) {
@@ -182,7 +180,7 @@ private struct DependencyGroupRow: View {
                 .frame(width: 78, alignment: .trailing)
             actions
                 .frame(minWidth: 84, alignment: .trailing)
-            ActiveMenu(row: activeRowForMenu, remove: { removing = activeRowForMenu }, reveal: bundleFolder, details: { showsDetails = true })
+            ActiveMenu(row: activeRowForMenu, remove: { removing = activeRowForMenu }, reveal: folder, details: { showsDetails = true })
                 .frame(width: 24)
         }
     }
@@ -272,10 +270,10 @@ private struct DependencyGroupRow: View {
                     Button("Import…") { model.importGPTK(row.id) }
                         .buttonStyle(.mgSecondary).controlSize(.small)
                 }
-                SetUpButton(row: row, prominent: true)
+                SetUpButton(row: row)
             case .updateAvailable(_, let newer):
                 Button("Update") { model.useRuntimeVersion(newer.id) }
-                    .buttonStyle(.mgPrimary).controlSize(.small)
+                    .buttonStyle(.mgSecondary).controlSize(.small)
                     .frame(minWidth: 84)
                     .disabled(model.runtimeCatalog != nil && !model.canUseRuntimeVersion(newer.id))
                     .help(String(localized: "Use \(DependencyText.name(newer)) for every game"))
@@ -328,7 +326,15 @@ private struct DependencyDetails: View {
                 if let size { LabeledContent("Size", value: ByteSize.text(size)) }
                 let games = DependencyUsers.games(group.id, model: model)
                 if !games.isEmpty {
-                    LabeledContent("Used by", value: games.map(\.name).formatted(.list(type: .and)))
+                    Section("Used by") {
+                        ForEach(games) { game in
+                            LabeledContent(game.name) {
+                                if let backend = active.backend, let ran = model.performance(for: game.id, backend: backend, directX12: model.usesDirectX12(game.id)) {
+                                    Text("\(Int(ran.fps.rounded())) FPS").monospacedDigit()
+                                }
+                            }
+                        }
+                    }
                 }
                 let parts = model.runtimeParts(active.id)
                 if !parts.isEmpty {
@@ -597,7 +603,7 @@ private struct VersionRow: View {
                 Button("Import…") { model.importGPTK(row.id) }
                     .buttonStyle(.mgSecondary).controlSize(.small)
             }
-            SetUpButton(row: row, prominent: false)
+            SetUpButton(row: row)
         case .working(let phase, _):
             if phase != .deleting && phase != .cleaningUp {
                 Button("Cancel") { model.cancel(row.id) }
@@ -617,7 +623,6 @@ private struct VersionRow: View {
 private struct SetUpButton: View {
     @Environment(AppModel.self) private var model
     let row: RuntimeRow
-    let prominent: Bool
 
     var body: some View {
         let retry = if case .failed = row.state { true } else { false }
@@ -627,7 +632,7 @@ private struct SetUpButton: View {
         Button(title) {
             if model.runtimeCatalog != nil { model.useRuntimeVersion(row.id) } else { model.install(row.id) }
         }
-        .buttonStyle(prominent ? .mgPrimary : .mgSecondary)
+        .buttonStyle(.mgSecondary)
         .controlSize(.small)
         .frame(minWidth: 84)
         .disabled(model.runtimeCatalog != nil && !model.canUseRuntimeVersion(row.id))

@@ -28,6 +28,7 @@ struct RootView: View {
     @SceneStorage("page") private var savedPage = "home"
     @State private var page: Page = .home
     @State private var gameSheet: GameSheet?
+    @State private var optimizing: LauncherGame?
     /// On by default like HoYoPlay; Reduce Motion starts with still images instead.
     @AppStorage("animatedBackgrounds") private var animatedSetting = true
     @AppStorage("animatedBackgroundsChosen") private var animatedChosen = false
@@ -284,7 +285,8 @@ struct RootView: View {
                 RosettaSheet(game: Self.game(id))
             }
         }
-        .modifier(RuntimeFlowSheets(active: gameSheet == nil))
+        .modifier(RuntimeFlowSheets(active: gameSheet == nil && model.sessionSummary == nil && optimizing == nil))
+        .modifier(SessionSummaryFlow(active: gameSheet == nil, optimizing: $optimizing))
         .alert("Game files are missing", isPresented: Binding(get: { !model.missingGameFiles.isEmpty },
             set: { if !$0 { model.missingGameFiles = [:] } }), presenting: model.missingGameFiles.first) { entry in
             Button("Verify Files") { model.missingGameFiles = [:]; model.verifyGame(entry.key) }
@@ -414,6 +416,9 @@ struct RootView: View {
         case "voices": gameSheet = .voices(selectedID)
         case "setup": gameSheet = .setup(selectedID)
         case "rosetta": gameSheet = .rosetta(selectedID)
+        case "summary":
+            let sample = PerformanceSample(game: selectedID, backend: "d3dmetal", date: .now, seconds: 880, fps: 57.6, gpuMilliseconds: 9, low: 45.7, direct: 0.1)
+            model.sessionSummary = SessionSummary(game: selectedID, start: .now.addingTimeInterval(-4_320), end: .now, sample: sample, measuring: false)
         default: break
         }
         // Starts the debug game once startup has reattached sessions, for launch testing.
@@ -499,6 +504,24 @@ struct RootView: View {
     }
 }
 
+/// The summary of the session that just ended, and Optimize from it. It waits for an open sheet instead of replacing it.
+private struct SessionSummaryFlow: ViewModifier {
+    @Environment(AppModel.self) private var model
+    let active: Bool
+    @Binding var optimizing: LauncherGame?
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: Binding(get: { active ? model.sessionSummary : nil }, set: { if $0 == nil { model.sessionSummary = nil } })) { summary in
+                if let game = LauncherGame.all.first(where: { $0.id == summary.game }) {
+                    // The measurement arrives while the sheet is open.
+                    SessionSummarySheet(game: game, summary: model.sessionSummary ?? summary) { optimizing = game }
+                }
+            }
+            .sheet(item: $optimizing) { OptimizeSheet(game: $0) }
+    }
+}
+
 /// The consent sheet comes first; the import sheet opens only once consent is settled.
 /// SwiftUI presents one sheet per surface, so the frontmost surface owns this flow.
 struct RuntimeFlowSheets: ViewModifier {
@@ -554,7 +577,8 @@ private struct SoundHapticsDriver: ViewModifier {
             guard let id = liveGames.sorted().first,
                 !model.controllerMode.usesXInputCompatibility(for: GameDefinition.find(id)?.family) else { return }
             while !Task.isCancelled {
-                if !haptics.running {
+                // Finding the game's processes reads every process on the Mac, so only with a pad to drive.
+                if !haptics.running, SoundHaptics.hasPad {
                     for pid in await model.gameProcessIDs(id) where haptics.start(pid: pid) { break }
                 }
                 do { try await ContinuousClock().sleep(for: .seconds(3)) } catch { return }

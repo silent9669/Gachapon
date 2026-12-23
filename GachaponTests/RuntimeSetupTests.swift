@@ -392,6 +392,41 @@ import Launch
         #expect(model.setUpAfterRuntimeUpdates == ["genshin"] || model.setUpAllQueue == (model.runtimeSetupPlan(for: "genshin") == nil ? [] : ["genshin"]))
     }
 
+    @Test func undoPutsTheOldSettingsBackUntilThePlayerChangesThem() async throws {
+        let (model, _, _) = try fixture("genshin")
+        let game = try #require(model.visibleGames.first { $0.id == "genshin" })
+        let before = model.launchSettings(for: "genshin")
+        var settings = before; settings.frameLimit = 30
+        let advice = GameSetupAdvice(settings: settings, changes: [.frameLimit(from: 60, to: 30)])
+        #expect(model.optimizeUndo(for: "genshin") == nil)
+        model.applyOptimization([(game, advice)])
+        model.undoOptimization("genshin")
+        #expect(model.launchSettings(for: "genshin") == before && model.optimizeUndo(for: "genshin") == nil)
+        model.applyOptimization([(game, advice)])
+        var mine = settings; mine.frameLimit = 40
+        try model.saveLaunchSettings(mine, for: "genshin")
+        #expect(model.optimizeUndo(for: "genshin") == nil)
+        model.undoOptimization("genshin")
+        #expect(model.launchSettings(for: "genshin") == mine)
+    }
+
+    @Test func aSessionOverAMinuteShowsItsSummaryOnce() async throws {
+        let (model, _, _) = try fixture("genshin")
+        let start = Date(timeIntervalSinceReferenceDate: 0), settings = model.launchSettings(for: "genshin")
+        model.beginPlaySession("genshin", start: start, settings: settings)
+        model.finishPlaySession("genshin", end: start.addingTimeInterval(59))
+        #expect(model.sessionSummary == nil)
+        model.beginPlaySession("genshin", start: start, settings: settings)
+        // A second start event doesn't restart the clock.
+        model.beginPlaySession("genshin", start: start.addingTimeInterval(70), settings: settings)
+        model.finishPlaySession("genshin", end: start.addingTimeInterval(80))
+        let summary = try #require(model.sessionSummary)
+        #expect(summary.seconds == 80 && !summary.measuring)
+        // The verified end is reported by more than one path.
+        model.finishPlaySession("genshin", end: start.addingTimeInterval(500))
+        #expect(model.sessionSummary == summary)
+    }
+
     @Test func setUpAllCancelStopsTheQueue() async throws {
         let (model, fake, manifest) = try fixture("genshin")
         let plan = try #require(model.runtimeSetupPlan(for: "genshin"))

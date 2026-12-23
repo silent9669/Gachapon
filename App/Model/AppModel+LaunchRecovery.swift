@@ -33,6 +33,7 @@ import Launch
         case .failed, .recoveryNeeded, nil: break
         }
         launchWindows.ended(gameID: id)
+        finishPlaySession(id)
         // Keep the reservation: file recovery and final directory sync can fail.
     }
 
@@ -52,6 +53,9 @@ import Launch
         launchSlotOwner = id; liveLaunchGames.insert(id)
         launchLogURLs[id] = session.sessionLogURL
         _ = await refreshLaunchSession(id)
+        guard launchStates[id] == .running || launchStates[id] == .ready else { return }
+        beginPlaySession(id, start: session.createdAt, settings: session.settings)
+        await playBoost.gameStarted(id, resumed: true)
     }
 
     /// Nil is authoritative finalization, rather than an inferred outcome from

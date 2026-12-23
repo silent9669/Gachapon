@@ -92,11 +92,34 @@ enum GameSetupAdvisor {
         return lower.first { Double($0) <= wanted } ?? lower.last
     }
 
+    /// The in-game graphics and resolution of some settings, comparable by how much the GPU draws.
+    /// The game's own graphics count as the best picture.
+    private static func picture(_ settings: LaunchSettings) -> (level: Int, scale: Int) {
+        (settings.gameGraphics.flatMap { GameGraphicsLevel.allCases.firstIndex(of: $0) } ?? GameGraphicsLevel.allCases.count, settings.resolutionScale ?? 100)
+    }
+
+    /// Whether `other` draws more than `settings` and nothing less.
+    static func hasBetterPicture(_ other: LaunchSettings, than settings: LaunchSettings) -> Bool {
+        let a = picture(other), b = picture(settings)
+        return a != b && a.level >= b.level && a.scale >= b.scale
+    }
+
+    /// The next simpler pictures: lower graphics at this resolution, or lower resolutions once the graphics are at the bottom.
+    private static func simplerPictures(_ settings: LaunchSettings, levels: Bool) -> [LaunchSettings] {
+        if levels, settings.gameGraphics != .lowest {
+            return GameGraphicsLevel.allCases.filter { $0 < settings.gameGraphics ?? .high }.map { var next = settings; next.gameGraphics = $0; next.inGameOptions = nil; return next }
+        }
+        return LaunchSettings.resolutionScales.filter { $0 < settings.resolutionScale ?? 100 }.map { var next = settings; next.resolutionScale = $0; return next }
+    }
+
     /// `measured` holds the pace of this Mac's recent sessions per setup; `atLevel` those of the
     /// current setup at the in-game graphics level and resolution Gachapon set. `covered` means other
-    /// windows were over the game, so its sessions say little about the setup.
+    /// windows were over the game, so its sessions say little about the setup. `undo` is what the last
+    /// Optimize changed and `paceAt` the measured pace of any settings: when a simpler picture ran no
+    /// faster, the processor or loading holds the game back, and the better picture costs nothing.
     static func advise(game: String, current: LaunchSettings, mac: MacProfile, measured: [GraphicsSetup: Double],
-        atLevel: LevelStats? = nil, refreshRate: Double? = nil, goal: OptimizeGoal = .frameRate, covered: Bool = false) -> GameSetupAdvice {
+        atLevel: LevelStats? = nil, refreshRate: Double? = nil, goal: OptimizeGoal = .frameRate, covered: Bool = false,
+        undo: OptimizeUndo? = nil, paceAt: (LaunchSettings) -> Double? = { _ in nil }) -> GameSetupAdvice {
         let candidates = setups(for: game)
         let from = setup(of: current, game: game)
         var best = candidates[0], trying = false
@@ -127,12 +150,18 @@ enum GameSetupAdvisor {
             // A limit under 60 leaves the GPU room it wouldn't have at 60.
             let limit = Double(current.unlockFPS ? current.unlockTarget : max(current.frameLimit ?? 60, 60))
             if pace < steadyThreshold {
-                if levels, current.gameGraphics != .lowest {
+                if let undo, let before = undo.pace, pace < before * 1.05, setup(of: undo.previous, game: game) == from, hasBetterPicture(undo.previous, than: current) {
+                    settings.gameGraphics = undo.previous.gameGraphics; settings.inGameOptions = undo.previous.inGameOptions
+                    settings.resolutionScale = undo.previous.resolutionScale
+                } else if simplerPictures(current, levels: levels).contains(where: { paceAt($0).map { $0 < pace * 1.05 } ?? false }) {
+                    // Already tried: only an even limit helps.
+                } else if levels, current.gameGraphics != .lowest {
                     settings.gameGraphics = current.gameGraphics.map { $0.lower ?? $0 } ?? (pace < 40 ? .low : .medium); settings.inGameOptions = nil; stepped = true
                 } else if current.fullscreen != false, let scale = lowerResolution(from: current.resolutionScale ?? 100, fps: pace) {
                     settings.resolutionScale = scale; stepped = true
                 }
-            } else if let stats = atLevel, stats.fps >= 0.95 * limit, stats.gpuMilliseconds < 500 / limit {
+            } else if !best.directX12, let stats = atLevel, stats.fps >= 0.95 * limit, stats.gpuMilliseconds < 500 / limit {
+                // The DirectX 12 renderer's GPU time isn't the whole frame's (0.4 ms at 66 FPS), so it can't show room to spare.
                 if let scale = current.resolutionScale {
                     settings.resolutionScale = LaunchSettings.resolutionScales.last { $0 > scale }
                 } else if levels, let higher = current.gameGraphics?.higher {
@@ -175,9 +204,11 @@ enum GameSetupAdvisor {
     /// A preset's settings. Automatic follows the measured sessions step by step; the others are fixed
     /// targets on the graphics setup in use, or the fastest measured one.
     static func advise(_ preset: OptimizePreset, game: String, current: LaunchSettings, mac: MacProfile, measured: [GraphicsSetup: Double],
-        atLevel: LevelStats? = nil, refreshRate: Double? = nil, covered: Bool = false) -> GameSetupAdvice {
+        atLevel: LevelStats? = nil, refreshRate: Double? = nil, covered: Bool = false,
+        undo: OptimizeUndo? = nil, paceAt: (LaunchSettings) -> Double? = { _ in nil }) -> GameSetupAdvice {
         guard preset != .automatic else {
-            return advise(game: game, current: current, mac: mac, measured: measured, atLevel: atLevel, refreshRate: refreshRate, covered: covered)
+            return advise(game: game, current: current, mac: mac, measured: measured, atLevel: atLevel, refreshRate: refreshRate, covered: covered,
+                undo: undo, paceAt: paceAt)
         }
         var settings = advise(game: game, current: current, mac: mac, measured: measured, atLevel: atLevel, refreshRate: refreshRate,
             goal: .quality, covered: true).settings
