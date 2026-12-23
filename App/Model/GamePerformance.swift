@@ -25,6 +25,8 @@ struct PerformanceSample: Codable, Equatable, Sendable {
     /// The share of frames macOS showed straight from the game. Any window over the game, even an
     /// invisible one, makes macOS compose every frame instead, which costs GPU time and latency.
     var direct: Double? = nil
+    /// The game's own graphics choices when the session started (`InGameGraphics.now`).
+    var graphics: [String: Int]? = nil
 
     /// The frame rate that describes how the session felt.
     var pace: Double { min(fps, low ?? fps) }

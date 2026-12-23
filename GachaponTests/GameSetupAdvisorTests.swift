@@ -145,4 +145,25 @@ private let dxmt = GraphicsSetup(backend: .dxmt, directX12: false)
         let covered = GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [dx12: 36], covered: true)
         #expect(!covered.trying && covered.changes == [.gameGraphics(from: nil, to: .low)])
     }
+
+    @Test func presetsAreFixedTargetsThatFitEachGame() {
+        var current = LaunchSettings.defaults(for: "zzz"); current.fullscreen = true; current.frameLimit = 120; current.inGameOptions = ["10": 1]
+        func preset(_ preset: OptimizePreset, _ game: String = "zzz") -> GameSetupAdvice {
+            GameSetupAdvisor.advise(preset, game: game, current: current, mac: pro, measured: [dx12: 46, d3d: 30], refreshRate: 120)
+        }
+        let faster = preset(.frameRate)
+        #expect(faster.settings.gameGraphics == .low && faster.settings.resolutionScale == 90 && faster.settings.frameLimit == 120)
+        #expect(faster.settings.directX12 && faster.settings.inGameOptions == nil && !faster.trying)
+        #expect(faster.changes == [.customGraphics(from: ["10": 1], level: nil, to: .low), .resolution(from: nil, to: 90)])
+        var reverted = faster.settings
+        for change in faster.changes { change.revert(&reverted) }
+        #expect(reverted == current)
+        #expect(preset(.balanced).settings.gameGraphics == .medium && preset(.balanced).settings.frameLimit == 60)
+        #expect(preset(.quality).settings.gameGraphics == .high && preset(.quality).settings.frameLimit == 40)
+        #expect(preset(.battery).settings.gameGraphics == .lowest && preset(.battery).settings.frameLimit == 30)
+        // Petit Planet's own graphics can't be set, so its presets work through the resolution.
+        current = .defaults(for: "petitplanet"); current.fullscreen = true
+        #expect(preset(.frameRate, "petitplanet").settings.gameGraphics == nil && preset(.frameRate, "petitplanet").settings.resolutionScale == 80)
+        #expect(preset(.balanced, "petitplanet").changes == [.resolution(from: nil, to: 90)])
+    }
 }

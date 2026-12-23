@@ -10,8 +10,11 @@ struct GraphicsSetup: Hashable, Sendable {
     let directX12: Bool
 }
 
-/// What Optimize gives up first when a game runs slow.
-enum OptimizeGoal: String, CaseIterable, Sendable {
+/// The choices in Optimize.
+enum OptimizePreset: String, CaseIterable, Sendable { case automatic, frameRate, balanced, quality, battery }
+
+/// What the advice gives up first when a game runs slow.
+enum OptimizeGoal: Sendable {
     /// Lowers the game's graphics and resolution to hold the frame rate.
     case frameRate
     /// Keeps the picture and lowers the frame limit to one the Mac holds evenly.
@@ -26,6 +29,8 @@ struct GameSetupAdvice: Equatable {
         case retina(from: Bool, to: Bool)
         case unlock(from: Bool, to: Bool)
         case gameGraphics(from: GameGraphicsLevel?, to: GameGraphicsLevel?)
+        /// Single choices in the game's menu give way to a level.
+        case customGraphics(from: [String: Int], level: GameGraphicsLevel?, to: GameGraphicsLevel?)
         case fullscreen(from: Bool?, to: Bool?)
         case resolution(from: Int?, to: Int?)
 
@@ -37,6 +42,7 @@ struct GameSetupAdvice: Equatable {
             case .retina(let from, _): settings.retina = from
             case .unlock(let from, _): settings.unlockFPS = from
             case .gameGraphics(let from, _): settings.gameGraphics = from
+            case .customGraphics(let from, let level, _): settings.gameGraphics = level; settings.inGameOptions = from
             case .fullscreen(let from, _): settings.fullscreen = from
             case .resolution(let from, _): settings.resolutionScale = from
             }
@@ -115,7 +121,7 @@ enum GameSetupAdvisor {
         // limit under 60, and step up only with half the frame time to spare, so the level doesn't swing back and forth.
         let levels = LaunchResolver.gameGraphicsSettings(game).map { $0 != .screenOnly } ?? false
         let tuned = (levels && current.graphicsLabel != nil) || current.resolutionScale != nil
-        let pace = tuned ? atLevel?.fps : measured[best]
+        let pace = best == from ? atLevel?.fps ?? (tuned ? nil : measured[best]) : measured[best]
         var stepped = false
         if !trying, best == from, goal == .frameRate, let pace {
             // A limit under 60 leaves the GPU room it wouldn't have at 60.
@@ -146,15 +152,59 @@ enum GameSetupAdvisor {
         // Retina draws four times the pixels; only a Max or Ultra with room to spare keeps it.
         if !(mac.tier >= .max && mac.memoryGB >= 32) || steady { settings.retina = false }
 
+        return GameSetupAdvice(settings: settings, changes: changes(from: current, to: settings, game: game), trying: trying)
+    }
+
+    static func changes(from current: LaunchSettings, to settings: LaunchSettings, game: String) -> [GameSetupAdvice.Change] {
         var changes: [GameSetupAdvice.Change] = []
-        let to = setup(of: settings, game: game)
+        let from = setup(of: current, game: game), to = setup(of: settings, game: game)
         if from != to { changes.append(.graphics(from: from, to: to)) }
         if current.frameLimit != settings.frameLimit { changes.append(.frameLimit(from: current.frameLimit, to: settings.frameLimit)) }
         if current.retina != settings.retina { changes.append(.retina(from: current.retina, to: settings.retina)) }
         if current.unlockFPS != settings.unlockFPS { changes.append(.unlock(from: current.unlockFPS, to: settings.unlockFPS)) }
-        if current.gameGraphics != settings.gameGraphics { changes.append(.gameGraphics(from: current.gameGraphics, to: settings.gameGraphics)) }
+        if let options = current.inGameOptions, settings.inGameOptions == nil {
+            changes.append(.customGraphics(from: options, level: current.gameGraphics, to: settings.gameGraphics))
+        } else if current.gameGraphics != settings.gameGraphics {
+            changes.append(.gameGraphics(from: current.gameGraphics, to: settings.gameGraphics))
+        }
         if current.fullscreen != settings.fullscreen { changes.append(.fullscreen(from: current.fullscreen, to: settings.fullscreen)) }
         if current.resolutionScale != settings.resolutionScale { changes.append(.resolution(from: current.resolutionScale, to: settings.resolutionScale)) }
-        return GameSetupAdvice(settings: settings, changes: changes, trying: trying)
+        return changes
+    }
+
+    /// A preset's settings. Automatic follows the measured sessions step by step; the others are fixed
+    /// targets on the graphics setup in use, or the fastest measured one.
+    static func advise(_ preset: OptimizePreset, game: String, current: LaunchSettings, mac: MacProfile, measured: [GraphicsSetup: Double],
+        atLevel: LevelStats? = nil, refreshRate: Double? = nil, covered: Bool = false) -> GameSetupAdvice {
+        guard preset != .automatic else {
+            return advise(game: game, current: current, mac: mac, measured: measured, atLevel: atLevel, refreshRate: refreshRate, covered: covered)
+        }
+        var settings = advise(game: game, current: current, mac: mac, measured: measured, atLevel: atLevel, refreshRate: refreshRate,
+            goal: .quality, covered: true).settings
+        let levels = LaunchResolver.gameGraphicsSettings(game).map { $0 != .screenOnly } ?? false
+        let (level, scale): (GameGraphicsLevel, Int?) = switch preset {
+        case .automatic, .quality: (.high, nil)
+        case .balanced: (.medium, levels ? nil : 90)
+        case .frameRate: (.low, levels ? 90 : 80)
+        case .battery: (.lowest, 80)
+        }
+        if levels { settings.gameGraphics = level; settings.inGameOptions = nil }
+        settings.resolutionScale = settings.fullscreen == false ? nil : scale
+        switch preset {
+        case .battery:
+            settings.frameLimit = 30; settings.unlockFPS = false; settings.retina = false
+        case .balanced, .frameRate:
+            // The lower graphics haven't been measured yet, so they aim for the full frame rate.
+            settings.unlockFPS = current.unlockFPS && !mac.lowPowerMode
+            settings.frameLimit = settings.unlockFPS ? current.frameLimit
+                : mac.lowPowerMode ? 30 : preset == .frameRate ? max(current.frameLimit ?? 60, 60) : 60
+            settings.retina = false
+        case .automatic, .quality:
+            // Best picture first: a game that ran slow gets the limit it holds evenly.
+            if let pace = atLevel?.fps ?? measured[setup(of: settings, game: game)], pace < steadyThreshold, !mac.lowPowerMode {
+                settings.frameLimit = evenLimit(fps: pace, refreshRate: refreshRate); settings.unlockFPS = false; settings.retina = false
+            }
+        }
+        return GameSetupAdvice(settings: settings, changes: changes(from: current, to: settings, game: game))
     }
 }

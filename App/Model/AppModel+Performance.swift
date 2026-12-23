@@ -17,10 +17,12 @@ import RuntimeManager
     func measurePerformance(_ id: String) {
         guard let started = performanceStarts.removeValue(forKey: id),
             let range = GamePerformance.range(start: started.date, end: .now) else { return }
+        let graphics = sessionGraphics.removeValue(forKey: id)
         Task.detached(priority: .utility) { [weak self] in
             guard let json = await GamePerformance.measure(start: range.start, end: range.end),
-                let sample = GamePerformance.sample(from: json, game: id, backend: started.backend, directX12: started.directX12,
+                var sample = GamePerformance.sample(from: json, game: id, backend: started.backend, directX12: started.directX12,
                     frameLimit: started.frameLimit, graphicsLevel: started.graphicsLevel, resolutionScale: started.resolutionScale, date: range.end) else { return }
+            sample.graphics = graphics
             await self?.record(sample)
         }
     }
@@ -28,6 +30,8 @@ import RuntimeManager
     /// Keeps samples in session order: sessions measured later from their logs can be older.
     func record(_ sample: PerformanceSample) {
         // A second measurement of a session replaces the first.
+        var sample = sample
+        if sample.graphics == nil { sample.graphics = performanceSamples.last { $0.game == sample.game && abs($0.date.timeIntervalSince(sample.date)) <= 60 }?.graphics }
         let others = performanceSamples.filter { $0.game != sample.game || $0.low != nil || abs($0.date.timeIntervalSince(sample.date)) > 60 }
         performanceSamples = Array((others + [sample]).sorted { $0.date < $1.date }.suffix(Self.performanceLimit))
         if let data = try? JSONEncoder().encode(performanceSamples) { defaults?.set(data, forKey: Self.performanceKey) }
