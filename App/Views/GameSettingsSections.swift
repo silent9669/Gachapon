@@ -53,7 +53,7 @@ private struct InGameGraphicsPanel: View {
     var body: some View {
         StripPanel(title: "In-game graphics") {
             let rows = InGameGraphicsText.rows(.zenless).filter {
-                own[$0.id] != nil && (LaunchResolver.supportsUpscaler(game.id, settings: settings) || ZenlessGraphics.Entry(rawValue: $0.id)?.isUpscaler != true)
+                own[$0.id] != nil && $0.id != ZenlessGraphics.frameGeneration && (LaunchResolver.supportsUpscaler(game.id, settings: settings) || ZenlessGraphics.Entry(rawValue: $0.id)?.isUpscaler != true)
             }
             ForEach(rows, id: \.id) { id, title in
                 PanelRow(hairline: id != rows.last?.id) {
@@ -97,6 +97,7 @@ struct GameSettingsSections: View {
     var showsSetup = true
 
     @State private var showsFpsRisk = false
+    @State private var asksForEngine: GameEngine?
     @State private var showsSetupSheet = false
     @State private var customFpsTarget = false
     @State private var mac = MacProfile.current()
@@ -270,6 +271,17 @@ struct GameSettingsSections: View {
         if offersDirectX12 {
             toggleRow("DirectX 12", settings.wrappedValue.directX12 ? PerformanceEstimate.directX12Level(mac: mac) : .light,
                 isOn: settings.directX12, disabled: settings.wrappedValue.backend != .d3dmetal)
+            PanelRow {
+                Text("Engine")
+            } control: {
+                GlassPicker("Engine", selection: Binding(get: { settings.wrappedValue.engine }, set: {
+                    // The other engines go through their warning.
+                    if $0 == .rosetta { settings.engine.wrappedValue = $0 } else { asksForEngine = $0 }
+                }), options: GameEngine.allCases.map { ($0, $0 == .rosetta ? CrossArchSheet.name($0) : String(localized: "\(CrossArchSheet.name($0)) (Beta)")) })
+                .labelsHidden()
+                .fixedSize()
+                .disabled(settings.wrappedValue.backend != .d3dmetal)
+            }
         } else if offersStarRailUnlock {
             toggleRow("Unlock 120 FPS", unlockFPS.wrappedValue ? PerformanceEstimate.level(frames: settings.wrappedValue.unlockTarget, mac: mac) : .light,
                 isOn: unlockFPS)
@@ -430,6 +442,7 @@ struct GameSettingsSections: View {
         .buttonBorderShape(.capsule)
         .onAppear { customFpsTarget = model.genshinFpsTarget(for: game.id) != 120 }
         .sheet(isPresented: $showsSetupSheet) { RuntimeSetupSheet(game: game) }
+        .sheet(item: $asksForEngine) { engine in CrossArchSheet(gameName: game.name, engine: engine) { settings.engine.wrappedValue = engine } }
         .sheet(isPresented: $showsFpsRisk) {
             FpsRiskSheet(gameName: game.name) {
                 model.acknowledgeGenshinFpsRisk()

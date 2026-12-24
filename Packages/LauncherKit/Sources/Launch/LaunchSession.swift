@@ -2,6 +2,7 @@
 // Gachapon — see LICENSE and NOTICE.
 import Foundation
 import LauncherCore
+import RuntimeManager
 
 /// A launch's immutable context. Recovery uses this snapshot, never today's recipe or settings.
 public struct LaunchSession: Codable, Equatable, Sendable {
@@ -99,8 +100,10 @@ public struct LaunchSession: Codable, Equatable, Sendable {
         guard originals.isDisjoint(with: hidden) else { throw LauncherError.journalCorrupt("Overlapping hide entries") }
     }
 
-    func inspectionScope(runtimesRoot: URL) -> ProcessInspectionScope {
-        ProcessInspectionScope(executableRoots: [runtimesRoot, installRoot], processGroupIDs: processGroupIDs ?? [],
+    public func inspectionScope(runtimesRoot: URL) -> ProcessInspectionScope {
+        // CrossArch's Wine is an app of its own, outside the runtimes.
+        let app = CrossArch.runs(bundleID) ? [wineBinary.deletingLastPathComponent().deletingLastPathComponent()] : []
+        return ProcessInspectionScope(executableRoots: [runtimesRoot, installRoot] + app, processGroupIDs: processGroupIDs ?? [],
             identities: Set(processes), bootSessionUUID: bootSessionUUID, sessionStartTime: sessionStartTime)
     }
 

@@ -153,7 +153,7 @@ struct SupportView: View {
             } else {
                 Chart(Array(samples.enumerated()), id: \.offset) { index, sample in
                     BarMark(x: .value("Day", String(index)), y: .value("Frames per second", sample.fps), width: .fixed(28))
-                        .foregroundStyle(by: .value("Graphics", RuntimeSetupSheet.name(GraphicsSetup(
+                        .foregroundStyle(by: .value("Graphics", GameEngine.labeled(sample.backend).map(CrossArchSheet.name) ?? RuntimeSetupSheet.name(GraphicsSetup(
                             backend: RuntimeBackend(rawValue: sample.backend) ?? .d3dmetal, directX12: sample.directX12 ?? false))))
                         .cornerRadius(4)
                 }

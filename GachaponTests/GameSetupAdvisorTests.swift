@@ -195,6 +195,9 @@ private let dxmt = GraphicsSetup(backend: .dxmt, directX12: false)
         func preset(_ preset: OptimizePreset, _ game: String = "zzz") -> GameSetupAdvice {
             GameSetupAdvisor.advise(preset, game: game, current: current, mac: pro, measured: [dx12: 46, d3d: 30], refreshRate: 120)
         }
+        // A limit the player raised stays in every preset but Battery and a slow game's even limit.
+        #expect(GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [dx12: 75]).settings.frameLimit == 120)
+        #expect(GameSetupAdvisor.advise(.quality, game: "zzz", current: current, mac: pro, measured: [dx12: 75]).settings.frameLimit == 120)
         let faster = preset(.frameRate)
         #expect(faster.settings.gameGraphics == .low && faster.settings.resolutionScale == nil && faster.settings.frameLimit == 120)
         #expect(faster.settings.directX12 && faster.settings.inGameOptions == LaunchSettings.balancedUpscaler && !faster.trying)
@@ -210,7 +213,15 @@ private let dxmt = GraphicsSetup(backend: .dxmt, directX12: false)
         let old = GameSetupAdvisor.advise(.frameRate, game: "zzz", current: current, mac: pro, measured: [d3d: 46])
         #expect(old.settings.upscaler.isEmpty && old.settings.resolutionScale == 90)
         current.directX12 = true
-        #expect(preset(.balanced).settings.gameGraphics == .medium && preset(.balanced).settings.frameLimit == 60)
+        #expect(preset(.balanced).settings.gameGraphics == .medium && preset(.balanced).settings.frameLimit == 120)
+        #expect(preset(.balanced).settings.upscaler == LaunchSettings.qualityUpscaler && preset(.quality).settings.upscaler.isEmpty)
+        current.upscaler = LaunchSettings.balancedUpscaler
+        #expect(preset(.quality).settings.upscaler == LaunchSettings.balancedUpscaler)
+        // Frame rate aims for what the display shows.
+        current.frameLimit = 60
+        #expect(preset(.frameRate).settings.frameLimit == 120)
+        #expect(GameSetupAdvisor.advise(.frameRate, game: "zzz", current: current, mac: pro, measured: [:], refreshRate: 60).settings.frameLimit == 60)
+        #expect(GameSetupAdvisor.highestLimit(refreshRate: 144) == 60 && GameSetupAdvisor.highestLimit(refreshRate: nil) == 60)
         #expect(preset(.quality).settings.gameGraphics == .high && preset(.quality).settings.frameLimit == 40)
         #expect(preset(.battery).settings.gameGraphics == .lowest && preset(.battery).settings.frameLimit == 30)
         // Petit Planet's own graphics can't be set, so its presets work through the resolution.

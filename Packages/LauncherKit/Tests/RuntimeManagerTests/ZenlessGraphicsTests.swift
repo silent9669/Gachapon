@@ -85,6 +85,14 @@ import Testing
         #expect(ZenlessGraphics.read(dataFolder: game) == [.preset: 3, .characterAnimation: 0, .shadows: 0, .upscaler: 0, .upscalerQuality: 3])
         try apply(nil)
         #expect(try Data(contentsOf: file) == sharp)
+        // Frame generation is read, and no level or choice writes it.
+        let generated = ZenlessGraphics.encode(Data(String(decoding: text, as: UTF8.self)
+            .replacingOccurrences(of: #""110" :"#, with: ##""22006" : { "Data" : 2 }, "110" :"##).utf8))
+        try generated.write(to: file)
+        try upscale(.low)
+        #expect(ZenlessGraphics.readFrameGeneration(dataFolder: game) == 2)
+        try apply(nil)
+        #expect(try Data(contentsOf: file) == generated)
         // A file in another format is left alone.
         try Data("other".utf8).write(to: file)
         try apply(.low)

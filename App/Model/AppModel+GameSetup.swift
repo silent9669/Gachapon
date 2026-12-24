@@ -14,15 +14,18 @@ import RuntimeManager
 
     /// The sessions that show how fast a setup runs, oldest first. Older than a month they describe
     /// another version of the game, so a slow setup gets another try.
-    private func evidence(for gameID: String, setup: GraphicsSetup) -> [PerformanceSample] {
+    private func evidence(for gameID: String, setup: GraphicsSetup, engine: GameEngine = .rosetta) -> [PerformanceSample] {
         let since = Date.now.addingTimeInterval(-30 * 86_400)
         return performanceSamples.filter {
-            $0.game == gameID && $0.backend == setup.backend.rawValue && ($0.directX12 ?? false) == setup.directX12 && $0.date > since && !$0.heldLow
+            $0.game == gameID && $0.backend == engine.label ?? setup.backend.rawValue && ($0.directX12 ?? false) == setup.directX12 && $0.date > since && !$0.heldLow
         }
     }
 
-    func optimizePreset(for gameID: String) -> OptimizePreset {
-        defaults?.string(forKey: "optimizePreset.\(gameID)").flatMap(OptimizePreset.init) ?? .automatic
+    /// The preset applied last while its settings still hold, else Automatic.
+    func optimizePreset(for gameID: String, mac: MacProfile = .current()) -> OptimizePreset {
+        guard let saved = defaults?.string(forKey: "optimizePreset.\(gameID)").flatMap(OptimizePreset.init),
+              setupAdvice(for: gameID, preset: saved, mac: mac).changes.isEmpty else { return .automatic }
+        return saved
     }
 
     func setOptimizePreset(_ preset: OptimizePreset, for gameID: String) {
@@ -69,7 +72,9 @@ import RuntimeManager
         // Older samples only have the mean, which is higher than the pace of the same session.
         let paced = performanceSamples.contains { $0.game == gameID && $0.low != nil }
         for setup in GameSetupAdvisor.setups(for: gameID) {
-            let all = evidence(for: gameID, setup: setup), known = all.filter { $0.low != nil }
+            let sessions = evidence(for: gameID, setup: setup)
+            // Generated frames raise the count without the setup running any faster.
+            let rendered = sessions.filter { !$0.generatesFrames }, all = rendered.isEmpty ? sessions : rendered, known = all.filter { $0.low != nil }
             // Sessions without another app's window over the game show the setup itself.
             let direct = known.filter { ($0.direct ?? 0) >= 0.5 }
             let recent = (!direct.isEmpty ? direct : known.isEmpty ? all : known).suffix(5), free = recent.filter { !$0.capped }
@@ -79,9 +84,11 @@ import RuntimeManager
         return result
     }
 
-    /// Sessions recorded before super resolution was read compare with those that had it off.
+    /// Sessions recorded before super resolution or frame generation was read compare with those that had it off.
     nonisolated static func withoutIdleUpscaler(_ graphics: [String: Int]) -> [String: Int] {
-        graphics[ZenlessGraphics.Entry.upscaler.rawValue] ?? 0 != 0 ? graphics
+        var graphics = graphics
+        if graphics[ZenlessGraphics.frameGeneration] == 0 { graphics[ZenlessGraphics.frameGeneration] = nil }
+        return graphics[ZenlessGraphics.Entry.upscaler.rawValue] ?? 0 != 0 ? graphics
             : graphics.filter { ZenlessGraphics.Entry(rawValue: $0.key)?.isUpscaler != true }
     }
 
@@ -89,7 +96,7 @@ import RuntimeManager
     /// resolution, and every in-game graphics choice the same. Sessions recorded without their choices
     /// count by the level Gachapon set.
     func measured(for gameID: String, settings: LaunchSettings) -> GameSetupAdvisor.LevelStats? {
-        let sessions = evidence(for: gameID, setup: GameSetupAdvisor.setup(of: settings, game: gameID)).filter { $0.resolutionScale == settings.resolutionScale }
+        let sessions = evidence(for: gameID, setup: GameSetupAdvisor.setup(of: settings, game: gameID), engine: settings.engine(for: gameID)).filter { $0.resolutionScale == settings.resolutionScale }
         let details = graphicsDetails(for: gameID, settings: settings).map(Self.withoutIdleUpscaler)
         var same = details.map { details in sessions.filter { $0.graphics.map(Self.withoutIdleUpscaler) == details } } ?? []
         if same.isEmpty, settings.graphicsLabel != nil || settings.resolutionScale != nil {

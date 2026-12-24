@@ -148,11 +148,13 @@ public enum LaunchResolver {
         // relative to this folder, and leaves the icon square without it. Other Wine builds ignore the variable.
         if let crossOverRoot { environment["CX_ROOT"] = crossOverRoot.path }
 
+        let engine = settings.engine(for: recipe.game)
+        let marker = engine == .rosetta ? [] : GameDefinition.find(recipe.game).flatMap(CrossArch.browserMarker).map { [$0] } ?? []
         let dxmt = settings.backend == .dxmt, starRail = GameDefinition.find(recipe.game)?.family == .starrail
         let frameLimit = settings.frameLimit.flatMap { FrameLimitPolicy.applies(limit: $0, refreshRate: refreshRate) ? $0 : nil }
         switch settings.backend {
         case .d3dmetal:
-            environment["WINEESYNC"] = "1"
+            if engine != .rosetta { environment.merge(CrossArch.environment(engine)) { $1 } } else { environment["WINEESYNC"] = "1" }
             if let limit = frameLimit { environment["D3DM_MAX_FPS"] = String(limit) }
         case .dxmt:
             environment["WINEMSYNC"] = "1"
@@ -174,8 +176,8 @@ public enum LaunchResolver {
                 environment: environment, currentDirectory: root)
         } else { fpsInjector = nil }
         return ResolvedLaunch(executable: executable, arguments: arguments, environment: environment,
-            currentDirectory: installRoot, hidden: settings.compatibilityPatches ? recipe.hidden : [],
-            copyIfPresent: settings.compatibilityPatches ? recipe.copyIfPresent : [],
+            currentDirectory: installRoot, hidden: settings.compatibilityPatches ? recipe.hidden + marker : [],
+            copyIfPresent: settings.compatibilityPatches ? recipe.copyIfPresent + marker.map { (source: $0, toSystem32: "chrome_elf.dll") } : [],
             blockedHosts: settings.compatibilityPatches ? recipe.blockedHosts : [],
             preparation: PreparationRequest(retina: settings.retina, steamShim: steamShim,
                 dxmtExtras: dxmt ? (["winemetal.dll"] + (starRail ? ["nvngx.dll"] : [])) : [], nvidiaKeys: dxmt && starRail,

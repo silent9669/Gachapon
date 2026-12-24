@@ -2,6 +2,7 @@
 // Gachapon — see LICENSE and NOTICE.
 import Foundation
 import LauncherCore
+import RuntimeManager
 
 /// One measured play session, read from macOS's always-on Metal performance record.
 struct PerformanceSample: Codable, Equatable, Sendable {
@@ -37,6 +38,9 @@ struct PerformanceSample: Codable, Equatable, Sendable {
         let limit = Double(frameLimit ?? 60)
         return pace >= 0.9 * limit && (frameLimit != nil || pace <= 1.05 * limit)
     }
+
+    /// Whether ZZZ showed generated frames between the rendered ones.
+    var generatesFrames: Bool { graphics?[ZenlessGraphics.frameGeneration] ?? 0 != 0 }
 
     /// Held at a limit under 60: it shows the limit, not whether the setup reaches 60.
     var heldLow: Bool { capped && (frameLimit ?? 60) < 60 }

@@ -27,6 +27,12 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
     /// Single choices in ZZZ's own graphics menu (`ZenlessGraphics.Entry` to option index), on top of `gameGraphics`.
     public var inGameOptions: [String: Int]?
 
+    /// The player's choice; `engine(for:)` is what a launch uses.
+    public var engine = GameEngine.rosetta
+
+    /// CrossArch and FEX run only with D3DMetal, and only a game that offers them.
+    public func engine(for game: String) -> GameEngine { backend == .d3dmetal && CrossArch.offered(to: game) ? engine : .rosetta }
+
     /// What measured sessions record as the in-game graphics: single choices aren't one of the levels.
     public var graphicsLabel: String? { inGameOptions == nil ? gameGraphics?.rawValue : "custom" }
 
@@ -46,7 +52,7 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
             directX12: GameDefinition.find(game)?.family == .zzz, compatibilityPatches: true)
     }
 
-    private enum CodingKeys: CodingKey { case backend, retina, frameLimit, directX12, compatibilityPatches, display, unlockFPS, unlockTarget, surroundSound, metalHUD, discordDetection, gameGraphics, fullscreen, resolutionScale, inGameOptions }
+    private enum CodingKeys: CodingKey { case backend, retina, frameLimit, directX12, compatibilityPatches, display, unlockFPS, unlockTarget, surroundSound, metalHUD, discordDetection, gameGraphics, fullscreen, resolutionScale, inGameOptions, engine }
     // The store supplies the game so absent fields get that game's defaults.
     // A standalone decoder uses the shared defaults (60 FPS, DirectX 12 off).
     static let gameKey = CodingUserInfoKey(rawValue: "Gachapon.launchSettings.game")!
@@ -68,6 +74,7 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
         fullscreen = try c.decodeIfPresent(Bool.self, forKey: .fullscreen)
         resolutionScale = try c.decodeIfPresent(Int.self, forKey: .resolutionScale)
         inGameOptions = try c.decodeIfPresent([String: Int].self, forKey: .inGameOptions)
+        engine = try c.decodeIfPresent(GameEngine.self, forKey: .engine) ?? .rosetta
         try validate(for: decoder.userInfo[Self.gameKey] as? String)
     }
 
@@ -86,6 +93,7 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
         try c.encodeIfPresent(fullscreen, forKey: .fullscreen)
         try c.encodeIfPresent(resolutionScale, forKey: .resolutionScale)
         try c.encodeIfPresent(inGameOptions, forKey: .inGameOptions)
+        try c.encode(engine, forKey: .engine)
     }
 
     public func validate(for game: String? = nil) throws {

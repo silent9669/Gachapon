@@ -42,7 +42,12 @@ public struct InGameGraphics: Equatable, Sendable {
             let folder = installRoot.appendingPathComponent(game.dataDirectoryName)
             guard let now = ZenlessGraphics.read(dataFolder: folder),
                   let own = ZenlessGraphics.own(dataFolder: folder, supportRoot: supportRoot, gameID: game.id) else { return nil }
-            let keyed = { (values: [ZenlessGraphics.Entry: Int]) in Dictionary(uniqueKeysWithValues: values.map { ($0.key.rawValue, $0.value) }) }
+            let generation = ZenlessGraphics.readFrameGeneration(dataFolder: folder)
+            let keyed = { (values: [ZenlessGraphics.Entry: Int]) in
+                var result = Dictionary(uniqueKeysWithValues: values.map { ($0.key.rawValue, $0.value) })
+                result[ZenlessGraphics.frameGeneration] = generation
+                return result
+            }
             return InGameGraphics(now: keyed(now), own: keyed(own))
         case .genshin, .starRail:
             guard let prefix, let fs = try? ContainedFileSystem(root: prefix), let path = try? SafeRelativePath("user.reg"),

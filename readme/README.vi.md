@@ -19,7 +19,7 @@
 - **Cài đặt riêng cho từng game, tối ưu cho bạn.** Bấm vào poster của game để chỉnh đồ họa (D3DMetal hoặc DXMT), giới hạn khung hình, đồ họa trong game, độ phân giải và toàn màn hình. Nút Tối ưu chỉnh tất cả theo cách mỗi game thực sự chạy trên máy Mac của bạn.
 - **Xem game chạy thế nào.** Khi thoát game, Gachapon cho biết bạn đã chơi bao lâu và tốc độ khung hình đo được. Nếu Tối ưu không giúp ích, một lần bấm là hoàn tác.
 - **Mac dành chỗ cho game.** Khi game bắt đầu, Gachapon có thể đóng ứng dụng đè lên game và thoát các ứng dụng bạn chọn, rồi mở lại tất cả khi bạn thoát game.
-- **Thư viện được lo sẵn.** Wine, DXMT và D3DMetal cài ngay trong ứng dụng. Một lần bấm là cập nhật, và bạn có thể quay lại phiên bản cũ. Bộ nhớ shader của Gachapon nạp sẵn shader đã biên dịch của từng game trước khi chơi.
+- **Thư viện được lo sẵn.** Wine, DXMT và D3DMetal cài ngay trong ứng dụng. Một lần bấm là cập nhật, và bạn có thể quay lại phiên bản cũ. Bộ nhớ shader của Gachapon nạp sẵn shader đã biên dịch của từng game trước khi chơi. Zenless Zone Zero còn có thể thử CrossArch hoặc FEX (Beta) qua ứng dụng MetalSharp Wine cài riêng.
 - **Lịch sử Cầu Nguyện, Bước Nhảy và Tín hiệu.** Số lượt quay, pity và 5 sao theo từng banner, đọc từ liên kết game lưu lại.
 - **Mã quà và điểm danh.** Mã đổi thưởng mới và điểm danh hằng ngày cho từng game ngay trên Trang chủ.
 - **Hỗ trợ khi game crash.** Chẩn đoán cho biết thứ gì bị crash và xuất gói dữ liệu để đính kèm khi báo lỗi.

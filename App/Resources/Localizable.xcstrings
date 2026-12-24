@@ -325,6 +325,26 @@
         }
       }
     },
+    "%@ (Beta)" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (Beta)"
+          }
+        }
+      }
+    },
+    "%@ ran slower with CrossArch than with Rosetta when we tested it." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi chúng tôi thử, %@ chạy với CrossArch chậm hơn so với Rosetta."
+          }
+        }
+      }
+    },
     "A copy on disk is damaged. Remove it, then set it up again." : {
       "localizations" : {
         "vi" : {
@@ -1686,6 +1706,16 @@
         }
       }
     },
+    "Download…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tải xuống…"
+          }
+        }
+      }
+    },
     "DXMT" : {
       "comment" : "Graphics backend name; usually not translated",
       "localizations" : {
@@ -1703,6 +1733,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hiệu ứng"
+          }
+        }
+      }
+    },
+    "Engine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ dịch"
           }
         }
       }
@@ -1857,6 +1897,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đang hoàn tất…"
+          }
+        }
+      }
+    },
+    "Frame generation" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo khung hình"
           }
         }
       }
@@ -2386,6 +2436,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HoYoverse không trả về lịch sử. Hãy thử lại sau."
+          }
+        }
+      }
+    },
+    "HoYoverse doesn't support %@, and nobody has confirmed how its anti-cheat reacts. Your account could be banned." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoverse không hỗ trợ %@ và chưa ai xác nhận hệ thống chống gian lận sẽ phản ứng thế nào. Tài khoản của bạn có thể bị cấm."
           }
         }
       }
@@ -3231,6 +3291,16 @@
         }
       }
     },
+    "Nobody has played %@ with FEX in Gachapon yet." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa ai chơi %@ bằng FEX trong Gachapon."
+          }
+        }
+      }
+    },
     "None" : {
       "localizations" : {
         "vi" : {
@@ -4053,6 +4123,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cần Rosetta 2 để chạy game. Hãy cài đặt qua Gachapon rồi thử lại."
+          }
+        }
+      }
+    },
+    "Run %@ with %@?" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạy %1$@ bằng %2$@?"
           }
         }
       }

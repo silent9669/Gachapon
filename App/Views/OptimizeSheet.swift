@@ -95,7 +95,10 @@ struct OptimizeSheet: View {
                     // The sheet closes first so Apple's terms, when needed, can take its place.
                     Button("Apply") {
                         if closesOverlays && !overlays.isEmpty { model.playBoost.settings.closeOverlays = true }
-                        if let advice { model.applyOptimization([(game, chosen(advice))]) }
+                        if let advice {
+                            model.setOptimizePreset(preset, for: game.id)
+                            model.applyOptimization([(game, chosen(advice))])
+                        }
                         dismiss()
                     }
                     .buttonStyle(.mgPrimary)
@@ -108,13 +111,13 @@ struct OptimizeSheet: View {
         }
         .frame(width: 820, height: 600)
         .task(id: model.gameRecord(game.id)?.installPath) {
-            preset = model.optimizePreset(for: game.id)
             async let graphics: Void = model.refreshInGameGraphics(game.id)
             // A session being measured since the start counts too.
             await model.missedSessionsTask?.value
             await model.measurePlayedSessions(of: game.id) { done, total in measuring = (done, total) }
             await graphics
             if model.playBoost.settings.closeOverlays != true { overlays = model.playBoost.overlayApps() }
+            preset = model.optimizePreset(for: game.id, mac: mac)
             advice = model.setupAdvice(for: game.id, preset: preset, mac: mac)
         }
     }
@@ -157,7 +160,6 @@ struct OptimizeSheet: View {
 
     private func choose(_ item: OptimizePreset) {
         preset = item
-        model.setOptimizePreset(item, for: game.id)
         skipped = []
         advice = model.setupAdvice(for: game.id, preset: item, mac: mac)
     }

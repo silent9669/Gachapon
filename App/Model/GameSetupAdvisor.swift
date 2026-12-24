@@ -24,6 +24,8 @@ extension LaunchSettings {
     }
 
     static let balancedUpscaler = Dictionary(uniqueKeysWithValues: ZenlessGraphics.balancedUpscaler.map { ($0.key.rawValue, $0.value) })
+    /// FSR drawing 67% of each side.
+    static let qualityUpscaler = balancedUpscaler.merging([ZenlessGraphics.Entry.upscalerQuality.rawValue: 3]) { $1 }
 }
 
 /// The choices in Optimize.
@@ -86,6 +88,15 @@ enum GameSetupAdvisor {
     static func evenLimit(fps: Double?, refreshRate: Double?) -> Int {
         guard let fps, fps >= 42, let refreshRate, refreshRate > 0, FrameLimitPolicy.applies(limit: 40, refreshRate: refreshRate) else { return 30 }
         return 40
+    }
+
+    /// 60, or the higher limit the player chose.
+    static func fullLimit(_ settings: LaunchSettings) -> Int { max(settings.frameLimit ?? 60, 60) }
+
+    /// The highest limit the display shows evenly.
+    static func highestLimit(refreshRate: Double?) -> Int {
+        guard let refreshRate, refreshRate > 0 else { return 60 }
+        return LaunchSettings.frameLimits.last { $0 >= 60 && FrameLimitPolicy.applies(limit: $0, refreshRate: refreshRate) } ?? 60
     }
 
     static func setups(for game: String) -> [GraphicsSetup] {
@@ -198,7 +209,7 @@ enum GameSetupAdvisor {
         if steady {
             settings.frameLimit = mac.lowPowerMode ? 30 : evenLimit(fps: fps, refreshRate: refreshRate); settings.unlockFPS = false
         } else if !current.unlockFPS {
-            settings.frameLimit = 60
+            settings.frameLimit = fullLimit(current)
         }
         // Retina draws four times the pixels; only a Max or Ultra with room to spare keeps it.
         if !(mac.tier >= .max && mac.memoryGB >= 32) || steady { settings.retina = false }
@@ -244,8 +255,14 @@ enum GameSetupAdvisor {
         }
         if levels { settings.gameGraphics = level; settings.inGameOptions = nil }
         settings.resolutionScale = settings.fullscreen == false ? nil : scale
-        if preset == .frameRate, LaunchResolver.supportsUpscaler(game, settings: settings) {
-            settings.upscaler = LaunchSettings.balancedUpscaler; settings.resolutionScale = nil
+        if LaunchResolver.supportsUpscaler(game, settings: settings) {
+            // Super resolution lightens a picture without blurring the text; Image quality only keeps the player's own.
+            switch preset {
+            case .frameRate: settings.upscaler = LaunchSettings.balancedUpscaler; settings.resolutionScale = nil
+            case .balanced: settings.upscaler = LaunchSettings.qualityUpscaler
+            case .quality: settings.upscaler = current.upscaler
+            case .automatic, .battery: break
+            }
         }
         switch preset {
         case .battery:
@@ -254,7 +271,7 @@ enum GameSetupAdvisor {
             // The lower graphics haven't been measured yet, so they aim for the full frame rate.
             settings.unlockFPS = current.unlockFPS && !mac.lowPowerMode
             settings.frameLimit = settings.unlockFPS ? current.frameLimit
-                : mac.lowPowerMode ? 30 : preset == .frameRate ? max(current.frameLimit ?? 60, 60) : 60
+                : mac.lowPowerMode ? 30 : preset == .frameRate ? max(fullLimit(current), highestLimit(refreshRate: refreshRate)) : fullLimit(current)
             settings.retina = false
         case .automatic, .quality:
             // Best picture first: a game that ran slow gets the limit it holds evenly.
