@@ -335,6 +335,16 @@
         }
       }
     },
+    "%@ ran slower with CrossArch than with Rosetta when we tested it." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi chúng tôi thử, %@ chạy với CrossArch chậm hơn so với Rosetta."
+          }
+        }
+      }
+    },
     "A copy on disk is damaged. Remove it, then set it up again." : {
       "localizations" : {
         "vi" : {
@@ -3281,12 +3291,12 @@
         }
       }
     },
-    "Nobody has played %@ with %@ in Gachapon yet." : {
+    "Nobody has played %@ with FEX in Gachapon yet." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chưa ai chơi %1$@ bằng %2$@ trong Gachapon."
+            "value" : "Chưa ai chơi %@ bằng FEX trong Gachapon."
           }
         }
       }

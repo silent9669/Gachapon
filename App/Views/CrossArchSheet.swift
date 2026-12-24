@@ -23,7 +23,7 @@ struct CrossArchSheet: View {
             Label("Run \(gameName) with \(Self.name(engine))?", systemImage: "exclamationmark.triangle.fill")
                 .labelStyle(TintedIconLabelStyle(tint: .yellow))
                 .font(.title3.weight(.semibold))
-            Text("Nobody has played \(gameName) with \(Self.name(engine)) in Gachapon yet.")
+            Text(engine == .fex ? "Nobody has played \(gameName) with FEX in Gachapon yet." : "\(gameName) ran slower with CrossArch than with Rosetta when we tested it.")
                 .font(.callout.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
             Text("HoYoverse doesn't support \(Self.name(engine)), and nobody has confirmed how its anti-cheat reacts. Your account could be banned.")
