@@ -502,4 +502,24 @@ private struct OfflineCatalogFixture {
     #expect(await events.next() == old)
     let items = try #require(model.runtimeSetupChains["catalog-" + old]?.plan.items.map(\.id))
     #expect(items.first == old && items.contains(helper))
+    // The helper installs while the bundle switch holds the reservation. It was refused before, so
+    // the switch never finished and every version button stayed off.
+    let bundle = try #require(model.runtimeCatalog?.catalog.manifest.bundles.first { $0.id.rawValue == old })
+    let root = paths.runtimes.appendingPathComponent("bundles/" + old)
+    let digest = try #require(model.runtimeCatalog?.catalog.manifest.components.first { bundle.components.contains($0.id) }?.sha256)
+    services.state.withLock {
+        $0.bundles[old] = InstalledRuntimeBundle(id: bundle.id, root: root, wineBinary: root.appendingPathComponent("bin/wine"), digest: digest, source: .download)
+    }
+    services.emit(.phase(.completed))
+    for id in items.dropFirst() {
+        try await catalogWait { services.snapshot.installs.contains { $0.component.id.rawValue == id } }
+        let component = try #require(model.runtimeCatalog?.catalog.manifest.components.first { $0.id.rawValue == id })
+        let receipt = try InstalledComponent(kind: component.kind, version: component.version.rawValue, installedAt: .now, source: .download)
+        services.state.withLock { $0.components.append(receipt) }
+        services.emit(.phase(.completed))
+    }
+    try await catalogWait { model.runtimeCatalogMutationID == nil }
+    #expect(model.runtimeCatalog?.selections.bundles[.d3dmetal]?.id.rawValue == old)
+    #expect(model.runtimeCatalog?.selectedHelper(for: .surroundAudio)?.id.rawValue == helper)
+    #expect(model.canChangeRuntimeCatalog)
 }

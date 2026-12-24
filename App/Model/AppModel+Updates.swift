@@ -47,7 +47,11 @@ import LauncherCore
     func installReadyUpdate() { updater.installReadyUpdate() }
 
     func canBeginGameOrRuntimeOperation(allowingCatalogID: String? = nil) -> Bool {
-        guard runtimeCatalogMutationID == nil || runtimeCatalogMutationID == allowingCatalogID else { return false }
+        // A version switch installs its paired helpers too, so every item of its plan may start.
+        if let mutation = runtimeCatalogMutationID, mutation != allowingCatalogID {
+            guard let id = allowingCatalogID,
+                runtimeSetupChains["catalog-" + mutation]?.plan.items.contains(where: { $0.id == id }) == true else { return false }
+        }
         guard languageRestart == nil, !updater.isInstallingUpdate else {
             show(LauncherError.busy("Application update is installing"))
             return false
