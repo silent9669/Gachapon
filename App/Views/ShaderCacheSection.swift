@@ -42,6 +42,7 @@ struct ShaderCacheSection: View {
             .confirmationDialog(clearing.map { String(localized: "Clear shaders for \($0.name)?") } ?? "",
                 isPresented: Binding(get: { clearing != nil }, set: { if !$0 { clearing = nil } }), presenting: clearing) { game in
                 Button("Clear", role: .destructive) { Task { await clear(game) } }
+                Button("Cancel", role: .cancel) {}
             } message: { _ in
                 Text("The game compiles them again, so its next session can stutter.")
             }

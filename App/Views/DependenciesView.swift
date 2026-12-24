@@ -18,17 +18,24 @@ struct DependenciesView: View {
                 ProgressView("Checking installed dependencies…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                // One glass card per category in two columns; an open Versions list can scroll.
+                // The graphics layers with their versions, then one card per helper category.
                 ScrollView {
-                    HStack(alignment: .top, spacing: 16) {
-                        VStack(spacing: 16) {
-                            card(.runtimes)
-                            card(.extras)
+                    VStack(spacing: 16) {
+                        let layers = groups(in: .runtimes)
+                        HStack(alignment: .top, spacing: 16) {
+                            ForEach(layers.filter { $0.id.hasPrefix("bundle-") }) { GraphicsVersionsCard(group: $0) }
                         }
-                        VStack(spacing: 16) {
-                            card(.compatibility)
-                            ShaderCacheSection()
-                            StorageSection()
+                        .fixedSize(horizontal: false, vertical: true)
+                        HStack(alignment: .top, spacing: 16) {
+                            VStack(spacing: 16) {
+                                card(.runtimes, layers.filter { !$0.id.hasPrefix("bundle-") })
+                                card(.compatibility, groups(in: .compatibility))
+                                ShaderCacheSection()
+                            }
+                            VStack(spacing: 16) {
+                                card(.extras, groups(in: .extras))
+                                StorageSection()
+                            }
                         }
                     }
                     .padding(.horizontal, 20)
@@ -59,8 +66,7 @@ struct DependenciesView: View {
         }
     }
 
-    @ViewBuilder private func card(_ category: RuntimeCategory) -> some View {
-        let groups = groups(in: category)
+    @ViewBuilder private func card(_ category: RuntimeCategory, _ groups: [RuntimeVersionGroup]) -> some View {
         if !groups.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 Text(category.title).font(.headline).padding(.bottom, 6)
@@ -136,6 +142,7 @@ private struct DependencyGroupRow: View {
             Button("Remove", role: .destructive) {
                 if let removing { Task { await model.remove(removing.id) } }
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("Games that use this version won't start until you install it again.")
         }
@@ -188,35 +195,6 @@ private struct DependencyGroupRow: View {
 
     /// The menu acts on the version in use, or the only row when there is none.
     private var activeRowForMenu: RuntimeRow { active ?? group.rows[0] }
-
-    /// The games this dependency serves, side by side so removing it has no surprises.
-    private struct UsedByIcons: View {
-        @Environment(AppModel.self) private var model
-        let familyID: String
-
-        private var games: [LauncherGame] { DependencyUsers.games(familyID, model: model) }
-
-        var body: some View {
-            if !games.isEmpty {
-                // Stacked like avatars, so four games fit the fixed column.
-                HStack(spacing: games.count > 3 ? -4 : 4) {
-                    ForEach(games) { game in
-                        Group {
-                            if let icon = model.gameArt[game.id]?.icon {
-                                LocalImage(url: icon)
-                            } else {
-                                RoundedRectangle(cornerRadius: 5, style: .continuous).fill(game.tint.opacity(0.25))
-                            }
-                        }
-                        .frame(width: 18, height: 18)
-                        .clipShape(.rect(cornerRadius: 5, style: .continuous))
-                        .overlay { RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(.background, lineWidth: games.count > 3 ? 1 : 0) }
-                        .help(game.name)
-                    }
-                }
-            }
-        }
-    }
 
     @ViewBuilder private var badge: some View {
         switch status {
@@ -286,6 +264,35 @@ private struct DependencyGroupRow: View {
     }
 }
 
+/// The games this dependency serves, side by side so removing it has no surprises.
+struct UsedByIcons: View {
+    @Environment(AppModel.self) private var model
+    let familyID: String
+
+    private var games: [LauncherGame] { DependencyUsers.games(familyID, model: model) }
+
+    var body: some View {
+        if !games.isEmpty {
+            // Stacked like avatars, so four games fit the fixed column.
+            HStack(spacing: games.count > 3 ? -4 : 4) {
+                ForEach(games) { game in
+                    Group {
+                        if let icon = model.gameArt[game.id]?.icon {
+                            LocalImage(url: icon)
+                        } else {
+                            RoundedRectangle(cornerRadius: 5, style: .continuous).fill(game.tint.opacity(0.25))
+                        }
+                    }
+                    .frame(width: 18, height: 18)
+                    .clipShape(.rect(cornerRadius: 5, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(.background, lineWidth: games.count > 3 ? 1 : 0) }
+                    .help(game.name)
+                }
+            }
+        }
+    }
+}
+
 /// The games a dependency family serves.
 @MainActor enum DependencyUsers {
     static func games(_ familyID: String, model: AppModel) -> [LauncherGame] {
@@ -306,7 +313,7 @@ private struct DependencyGroupRow: View {
 
 /// Everything about one dependency in one place: the version in use, its size, the games
 /// using it and what it contains, each part with a link to its license.
-private struct DependencyDetails: View {
+struct DependencyDetails: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let group: RuntimeVersionGroup
@@ -375,7 +382,7 @@ private struct StorageSection: View {
         model.installedBundles.values.map { bundle in
             let row = model.rows.first { $0.id == bundle.id.rawValue }
             let name = row?.kindName ?? bundle.id.rawValue
-            let title = row.map { "\(name) \(DependencyText.display($0.version))" } ?? name
+            let title = row.map { "\(name) \(DependencyText.name($0))" } ?? name
             return (id: bundle.id.rawValue, name: name, title: title, size: sizes[bundle.id.rawValue] ?? 0)
         }
         .sorted { $0.title < $1.title }
@@ -436,10 +443,11 @@ private struct StorageSection: View {
         .task(id: measureKey) { await measure() }
         .confirmationDialog("Clean Up Old Versions?", isPresented: $cleaning) {
             ForEach(items) { item in
-                Button { Task { await model.remove(item.id) } } label: {
+                Button(role: .destructive) { Task { await model.remove(item.id) } } label: {
                     Text("\(item.title) · \(ByteSize.text(item.size))", comment: "Joins two parts of a status line")
                 }
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("Free \(ByteSize.text(RuntimeCleanup.totalSize(items))). The version each game uses stays.", comment: "The argument is the total freeable size")
         }
@@ -633,7 +641,7 @@ private struct SetUpButton: View {
     }
 }
 
-private struct InstallProgress: View {
+struct InstallProgress: View {
     let row: RuntimeRow
     let showsVersion: Bool
 
@@ -655,7 +663,7 @@ private struct InstallProgress: View {
     }
 }
 
-private struct StatusBadge: View {
+struct StatusBadge: View {
     let title: String
     let tint: Color
 
@@ -673,7 +681,7 @@ private struct StatusBadge: View {
 
 /// One native SF Symbol per family, theme-tinted, centered in the fixed 28 pt
 /// leading column so every row's title starts at the same x.
-private struct DependencyIcon: View {
+struct DependencyIcon: View {
     @Environment(\.appTheme) private var theme
     let familyID: String
 
@@ -719,8 +727,17 @@ private struct DependencyIcon: View {
 }
 
 enum DependencyText {
-    /// A bundle names its contents in the summary instead of a bare version.
-    static func name(_ row: RuntimeRow) -> String { display(row.summary ?? row.version) }
+    /// A graphics bundle names its layer, patch and Wine, so two versions never read alike.
+    static func name(_ row: RuntimeRow) -> String {
+        guard row.backend != nil, let build = RuntimeBuild(id: row.id) else { return display(row.summary ?? row.version) }
+        let patch = build.patch.map { String(localized: "Patch \($0)") }
+        return [build.graphics, patch, build.wineName].compactMap { $0 }.joined(separator: " · ")
+    }
+    /// The same without the Wine it runs on, for a line with little room.
+    static func shortName(_ row: RuntimeRow) -> String {
+        guard row.backend != nil, let build = RuntimeBuild(id: row.id) else { return name(row) }
+        return [build.graphics, build.patch.map { String(localized: "Patch \($0)") }].compactMap { $0 }.joined(separator: " · ")
+    }
     /// Catalog builds come from upstream MacGacha ("MacGacha Wine 11.22", "11.22-macgacha-1.2");
     /// show them under Gachapon's name. Source and license links keep the upstream origin.
     static func display(_ text: String) -> String {

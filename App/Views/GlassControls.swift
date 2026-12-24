@@ -29,7 +29,7 @@ struct GlassPicker<Value: Hashable>: View {
     }
 
     var body: some View {
-        if labels == .hidden { control } else { LabeledContent(title) { control } }
+        if labels == .hidden { control } else { GlassRow { Text(title) } control: { control } }
     }
 
     private var control: some View {
@@ -81,6 +81,21 @@ struct GlassPicker<Value: Hashable>: View {
         .animation(reduced ? nil : .smooth(duration: 0.22), value: selection)
         .accessibilityRepresentation {
             Picker(title, selection: chosen) { ForEach(options, id: \.value) { Text(verbatim: $0.name).tag($0.value) } }
+        }
+    }
+}
+
+/// A label and its control on one center line. `LabeledContent` aligns their text instead, which
+/// leaves a tall control off center in a form row.
+private struct GlassRow<Title: View, Control: View>: View {
+    @ViewBuilder let title: Title
+    @ViewBuilder let control: Control
+
+    var body: some View {
+        HStack(spacing: 12) {
+            title
+            Spacer(minLength: 0)
+            control
         }
     }
 }
@@ -177,7 +192,7 @@ private struct MGSwitch: View {
     }
 
     var body: some View {
-        if labels == .hidden { control } else { LabeledContent { control } label: { configuration.label } }
+        if labels == .hidden { control } else { GlassRow { configuration.label } control: { control } }
     }
 
     private var control: some View {

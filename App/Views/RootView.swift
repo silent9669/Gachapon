@@ -193,11 +193,13 @@ struct RootView: View {
         }
     }
 
+    private func isInstalled(_ game: LauncherGame) -> Bool { model.gameRecord(game.id)?.installed != nil }
+
     @ViewBuilder private func toolPage(_ tool: Tool) -> some View {
         switch tool {
         case .play: PlaySettingsView(images: images) { gameSheet = model.gameRecord($0) == nil ? .install($0) : .setup($0) }
         case .dependencies: DependenciesView()
-        case .support: SupportView(initial: game)
+        case .support: SupportView(initial: isInstalled(game) ? game : model.visibleGames.first(where: isInstalled) ?? game)
         case .diagnostics: DiagnosticsView()
         }
     }
@@ -220,6 +222,7 @@ struct RootView: View {
             TopBar(page: $page)
                 .padding(.bottom, 14)
         }
+        .overlay(alignment: .top) { UpdateBanner(page: $page).padding(.top, 8) }
         .environment(playTime)
         .motionAnimation(.smooth(duration: 0.25), value: page)
         // The environment has to sit outside `motionAnimation` for its lookup to see it.

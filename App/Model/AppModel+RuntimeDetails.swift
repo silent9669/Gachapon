@@ -13,8 +13,11 @@ import RuntimeManager
     }
 
     /// A recommended version counts as an update only when the current selections can take it.
+    /// A pinned version stays: it can be newer than the recommended one, so an "update" would be a downgrade.
     func runtimeOffersUpdate(_ id: String) -> Bool {
-        runtimeIsRecommended(id) && (runtimeCatalog == nil || (try? runtimeVersionTarget(id)) != nil)
+        let family = rows.first { $0.id == id }?.familyID
+        let keepsPinned = rows.contains { $0.familyID == family && $0.id != id && runtimeIsPinned($0.id) }
+        return runtimeIsRecommended(id) && !keepsPinned && (runtimeCatalog == nil || (try? runtimeVersionTarget(id)) != nil)
     }
 
     /// The newer version of every family that has one, in Dependencies order.

@@ -108,6 +108,7 @@ struct InstallSheet: View {
                 }
             }
             .formStyle(.grouped)
+            .toggleStyle(.mgSwitch)
             // Longer translations push the secondary button onto its own row instead of truncating it.
             ViewThatFits(in: .horizontal) {
                 HStack {
@@ -143,6 +144,7 @@ struct InstallSheet: View {
         .confirmationDialog("Install in parts?", isPresented: $confirmingParts) {
             Button("Install in Parts") { start(approved: true) }
                 .buttonStyle(.mgPrimary)
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("\(game.name) can't be played until the install finishes.")
         }
@@ -340,6 +342,7 @@ struct VoicePacksSheet: View {
                 }
             }
             .formStyle(.grouped)
+            .toggleStyle(.mgSwitch)
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }

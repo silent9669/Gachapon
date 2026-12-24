@@ -57,9 +57,11 @@ struct OptimizeSheet: View {
                         measuredSetups(advice)
                     }
                     .formStyle(.grouped)
+        .toggleStyle(.mgSwitch)
                     if model.inGameGraphics[game.id]?.now != nil {
                         Form { inGameGraphics(advice) }
                             .formStyle(.grouped)
+        .toggleStyle(.mgSwitch)
                             .frame(width: 370)
                     }
                 }

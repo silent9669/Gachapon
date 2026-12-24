@@ -62,6 +62,7 @@ struct TopBar: View {
                 item(.tool(.diagnostics), id: "rail-tool-stethoscope", label: Text("Diagnostics")) { symbol("stethoscope") }
                 SettingsLink { symbol("gearshape").frame(width: 58, height: 52).contentShape(.rect) }
                     .buttonStyle(.mgPlain)
+                    .accessibilityLabel("Settings")
                     .modifier(HoverName(id: "settings", label: Text("Settings"), hovered: $hovered))
             }
             .padding(6)

@@ -197,6 +197,7 @@ struct DiagnosticsView: View {
                 .fixedSize()
                 TextField("Search", text: $search)
                     .textFieldStyle(.roundedBorder)
+                    .accessibilityLabel("Search")
                     .frame(maxWidth: 260)
                 Spacer()
                 Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refreshLogs() } }
