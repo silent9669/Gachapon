@@ -65,6 +65,13 @@ public enum CrossArch {
             digest: hasher.finalize(), source: .download)
     }
 
+    /// MetalSharp Wine adds drawing options to every program that has this file beside it. ZZZ's login browser
+    /// takes no options but its own, so it quits and the game waits for it forever. From system32 the browser
+    /// still finds the file.
+    public static func browserMarker(_ game: GameDefinition) -> SafeRelativePath? {
+        try? SafeRelativePath("\(game.dataDirectoryName)/Plugins/x86_64/chrome_elf.dll")
+    }
+
     /// Runs DirectX on Apple's D3DMetal; the app's own default is Mullion.
     public static func environment(_ engine: GameEngine) -> [String: String] {
         ["METALSHARP_CROSSARCHITECTURE": engine == .crossArch ? "1" : "0", "GRAPHICS_BACKEND": "d3dmetal", "WINEMSYNC": "1"]

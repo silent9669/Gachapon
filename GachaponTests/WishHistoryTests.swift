@@ -28,6 +28,13 @@ private func query(_ url: URL) -> [String: String] {
     #expect(query(url)["gacha_type"] == "301")
 }
 
+/// HoYoverse refused keys with a plus sign: "illegal base64 data at input byte 39".
+@Test func aPlusSignInTheKeyStaysAPlusSign() throws {
+    let link = try #require(URL(string: "https://gs.hoyoverse.com/nap/event/e20230424gacha-v3/index.html?authkey=a%2Bb%2Fc%3D&game_biz=nap_global"))
+    let url = try #require(WishHistory.request(link: link, family: .zzz, region: .global, banner: "2", endID: "0"))
+    #expect(url.absoluteString.contains("authkey=a%2Bb/c%3D&") && query(url)["authkey"] == "a+b/c=")
+}
+
 @Test func signalSearchSendsTheInternalChannelWithTheRealOne() throws {
     let link = try #require(URL(string: "https://gs.hoyoverse.com/nap/event/e20230424gacha/index.html?authkey=K&game_biz=nap_cn&region=prod_gf_cn"))
     let zzz = try #require(WishHistory.request(link: link, family: .zzz, region: .mainlandChina, banner: "2", page: 3, endID: "9"))

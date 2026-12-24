@@ -129,6 +129,9 @@ enum WishHistory {
         items += [.init(name: "page", value: String(page)), .init(name: "size", value: "20"), .init(name: "end_id", value: endID)]
         var components = URLComponents(url: endpoint, resolvingAgainstBaseURL: false)
         components?.queryItems = items
+        // `URLComponents` leaves a plus sign as it is and servers read it as a space, which breaks the authkey.
+        let query = components?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        components?.percentEncodedQuery = query
         return components?.url
     }
 

@@ -3281,6 +3281,16 @@
         }
       }
     },
+    "Nobody has played %@ with %@ in Gachapon yet." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa ai chơi %1$@ bằng %2$@ trong Gachapon."
+          }
+        }
+      }
+    },
     "None" : {
       "localizations" : {
         "vi" : {
@@ -5530,26 +5540,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zenless Zone Zero"
-          }
-        }
-      }
-    },
-    "Zenless Zone Zero 3.4 froze at login with CrossArch when we tested it." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khi chúng tôi thử, Zenless Zone Zero 3.4 bị treo ở màn hình đăng nhập với CrossArch."
-          }
-        }
-      }
-    },
-    "Zenless Zone Zero hasn't been played with FEX yet." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa ai chơi thử Zenless Zone Zero với FEX."
           }
         }
       }

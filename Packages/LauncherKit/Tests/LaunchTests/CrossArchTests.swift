@@ -25,6 +25,20 @@ import Launch
         #expect(try environment("genshin") { $0.engine = .crossArch }["METALSHARP_CROSSARCHITECTURE"] == nil)
     }
 
+    /// ZZZ froze at login: its browser quit over the options MetalSharp Wine adds when chrome_elf.dll is beside it.
+    @Test func theLoginBrowsersMarkerMovesToSystem32ForTheOtherEngines() throws {
+        let recipe = try #require(Recipes.recipe(for: "zzz")), marker = "ZenlessZoneZero_Data/Plugins/x86_64/chrome_elf.dll"
+        for engine in GameEngine.allCases {
+            var settings = LaunchSettings.defaults(for: "zzz"); settings.engine = engine
+            let launch = try LaunchResolver.resolve(recipe: recipe, settings: settings, installRoot: URL(fileURLWithPath: "/Games/x"),
+                prefix: URL(fileURLWithPath: "/Prefixes/x"), wineBinary: URL(fileURLWithPath: "/wine"), proxyPort: 1,
+                componentRoots: [.steamShim: URL(fileURLWithPath: "/shim")], baseEnvironment: [:])
+            #expect(launch.hidden.contains { $0.description == marker } == (engine != .rosetta))
+            #expect(launch.copyIfPresent.contains { $0.source.description == marker && $0.toSystem32 == "chrome_elf.dll" } == (engine != .rosetta))
+            #expect(launch.hidden.count == recipe.hidden.count + (engine == .rosetta ? 0 : 1))
+        }
+    }
+
     @Test func theChoiceIsSavedAndOlderSettingsStayOnRosetta() throws {
         var settings = LaunchSettings.defaults(for: "zzz"); settings.engine = .crossArch
         #expect(try JSONDecoder().decode(LaunchSettings.self, from: JSONEncoder().encode(settings)) == settings)
