@@ -21,6 +21,11 @@ public struct LaunchRuntimeSelection: Sendable {
 
 public protocol LaunchRuntimeProviding: Sendable {
     func selection(for settings: LaunchSettings) async throws -> LaunchRuntimeSelection
+    /// The runtime for one game: the player's MetalSharp Wine when its engine needs it.
+    func selection(for settings: LaunchSettings, game: String) async throws -> LaunchRuntimeSelection
+}
+public extension LaunchRuntimeProviding {
+    func selection(for settings: LaunchSettings, game: String) async throws -> LaunchRuntimeSelection { try await selection(for: settings) }
 }
 public protocol LaunchPrefixProviding: Sendable {
     func prefixURL(game: String, bundle: InstalledRuntimeBundle) async throws -> URL
@@ -44,11 +49,21 @@ public struct LiveLaunchRuntimes: LaunchRuntimeProviding {
     private let snapshot: (@Sendable () async throws -> RuntimeCatalogSnapshot)?
     private let manager: RuntimeBundleManager
     private let store: RuntimeStore
+    private let crossArch: @Sendable () throws -> InstalledRuntimeBundle = { try CrossArch.bundle() }
     public init(manifest: RuntimeManifest, manager: RuntimeBundleManager, store: RuntimeStore) {
         self.manifest = manifest; self.paths = nil; self.snapshot = nil; self.manager = manager; self.store = store
     }
     public init(paths: AppPaths, manager: RuntimeBundleManager, store: RuntimeStore, snapshot: @escaping @Sendable () async throws -> RuntimeCatalogSnapshot) {
         self.manifest = nil; self.paths = paths; self.snapshot = snapshot; self.manager = manager; self.store = store
+    }
+    /// The helpers and their pins stay those of the selected D3DMetal bundle; only Wine changes.
+    public func selection(for settings: LaunchSettings, game: String) async throws -> LaunchRuntimeSelection {
+        let selected = try await selection(for: settings)
+        guard settings.engine(for: game) != .rosetta else { return selected }
+        let crossArch = crossArch
+        let bundle = try await BlockingIO.run { try crossArch() }
+        return LaunchRuntimeSelection(bundle: bundle, componentIDs: selected.componentIDs, componentRoots: selected.componentRoots,
+            compatibilityComponentIDs: selected.compatibilityComponentIDs)
     }
     public func selection(for settings: LaunchSettings) async throws -> LaunchRuntimeSelection {
         let current = try await snapshot?()

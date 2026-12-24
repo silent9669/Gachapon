@@ -152,7 +152,8 @@ public enum LaunchResolver {
         let frameLimit = settings.frameLimit.flatMap { FrameLimitPolicy.applies(limit: $0, refreshRate: refreshRate) ? $0 : nil }
         switch settings.backend {
         case .d3dmetal:
-            environment["WINEESYNC"] = "1"
+            let engine = settings.engine(for: recipe.game)
+            if engine != .rosetta { environment.merge(CrossArch.environment(engine)) { $1 } } else { environment["WINEESYNC"] = "1" }
             if let limit = frameLimit { environment["D3DM_MAX_FPS"] = String(limit) }
         case .dxmt:
             environment["WINEMSYNC"] = "1"

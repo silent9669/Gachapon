@@ -56,6 +56,16 @@ public enum ZenlessGraphics {
         return current.merging(saved.compactMap { key, value in Entry(rawValue: key).map { ($0, value) } }) { $1 }
     }
 
+    /// Frame generation (0 off, 1 DLSS, 2 FSR) is the player's alone: read to tell sessions apart, and
+    /// kept out of `Entry` so nothing here can write it.
+    public static let frameGeneration = "22006"
+    static func readFrameGeneration(dataFolder: URL) -> Int? {
+        guard let fs = try? ContainedFileSystem(root: dataFolder), let path = try? SafeRelativePath(path),
+              let data = try? fs.readFile(at: path, maxBytes: maximumBytes), let text = decode(data),
+              let object = try? JSONSerialization.jsonObject(with: text) as? [String: Any], let map = object["SystemSettingDataMap"] as? [String: Any] else { return nil }
+        return (map[frameGeneration] as? [String: Any])?["Data"] as? Int
+    }
+
     static func backupPath(_ gameID: String) throws -> SafeRelativePath {
         try SafeRelativePath("Games/\(SafeIdentifier(gameID))/in-game-graphics.json")
     }

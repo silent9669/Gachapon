@@ -234,7 +234,7 @@ public actor LaunchManager {
                 guard try fs.itemType(at: recipe.executable) == .regularFile else { throw LauncherError.io("Game executable is missing") }
                 return try fs.rootIdentity()
             }
-            let selection = try await runtimes.selection(for: settings)
+            let selection = try await runtimes.selection(for: settings, game: game.id)
             let bundle = selection.bundle
             let prefix = try await prefixes.prefixURL(game: game.id, bundle: bundle)
             let requiredComponents = LaunchResolver.requiredComponents(recipe: recipe, settings: settings, runtimeBundleID: selection.runtimeProfileID)
@@ -247,8 +247,10 @@ public actor LaunchManager {
             let surroundRequested = requiredComponents.contains(.surroundAudio)
             let surroundModule = surroundRequested ? selection.componentRoots[.surroundAudio].map { SurroundAudio.modulePath.resolved(against: $0) } : nil
             guard !surroundRequested || surroundModule != nil else { throw LauncherError.io("Missing surround component root") }
+            // The app runs only from its own signed folder, so it can't be mirrored into a Game Mode helper.
+            let engine = settings.engine(for: game.id)
             var helper: GameModeRuntime?
-            if globalSettings.gameModeEnabled || surroundRequested || settings.discordDetection, let gameMode {
+            if globalSettings.gameModeEnabled || surroundRequested || settings.discordDetection, engine == .rosetta, let gameMode {
                 do { helper = try await gameMode.prepare(bundle: bundle, game: game, componentIDs: ids,
                     options: GameModeOptions(gameModeEnabled: globalSettings.gameModeEnabled, surroundModule: surroundModule, runtimeProfileID: selection.runtimeProfileID,
                         discordDetection: settings.discordDetection)) }
@@ -257,7 +259,7 @@ public actor LaunchManager {
                 }
             } else {
                 event("Game Mode skipped; using normal Wine", game: game.id,
-                    metadata: ["reason": globalSettings.gameModeEnabled ? "helperUnavailable" : "disabled"])
+                    metadata: ["reason": engine != .rosetta ? engine.rawValue : globalSettings.gameModeEnabled ? "helperUnavailable" : "disabled"])
             }
             var previewChoice = try LaunchResolver.resolve(recipe: recipe, settings: settings, installRoot: installRoot, prefix: prefix,
                 wineBinary: bundle.wineBinary, proxyPort: 0, componentRoots: selection.componentRoots, baseEnvironment: baseEnvironment,
@@ -269,7 +271,7 @@ public actor LaunchManager {
                 let pin = try RuntimePin.pin(paths: paths, componentIDs: ids)
                 return (lock, pin)
             }
-            let validated = try await runtimes.selection(for: settings)
+            let validated = try await runtimes.selection(for: settings, game: game.id)
             guard validated.bundle == bundle, validated.runtimeProfileID == selection.runtimeProfileID,
                 Set(validated.componentIDs) == Set(selection.componentIDs),
                 requiredComponents.allSatisfy({ validated.componentRoots[$0] == selection.componentRoots[$0]
@@ -312,7 +314,7 @@ public actor LaunchManager {
                 let clock = clock
                 context.log = try await BlockingIO.run {
                     try SessionLog.create(paths: paths, game: game.id, header: ["recipe": game.id,
-                        "recipeVersion": String(recipe.recipeVersion), "gameBuild": gameBuild, "backend": settings.backend.rawValue,
+                        "recipeVersion": String(recipe.recipeVersion), "gameBuild": gameBuild, "backend": engine.label ?? settings.backend.rawValue,
                         "runtimeBundle": bundle.id.rawValue, "runtimeDigest": bundle.digest.hex, "componentIDs": ids.joined(separator: ","),
                         "settings": String(describing: settings)], now: Date(), timeZone: .current, maxBytes: 64 << 20,
                         ticker: ClockSessionLogTicker(clock: clock))

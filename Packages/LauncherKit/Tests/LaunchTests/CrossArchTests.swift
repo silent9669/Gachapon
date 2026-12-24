@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Gachapon — see LICENSE and NOTICE.
+import Foundation
+import Testing
+import LauncherCore
+import RuntimeManager
+import Launch
+
+@Suite struct CrossArchTests {
+    private func environment(_ game: String, _ change: (inout LaunchSettings) -> Void) throws -> [String: String] {
+        var settings = LaunchSettings.defaults(for: game); change(&settings)
+        return try LaunchResolver.resolve(recipe: #require(Recipes.recipe(for: game)), settings: settings,
+            installRoot: URL(fileURLWithPath: "/Games/x"), prefix: URL(fileURLWithPath: "/Prefixes/x"), wineBinary: URL(fileURLWithPath: "/Applications/MetalSharp-Wine.app/Contents/MacOS/wine"),
+            proxyPort: 1, componentRoots: [.steamShim: URL(fileURLWithPath: "/shim"), .jadeite: URL(fileURLWithPath: "/jadeite")], baseEnvironment: [:]).environment
+    }
+
+    @Test func onlyZenlessOnD3DMetalUsesItAndOnlyWhenAsked() throws {
+        let off = try environment("zzz") { _ in }
+        #expect(off["METALSHARP_CROSSARCHITECTURE"] == nil && off["WINEESYNC"] == "1")
+        let on = try environment("zzz") { $0.engine = .crossArch }
+        #expect(on["METALSHARP_CROSSARCHITECTURE"] == "1" && on["GRAPHICS_BACKEND"] == "d3dmetal" && on["WINEMSYNC"] == "1" && on["WINEESYNC"] == nil)
+        let fex = try environment("zzz") { $0.engine = .fex }
+        #expect(fex["METALSHARP_CROSSARCHITECTURE"] == "0" && fex["GRAPHICS_BACKEND"] == "d3dmetal")
+        #expect(try environment("zzz") { $0.engine = .crossArch; $0.backend = .dxmt }["METALSHARP_CROSSARCHITECTURE"] == nil)
+        #expect(try environment("genshin") { $0.engine = .crossArch }["METALSHARP_CROSSARCHITECTURE"] == nil)
+    }
+
+    @Test func theChoiceIsSavedAndOlderSettingsStayOnRosetta() throws {
+        var settings = LaunchSettings.defaults(for: "zzz"); settings.engine = .crossArch
+        #expect(try JSONDecoder().decode(LaunchSettings.self, from: JSONEncoder().encode(settings)) == settings)
+        let old = Data(#"{"backend":"d3dmetal","retina":false,"frameLimit":60,"directX12":true,"compatibilityPatches":true,"crossArch":true}"#.utf8)
+        #expect(try JSONDecoder().decode(LaunchSettings.self, from: old).engine == .rosetta)
+    }
+
+    @Test func theAppNeedsItsSignatureAndNamesItsVersion() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("crossarch-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        #expect(CrossArch.app(in: [folder], isTrusted: { _ in true }) == nil)
+        let contents = folder.appendingPathComponent("\(CrossArch.appName)/Contents"), code = contents.appendingPathComponent("MacOS")
+        try FileManager.default.createDirectory(at: code, withIntermediateDirectories: true)
+        for name in ["wine", "wineserver"] {
+            try Data("#!/bin/sh\n".utf8).write(to: code.appendingPathComponent(name))
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: code.appendingPathComponent(name).path)
+        }
+        try PropertyListSerialization.data(fromPropertyList: ["CFBundleShortVersionString": "17.0"], format: .xml, options: 0)
+            .write(to: contents.appendingPathComponent("Info.plist"))
+        #expect(CrossArch.app(in: [folder]) == nil)
+        #expect(throws: LauncherError.self) { try CrossArch.bundle(in: [folder]) }
+        let bundle = try CrossArch.bundle(in: [folder], isTrusted: { _ in true })
+        #expect(bundle.id.rawValue == "crossarch-metalsharp17.0" && bundle.wineBinary.path == code.appendingPathComponent("wine").path)
+    }
+}

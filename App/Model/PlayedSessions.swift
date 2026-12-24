@@ -2,6 +2,7 @@
 // Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Launch
+import RuntimeManager
 
 /// A finished play session, read back from its session log.
 struct PlayedSession: Equatable, Sendable {
@@ -37,7 +38,7 @@ enum PlayedSessions {
             let rest = settings[range.upperBound...]
             return rest.hasPrefix("nil") ? nil : Int(rest.drop { !$0.isNumber }.prefix { $0.isNumber })
         }
-        let directX12 = backend == "d3dmetal" && flag("directX12") && Recipes.recipe(for: game)?.supportsDirectX12 == true
+        let directX12 = (backend == "d3dmetal" || GameEngine.labeled(backend) != nil) && flag("directX12") && Recipes.recipe(for: game)?.supportsDirectX12 == true
         // "gameGraphics: Optional(RuntimeManager.GameGraphicsLevel.low)"
         let level = settings.range(of: #"gameGraphics: Optional\([A-Za-z.]*\.([a-z]+)\)"#, options: .regularExpression)
             .map { String(settings[$0].dropLast().split(separator: ".").last ?? "") }

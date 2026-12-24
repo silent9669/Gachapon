@@ -92,10 +92,8 @@ actor LiveLaunchServices: LaunchServices, GameOperationGuard {
         guard let session = await session(id) else { return [] }
         let recipe = Recipes.recipe(for: id)
         guard let executable = session.gameExecutable ?? (recipe?.recipeVersion == session.recipeVersion ? recipe?.executable : nil) else { return [] }
-        let roots = [paths.runtimes, session.installRoot]
+        let scope = session.inspectionScope(runtimesRoot: paths.runtimes)
         return (try? await BlockingIO.run {
-            let scope = ProcessInspectionScope(executableRoots: roots, processGroupIDs: session.processGroupIDs ?? [],
-                identities: Set(session.processes), bootSessionUUID: session.bootSessionUUID, sessionStartTime: session.sessionStartTime)
             let processes = try SystemProcessInspector().processes(environmentContains: "WINEPREFIX", value: session.prefix.path, scope: scope)
             let name = Self.basename(executable.description)
             return processes.filter {

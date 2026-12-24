@@ -325,6 +325,16 @@
         }
       }
     },
+    "%@ (Beta)" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (Beta)"
+          }
+        }
+      }
+    },
     "A copy on disk is damaged. Remove it, then set it up again." : {
       "localizations" : {
         "vi" : {
@@ -1686,6 +1696,16 @@
         }
       }
     },
+    "Download…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tải xuống…"
+          }
+        }
+      }
+    },
     "DXMT" : {
       "comment" : "Graphics backend name; usually not translated",
       "localizations" : {
@@ -1703,6 +1723,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hiệu ứng"
+          }
+        }
+      }
+    },
+    "Engine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ dịch"
           }
         }
       }
@@ -1857,6 +1887,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đang hoàn tất…"
+          }
+        }
+      }
+    },
+    "Frame generation" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo khung hình"
           }
         }
       }
@@ -2386,6 +2426,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HoYoverse không trả về lịch sử. Hãy thử lại sau."
+          }
+        }
+      }
+    },
+    "HoYoverse doesn't support %@, and nobody has confirmed how its anti-cheat reacts. Your account could be banned." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HoYoverse không hỗ trợ %@ và chưa ai xác nhận hệ thống chống gian lận sẽ phản ứng thế nào. Tài khoản của bạn có thể bị cấm."
           }
         }
       }
@@ -4057,6 +4107,16 @@
         }
       }
     },
+    "Run %@ with %@?" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạy %1$@ bằng %2$@?"
+          }
+        }
+      }
+    },
     "Runs the Windows games" : {
       "localizations" : {
         "vi" : {
@@ -5470,6 +5530,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zenless Zone Zero"
+          }
+        }
+      }
+    },
+    "Zenless Zone Zero 3.4 froze at login with CrossArch when we tested it." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi chúng tôi thử, Zenless Zone Zero 3.4 bị treo ở màn hình đăng nhập với CrossArch."
+          }
+        }
+      }
+    },
+    "Zenless Zone Zero hasn't been played with FEX yet." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa ai chơi thử Zenless Zone Zero với FEX."
           }
         }
       }

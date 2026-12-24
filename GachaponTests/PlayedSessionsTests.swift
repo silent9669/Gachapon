@@ -144,6 +144,28 @@ autopatchos.zenlesszonezero.com:443 allow
     #expect(model.measured(for: "zzz", settings: settings)?.fps == 58)
 }
 
+/// Generated frames and another engine say nothing about how fast a setup renders on Rosetta.
+@MainActor @Test func generatedFramesAndOtherEnginesStayApart() {
+    let model = AppModel.preview(), now = Date.now
+    func play(_ low: Double, _ generation: Int?, backend: String = "d3dmetal", minutesAgo: Double) {
+        var graphics = ["10": 2]; graphics["22006"] = generation
+        model.record(PerformanceSample(game: "zzz", backend: backend, date: now.addingTimeInterval(-minutesAgo * 60), seconds: 600, fps: 110, gpuMilliseconds: 10,
+            directX12: true, frameLimit: 120, low: low, direct: 1, graphics: graphics))
+    }
+    play(90, 2, minutesAgo: 90)
+    #expect(model.measuredSetups(for: "zzz")[GraphicsSetup(backend: .d3dmetal, directX12: true)] == 90)
+    play(50, nil, minutesAgo: 60)
+    play(70, 0, backend: "crossarch", minutesAgo: 30)
+    #expect(model.measuredSetups(for: "zzz")[GraphicsSetup(backend: .d3dmetal, directX12: true)] == 50)
+    var settings = LaunchSettings.defaults(for: "zzz")
+    model.inGameGraphics["zzz"] = InGameGraphics(now: ["10": 2, "22006": 2], own: ["10": 2, "22006": 2])
+    #expect(model.measured(for: "zzz", settings: settings)?.fps == 90)
+    model.inGameGraphics["zzz"] = InGameGraphics(now: ["10": 2, "22006": 0], own: ["10": 2, "22006": 0])
+    #expect(model.measured(for: "zzz", settings: settings)?.fps == 50)
+    settings.engine = .crossArch
+    #expect(model.measured(for: "zzz", settings: settings)?.fps == 70)
+}
+
 private actor Counter {
     var value = 0
     func increment() { value += 1 }

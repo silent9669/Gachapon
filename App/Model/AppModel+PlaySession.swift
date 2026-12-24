@@ -28,7 +28,7 @@ struct OptimizeUndo: Codable, Equatable {
     func beginPlaySession(_ id: String, start: Date = .now, settings: LaunchSettings) {
         // `.running` can arrive again after uncertain supervision; the session keeps its start.
         guard performanceStarts[id] == nil else { return }
-        performanceStarts[id] = (start, settings.backend.rawValue, GameSetupAdvisor.setup(of: settings, game: id).directX12,
+        performanceStarts[id] = (start, settings.engine(for: id).label ?? settings.backend.rawValue, GameSetupAdvisor.setup(of: settings, game: id).directX12,
             settings.unlockFPS ? settings.unlockTarget : settings.frameLimit, settings.graphicsLabel, settings.resolutionScale)
     }
 
