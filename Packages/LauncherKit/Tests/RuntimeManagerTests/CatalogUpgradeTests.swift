@@ -19,5 +19,5 @@ import Testing
     let upgraded = RuntimeCatalogService(baseline: baseline, store: store)
     #expect(try await upgraded.snapshot().catalog.revision == 1)
     let current = try Data(contentsOf: root.appendingPathComponent("RuntimeCatalog/runtime-catalog.json"))
-    #expect(try await upgraded.accept(metadata: current).catalog.revision == 9)
+    #expect(try await upgraded.accept(metadata: current).catalog.revision == 10)
 }
