@@ -55,7 +55,7 @@ import Launch
         _ = await refreshLaunchSession(id)
         guard launchStates[id] == .running || launchStates[id] == .ready else { return }
         beginPlaySession(id, start: session.createdAt, settings: session.settings)
-        await playBoost.gameStarted(id, resumed: true)
+        playBoost.gameStarted(id, resumed: true)
     }
 
     /// Nil is authoritative finalization, rather than an inferred outcome from

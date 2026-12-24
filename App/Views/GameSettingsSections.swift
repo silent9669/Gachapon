@@ -29,7 +29,7 @@ struct GameSettingsSheet: View {
             }
             HStack(alignment: .top, spacing: 16) {
                 GameSettingsSections(game: game).frame(width: 440)
-                if let inGame { InGameGraphicsPanel(own: inGame, settings: settings) }
+                if let inGame { InGameGraphicsPanel(game: game, own: inGame, settings: settings) }
             }
             HStack {
                 Spacer()
@@ -46,25 +46,32 @@ struct GameSettingsSheet: View {
 
 /// The game's own graphics menu, each entry adjustable. Changes apply at the next launch.
 private struct InGameGraphicsPanel: View {
+    let game: LauncherGame
     let own: [String: Int]
     @Binding var settings: LaunchSettings
 
     var body: some View {
         StripPanel(title: "In-game graphics") {
-            let rows = InGameGraphicsText.rows(.zenless).filter { own[$0.id] != nil }
+            let rows = InGameGraphicsText.rows(.zenless).filter {
+                own[$0.id] != nil && (LaunchResolver.supportsUpscaler(game.id, settings: settings) || ZenlessGraphics.Entry(rawValue: $0.id)?.isUpscaler != true)
+            }
             ForEach(rows, id: \.id) { id, title in
                 PanelRow(hairline: id != rows.last?.id) {
                     Text(title).lineLimit(1).minimumScaleFactor(0.8)
                 } control: {
-                    Picker(title, selection: selection(id)) {
-                        ForEach(0..<(ZenlessGraphics.Entry(rawValue: id)?.optionCount ?? 0), id: \.self) { Text(InGameGraphicsText.name(.zenless, id, $0)).tag($0) }
-                    }
+                    GlassPicker(title, selection: selection(id), options: options(id).map { ($0, InGameGraphicsText.name(.zenless, id, $0)) })
                     .labelsHidden()
                     .fixedSize()
                 }
             }
         }
         .buttonBorderShape(.capsule)
+    }
+
+    /// The menu's options, and the game's own choice when it's none of them.
+    private func options(_ id: String) -> [Int] {
+        let options = ZenlessGraphics.Entry(rawValue: id)?.options ?? []
+        return own[id].map { options.contains($0) ? options : options + [$0] } ?? options
     }
 
     /// What the entry will be at the next launch: the player's single choice, the level's, or the game's own.
@@ -93,6 +100,22 @@ struct GameSettingsSections: View {
     @State private var showsSetupSheet = false
     @State private var customFpsTarget = false
     @State private var mac = MacProfile.current()
+
+    private var gamesOwn: String { String(localized: "Game's own") }
+
+    private var frameLimits: [(value: Int?, name: String)] {
+        [(nil, String(localized: "Off"))] + LaunchSettings.frameLimits.map { ($0, $0.formatted()) }
+    }
+
+    private var displays: [(value: String?, name: String)] {
+        var result: [(value: String?, name: String)] = [(nil, String(localized: "Main Display"))]
+        result += model.connectedDisplays.map { ($0.id, Self.name(of: $0.name)) }
+        if let missing = missingDisplay {
+            result.append((missing.id, String(localized: "\(Self.name(of: missing.name)) (Not Connected)",
+                comment: "A chosen display that is unplugged; the argument is its name")))
+        }
+        return result
+    }
 
     private var settings: Binding<LaunchSettings> {
         Binding(
@@ -223,7 +246,7 @@ struct GameSettingsSections: View {
         } control: {
             Toggle(title, isOn: isOn)
                 .labelsHidden()
-                .toggleStyle(.switch)
+                .toggleStyle(.mgSwitch)
                 .controlSize(.small)
                 .disabled(disabled)
                 .gamepadTarget("setting-\(String(describing: title))") { if !disabled { isOn.wrappedValue.toggle() } }
@@ -275,11 +298,7 @@ struct GameSettingsSections: View {
             PanelRow {
                 Text("Graphics")
             } control: {
-                Picker("Graphics", selection: settings.backend) {
-                    Text("D3DMetal", comment: "Graphics backend name; usually not translated").tag(RuntimeBackend.d3dmetal)
-                    Text("DXMT", comment: "Graphics backend name; usually not translated").tag(RuntimeBackend.dxmt)
-                }
-                .pickerStyle(.segmented)
+                GlassPicker("Graphics", selection: settings.backend, style: .segmented, options: [(.d3dmetal, "D3DMetal"), (.dxmt, "DXMT")])
                 .labelsHidden()
                 .fixedSize()
                 .gamepadTarget("setting-graphics") {
@@ -292,22 +311,10 @@ struct GameSettingsSections: View {
                 // Six segments need ~240 pt; a menu keeps the label whole when
                 // the strip column is too narrow for the segmented control.
                 ViewThatFits(in: .horizontal) {
-                    Picker("Frame limit", selection: settings.frameLimit) {
-                        Text("Off").tag(Int?.none)
-                        ForEach(LaunchSettings.frameLimits, id: \.self) { fps in
-                            Text(fps.formatted()).tag(Int?.some(fps))
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                    GlassPicker("Frame limit", selection: settings.frameLimit, style: .segmented, options: frameLimits)
                     .labelsHidden()
                     .fixedSize()
-                    Picker("Frame limit", selection: settings.frameLimit) {
-                        Text("Off").tag(Int?.none)
-                        ForEach(LaunchSettings.frameLimits, id: \.self) { fps in
-                            Text(fps.formatted()).tag(Int?.some(fps))
-                        }
-                    }
-                    .pickerStyle(.menu)
+                    GlassPicker("Frame limit", selection: settings.frameLimit, options: frameLimits)
                     .labelsHidden()
                     .fixedSize()
                 }
@@ -321,11 +328,7 @@ struct GameSettingsSections: View {
                 PanelRow {
                     Text("Target")
                 } control: {
-                    Picker("Target", selection: genshinFpsCustom) {
-                        Text(120.formatted()).tag(false)
-                        Text("Custom").tag(true)
-                    }
-                    .pickerStyle(.segmented)
+                    GlassPicker("Target", selection: genshinFpsCustom, style: .segmented, options: [(false, 120.formatted()), (true, String(localized: "Custom"))])
                     .labelsHidden()
                     .fixedSize()
                 }
@@ -345,17 +348,7 @@ struct GameSettingsSections: View {
                 PanelRow {
                     Text("Display")
                 } control: {
-                    Picker("Display", selection: displayID) {
-                        Text("Main Display").tag(String?.none)
-                        ForEach(model.connectedDisplays, id: \.id) { display in
-                            Text(Self.name(of: display.name)).tag(String?.some(display.id))
-                        }
-                        if let missing = missingDisplay {
-                            Text("\(Self.name(of: missing.name)) (Not Connected)",
-                                comment: "A chosen display that is unplugged; the argument is its name")
-                                .tag(String?.some(missing.id))
-                        }
-                    }
+                    GlassPicker("Display", selection: displayID, options: displays)
                     .labelsHidden()
                     .fixedSize()
                 }
@@ -365,10 +358,8 @@ struct GameSettingsSections: View {
                     PanelRow {
                         cell("In-game graphics", settings.wrappedValue.gameGraphics.map { $0 == .high ? .heavy : $0 == .medium ? .moderate : .light } ?? .light)
                     } control: {
-                        Picker("In-game graphics", selection: gameGraphics) {
-                            Text("Game's own").tag(GameGraphicsLevel?.none)
-                            ForEach(GameGraphicsLevel.allCases, id: \.self) { Text(Self.name(of: $0)).tag(GameGraphicsLevel?.some($0)) }
-                        }
+                        GlassPicker("In-game graphics", selection: gameGraphics,
+                            options: [(nil, gamesOwn)] + GameGraphicsLevel.allCases.map { ($0, Self.name(of: $0)) })
                         .labelsHidden()
                         .fixedSize()
                     }
@@ -376,21 +367,16 @@ struct GameSettingsSections: View {
                 PanelRow {
                     Text("Fullscreen")
                 } control: {
-                    Picker("Fullscreen", selection: settings.fullscreen) {
-                        Text("Game's own").tag(Bool?.none)
-                        Text("On").tag(Bool?.some(true))
-                        Text("Off").tag(Bool?.some(false))
-                    }
+                    GlassPicker("Fullscreen", selection: settings.fullscreen,
+                        options: [(nil, gamesOwn), (true, String(localized: "On")), (false, String(localized: "Off"))])
                     .labelsHidden()
                     .fixedSize()
                 }
                 PanelRow {
                     Text("Resolution")
                 } control: {
-                    Picker("Resolution", selection: settings.resolutionScale) {
-                        Text("Game's own").tag(Int?.none)
-                        ForEach(LaunchSettings.resolutionScales, id: \.self) { Text($0.formatted(.percent)).tag(Int?.some($0)) }
-                    }
+                    GlassPicker("Resolution", selection: settings.resolutionScale,
+                        options: [(nil, gamesOwn)] + LaunchSettings.resolutionScales.map { ($0, $0.formatted(.percent)) })
                     .labelsHidden()
                     .fixedSize()
                     // A windowed game keeps the size of its window.
@@ -428,7 +414,7 @@ struct GameSettingsSections: View {
             } control: {
                 Toggle("Compatibility patches", isOn: settings.compatibilityPatches)
                     .labelsHidden()
-                    .toggleStyle(.switch)
+                    .toggleStyle(.mgSwitch)
                     .controlSize(.small)
                     .gamepadTarget("setting-compatibility") { settings.compatibilityPatches.wrappedValue.toggle() }
             }

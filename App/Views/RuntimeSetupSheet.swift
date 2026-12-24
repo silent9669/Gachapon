@@ -132,6 +132,10 @@ struct RuntimeSetupSheet: View {
             return ("In-game graphics", level(from), level(to))
         case .customGraphics(_, _, let to):
             return ("In-game graphics", String(localized: "Custom"), to.map(GameSettingsSections.name(of:)) ?? String(localized: "Game's own"))
+        case .upscaler(let from, let to):
+            let key = ZenlessGraphics.Entry.upscaler.rawValue
+            let name = { (values: [String: Int]) in values[key].map { InGameGraphicsText.name(.zenless, key, $0) } ?? String(localized: "Game's own") }
+            return ("Super resolution", name(from), name(to))
         case .fullscreen(let from, let to):
             let mode = { (value: Bool?) in value.map(onOff) ?? String(localized: "Game's own") }
             return ("Fullscreen", mode(from), mode(to))

@@ -2,7 +2,9 @@
 // Gachapon — see LICENSE and NOTICE.
 import Foundation
 import Launch
+import LauncherCore
 import RuntimeManager
+import Synchronization
 import Testing
 @testable import Gachapon
 
@@ -145,4 +147,62 @@ autopatchos.zenlesszonezero.com:443 allow
 private actor Counter {
     var value = 0
     func increment() { value += 1 }
+}
+
+/// `metalperftrace`: overlapping collections break each other, and the first one fails.
+private final class TraceTool: ProcessRunner {
+    let state = Mutex((running: 0, overlapped: false, collections: 0))
+    func run(_ executable: URL, arguments: [String], environment: [String: String], currentDirectory: URL?) async throws -> ProcessResult {
+        guard arguments.first == "collect", let folder = arguments.last else {
+            return ProcessResult(exitCode: 0, stdout: Data("[]".utf8), stderr: Data())
+        }
+        let first = state.withLock { state in
+            state.overlapped = state.overlapped || state.running > 0
+            state.running += 1; state.collections += 1
+            return state.collections == 1
+        }
+        await Task.yield()
+        if !first {
+            try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+            try Data().write(to: URL(fileURLWithPath: folder).appendingPathComponent("trace.atrc"))
+        }
+        state.withLock { $0.running -= 1 }
+        return ProcessResult(exitCode: first ? 1 : 0, stdout: Data(), stderr: Data())
+    }
+}
+
+@Test func measurementsWaitForEachOtherAndRetryOnce() async {
+    let tool = TraceTool(), end = Date.now
+    async let first = GamePerformance.measure(start: end.addingTimeInterval(-100), end: end, runner: tool)
+    async let second = GamePerformance.measure(start: end.addingTimeInterval(-300), end: end.addingTimeInterval(-200), runner: tool)
+    let results = await [first, second]
+    #expect(results == [Data("[]".utf8), Data("[]".utf8)])
+    #expect(tool.state.withLock { !$0.overlapped && $0.collections == 3 })
+}
+
+@MainActor @Test func nothingIsMeasuredWhileAGameRuns() async throws {
+    let model = AppModel.preview()
+    try FileManager.default.createDirectory(at: model.paths.logs, withIntermediateDirectories: true)
+    let text = header.replacingOccurrences(of: "2026-12-19T18:45:51+07:00", with: Date.now.addingTimeInterval(-3_600).formatted(.iso8601))
+    try Data((text + "\nsession ended: normal\n").utf8).write(to: model.paths.logs.appendingPathComponent("zzz-a.log"))
+    let calls = Counter()
+    model.liveLaunchGames.insert("genshin")
+    await model.measurePlayedSessions(measure: { _, _ in await calls.increment(); return nil })
+    #expect(await calls.value == 0)
+    // The session is still waiting once the game quits.
+    model.liveLaunchGames.remove("genshin")
+    await model.measurePlayedSessions(measure: { _, _ in await calls.increment(); return nil })
+    #expect(await calls.value == 1)
+}
+
+/// Optimize waits for this task, so its advice includes a session measured since the start.
+@MainActor @Test func missedSessionsAreMeasuredAtTheStart() async throws {
+    let model = AppModel.preview()
+    try FileManager.default.createDirectory(at: model.paths.logs, withIntermediateDirectories: true)
+    let text = header.replacingOccurrences(of: "2026-12-19T18:45:51+07:00", with: Date.now.addingTimeInterval(-3_600).formatted(.iso8601))
+    try Data((text + "\nsession ended: normal\n").utf8).write(to: model.paths.logs.appendingPathComponent("zzz-a.log"))
+    let json = Data(#"[{"Layers":[{"Total Session Stats":{"Time Active (sec)":100.0,"Presented Frame Stats":{"Frame Count":4500.0,"On-GPU Walltime Stats":{"Total (ms)":90000.0,"Count":4500.0}}}}]}]"#.utf8)
+    model.measureMissedSessions { _, _ in json }
+    await model.missedSessionsTask?.value
+    #expect(model.performanceSamples.map(\.game) == ["zzz"])
 }

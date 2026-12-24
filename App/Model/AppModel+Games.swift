@@ -286,6 +286,7 @@ private struct GameSnapshot: Sendable {
             }
             let failed = failure.map { $0 != .cancelled } ?? false
             self.lastGameConsumerOutcome = (token, failed || snapshot.error != nil ? .failed : completed ? .completed : .stopped)
+            if completed && !failed && snapshot.error == nil { UISound.play(.success) }
             self.releaseGame(token, activity: activity)
             // CacheDelete is advisory and potentially slow. Query only this pause,
             // after releasing the operation slot, never from the progress stream.

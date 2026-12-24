@@ -13,6 +13,7 @@ struct SettingsView: View {
     @AppStorage("animatedBackgrounds") private var animatedBackgrounds = true
     @AppStorage("animatedBackgroundsChosen") private var animatedChosen = false
     @AppStorage("reduceMotion") private var reduceMotionSetting = false
+    @AppStorage(UISound.defaultsKey) private var interfaceSounds = true
     @State private var language = InterfaceLanguageSettings()
     @AppStorage("appTheme") private var appTheme = AppTheme.system.rawValue
     @AppStorage("discordPresence") private var discordOn = true
@@ -95,13 +96,8 @@ struct SettingsView: View {
     private var general: some View {
         Form {
             Section {
-                Picker("Language", selection: Binding(get: { language.selection }, set: { language.select($0) })) {
-                    Text(InterfaceLanguageSettings.systemName).tag(InterfaceLanguage?.none)
-                    Divider()
-                    ForEach(InterfaceLanguage.allCases) { option in
-                        Text(verbatim: option.endonym).tag(Optional(option))
-                    }
-                }
+                GlassPicker("Language", selection: Binding(get: { language.selection }, set: { language.select($0) }),
+                    options: [(nil, InterfaceLanguageSettings.systemName)] + InterfaceLanguage.allCases.map { (Optional($0), $0.endonym) })
                 if language.needsRestart {
                     LanguageRestartRow()
                 }
@@ -117,6 +113,7 @@ struct SettingsView: View {
                     set: { animatedBackgrounds = $0; animatedChosen = true }
                 ))
                 Toggle("Reduce Motion", isOn: $reduceMotionSetting)
+                Toggle("Interface sounds", isOn: $interfaceSounds)
             } footer: {
                 note("Plays the game's animated art when HoYoPlay provides it. Still images use less power.")
             }
@@ -131,10 +128,8 @@ struct SettingsView: View {
     private var games: some View {
         Form {
             Section {
-                Picker("Region", selection: Binding(get: { model.region }, set: { model.region = $0 })) {
-                    Text("Global").tag(Region.global)
-                    Text("Mainland China (Beta)").tag(Region.mainlandChina)
-                }
+                GlassPicker("Region", selection: Binding(get: { model.region }, set: { model.region = $0 }),
+                    options: [(.global, String(localized: "Global")), (.mainlandChina, String(localized: "Mainland China (Beta)"))])
             } footer: {
                 note("Shows the games for this region's servers. A download or game in the other region keeps going when you switch. Mainland China is in beta: signing in hasn't been tested yet.")
             }

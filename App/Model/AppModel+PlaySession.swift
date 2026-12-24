@@ -41,7 +41,8 @@ struct OptimizeUndo: Codable, Equatable {
             sessionSummary = SessionSummary(game: id, start: start, end: end, measuring: measures)
         }
         if measures { measurePerformance(id, end: end) } else { performanceStarts[id] = nil; sessionGraphics[id] = nil }
-        Task { await playBoost.gameEnded(id) }
+        playBoost.gameEnded(id)
+        UISound.play(.finish)
     }
 
     func finishMeasuring(_ id: String, _ sample: PerformanceSample?) {

@@ -24,12 +24,8 @@ struct PlaySettingsView: View {
                         Toggle("Game Mode for games", isOn: Binding(get: { model.gameModeEnabled }, set: { model.gameModeEnabled = $0 }))
                     }
                     SettingRow("Controller", symbol: "logo.playstation") {
-                        Picker("Controller", selection: Binding(get: { model.controllerMode }, set: { model.controllerMode = $0 })) {
-                            Text(verbatim: ControllerMode.automatic.optionTitle).tag(ControllerMode.automatic)
-                            Text(verbatim: ControllerMode.playStation.optionTitle).tag(ControllerMode.playStation)
-                            Text(verbatim: ControllerMode.xbox.optionTitle).tag(ControllerMode.xbox)
-                        }
-                        .fixedSize()
+                        GlassPicker("Controller", selection: Binding(get: { model.controllerMode }, set: { model.controllerMode = $0 }),
+                            options: [ControllerMode.automatic, .playStation, .xbox].map { ($0, $0.optionTitle) })
                     }
                     SettingRow("Discord status", symbol: "bubble.left.and.text.bubble.right") {
                         Toggle("Discord status", isOn: $discordOn)
@@ -68,13 +64,14 @@ private struct PerGameCard: View {
         SettingsCard("Games", symbol: "gamecontroller.fill") {
             HStack(spacing: 12) {
                 ForEach(model.visibleGames) { game in
-                    GamePoster(game: game, art: images.image(model.gameArt[game.id]?.backgrounds.first { $0.image != nil }?.image),
+                    let url = model.gameArt[game.id]?.backgrounds.first { $0.image != nil }?.image
+                    GamePoster(game: game, art: images.image(url), focus: images.focus(url),
                         setUp: setUp, optimize: { optimizing = game }) { editing = game }
                 }
             }
             .frame(minHeight: 150, maxHeight: .infinity)
         }
-        .task(id: artURLs) { images.warm(artURLs) }
+        .task(id: artURLs) { images.warm(artURLs, portrait: true) }
         .sheet(item: $optimizing) { OptimizeSheet(game: $0) }
         #if DEBUG
         .task {
@@ -95,6 +92,8 @@ private struct GamePoster: View {
     @Environment(AppModel.self) private var model
     let game: LauncherGame
     let art: NSImage?
+    /// Where the character stands in the art, across its width.
+    let focus: Double?
     let setUp: (String) -> Void
     let optimize: () -> Void
     let edit: () -> Void
@@ -127,7 +126,7 @@ private struct GamePoster: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.mgPlain)
             .help("Game Settings")
             .gamepadTarget("play-\(game.id)", action: edit)
             GameSetupStatus(game: game, setUp: setUp, optimize: optimize)
@@ -141,7 +140,7 @@ private struct GamePoster: View {
             ZStack {
                 Color.black
                 game.tint.opacity(0.6)
-                if let art { Image(nsImage: art).resizable().aspectRatio(contentMode: .fill) }
+                if let art, let focus { PortraitArt(image: art, focus: focus) }
                 LinearGradient(colors: [.black.opacity(0.1), .black.opacity(0.8)], startPoint: .top, endPoint: .bottom)
             }
             .accessibilityHidden(true)
@@ -247,15 +246,12 @@ private struct PlayActionCards: View {
             SettingRow("Quit apps", symbol: "xmark.app") { appsMenu }
             toggle("Hide other apps", symbol: "eye.slash", isOn: $boost.settings.hideOtherApps)
             toggle("Hide Gachapon", symbol: "macwindow", isOn: option(\.hideLauncher, default: false))
-            SettingRow("Run Shortcut", symbol: "command") { shortcutPicker($boost.settings.startShortcut) }
         }
         SettingsCard("When the game quits", symbol: "stop.circle") {
             toggle("Show session summary", symbol: "chart.bar.doc.horizontal", isOn: option(\.showSummary, default: true))
             toggle("Reopen closed apps", symbol: "arrow.uturn.backward", isOn: option(\.reopenApps, default: true))
             toggle("Show Gachapon", symbol: "macwindow", isOn: option(\.showLauncher, default: true))
-            SettingRow("Run Shortcut", symbol: "command") { shortcutPicker($boost.settings.endShortcut) }
         }
-        .task { await boost.refreshShortcuts() }
         .task { apps = boost.openApps() }
     }
 
@@ -273,25 +269,13 @@ private struct PlayActionCards: View {
                 }))
             }
         } label: {
-            if picked.isEmpty { Text("None") } else { Text(picked.count, format: .number) }
+            GlassMenuLabel(text: picked.isEmpty ? String(localized: "None") : picked.count.formatted())
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.capsule)
-        .fixedSize()
+        // The menu's own checkmarks.
+        .toggleStyle(.automatic)
+        .glassMenu()
         .onHover { if $0 { apps = boost.openApps() } }
         .accessibilityLabel("Quit apps")
-    }
-
-    private func shortcutPicker(_ selection: Binding<String?>) -> some View {
-        Picker("Run Shortcut", selection: selection) {
-            Text("None").tag(String?.none)
-            ForEach(boost.availableShortcuts, id: \.self) { Text(verbatim: $0).tag(String?.some($0)) }
-            if let chosen = selection.wrappedValue, !boost.availableShortcuts.contains(chosen) {
-                Text(verbatim: chosen).tag(String?.some(chosen))
-            }
-        }
-        .frame(maxWidth: 130, alignment: .trailing)
-        .fixedSize()
     }
 }
 
@@ -331,7 +315,7 @@ private struct SettingRow<Control: View>: View {
             Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 22)
             Text(title).lineLimit(1).minimumScaleFactor(0.8).layoutPriority(1)
             Spacer(minLength: 8)
-            control.labelsHidden().toggleStyle(.switch).controlSize(.small)
+            control.labelsHidden().toggleStyle(.mgSwitch).controlSize(.small)
         }
         .frame(minHeight: 34)
     }

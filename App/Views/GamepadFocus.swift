@@ -10,28 +10,43 @@ import SwiftUI
     private(set) var focused: String?
     /// Drawn only once a controller has been used, so mouse users never see it.
     private(set) var visible = false
-    /// The launcher window: presses count only while it is key and shows no sheet.
+    /// The launcher window: presses count only while it, or its sheet, is key.
     @ObservationIgnored weak var window: NSWindow?
-    @ObservationIgnored private var frames: [String: CGRect] = [:]
+    private struct Target {
+        var frame: CGRect
+        weak var view: NSView?
+    }
+    @ObservationIgnored private var targets: [String: Target] = [:]
+    /// The front sheet, else the launcher window itself.
+    private var front: NSWindow? {
+        var front = window
+        while let sheet = front?.attachedSheet { front = sheet }
+        return front
+    }
+    /// The targets a press can reach: a sheet hides the ones under it.
+    private var frames: [String: CGRect] {
+        let front = front
+        return targets.filter { $0.value.view?.window === front }.mapValues(\.frame)
+    }
     @ObservationIgnored private var actions: [String: () -> Void] = [:]
     /// The highlight was placed automatically, so Play may still take it over.
     @ObservationIgnored private var autoFocused = false
 
     var accepts: Bool {
-        guard let window else { return false }
-        return NSApp.keyWindow === window && window.attachedSheet == nil
+        guard let front else { return false }
+        return NSApp.keyWindow === front
     }
 
-    /// In a sheet, Cross/A presses its default button and Circle/B cancels, like Return and Escape.
-    /// Returns false when no launcher sheet is frontmost.
+    /// In a sheet, Circle/B cancels like Escape, and Cross/A presses the default button like Return
+    /// until something is highlighted. Returns false when the press isn't the sheet's to handle.
     func pressInSheet(_ button: GamepadButton) -> Bool {
-        guard let sheet = window?.attachedSheet, NSApp.keyWindow === sheet else { return false }
+        guard let sheet = front, sheet !== window, NSApp.keyWindow === sheet else { return false }
         let key: (characters: String, code: UInt16)? = switch button {
-        case .confirm: ("\r", 36)
+        case .confirm where focused.map { frames[$0] == nil } ?? true: ("\r", 36)
         case .back: ("\u{1b}", 53)
         default: nil
         }
-        guard let key else { return true }
+        guard let key else { return button == .previousPage || button == .nextPage }
         for type in [NSEvent.EventType.keyDown, .keyUp] {
             guard let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                 windowNumber: sheet.windowNumber, context: nil, characters: key.characters,
@@ -41,10 +56,11 @@ import SwiftUI
         return true
     }
 
-    func register(_ id: String, frame: CGRect) {
-        frames[id] = frame
+    func register(_ id: String, frame: CGRect, view: NSView? = nil) {
+        targets[id] = Target(frame: frame, view: view ?? targets[id]?.view)
         // With a controller connected something is always highlighted, Play first when it is there.
-        if visible, focused == nil || (id == "primary" && autoFocused) {
+        let frames = frames
+        if visible, front === window, focused == nil || (id == "primary" && autoFocused) {
             focused = Self.next(from: nil, direction: .down, in: frames); autoFocused = true
         }
     }
@@ -57,7 +73,7 @@ import SwiftUI
     }
     func setAction(_ id: String, _ action: @escaping () -> Void) { actions[id] = action }
     func unregister(_ id: String) {
-        frames[id] = nil; actions[id] = nil
+        targets[id] = nil; actions[id] = nil
         if focused == id { focused = nil }
     }
     func reset() {
@@ -73,6 +89,8 @@ import SwiftUI
             return
         }
         focused = Self.next(from: current, direction: direction, in: frames) ?? current
+        // Brings a row further down a list into view.
+        if let view = targets[focused ?? current]?.view { view.scrollToVisible(view.bounds.insetBy(dx: 0, dy: -12)) }
     }
 
     /// The first press with nothing highlighted only highlights, so a stray press never acts.
@@ -114,6 +132,8 @@ import SwiftUI
 
 extension EnvironmentValues {
     @Entry var gamepadFocus: GamepadFocus? = nil
+    /// Set inside an explicit `gamepadTarget`, so the button in it doesn't register a second time.
+    @Entry var hasGamepadTarget = false
 }
 
 extension View {
@@ -125,7 +145,19 @@ extension View {
 
     /// Tells `GamepadFocus` which window is the launcher.
     func gamepadWindow(_ focus: GamepadFocus?) -> some View {
-        background(GamepadWindowReader { focus?.window = $0 })
+        background(GamepadWindowReader { focus?.window = $0.window })
+    }
+}
+
+/// The controller target every button and switch gets unless it has one already.
+struct AutomaticGamepadTarget: ViewModifier {
+    @Environment(\.hasGamepadTarget) private var covered
+    @Environment(\.isEnabled) private var enabled
+    @State private var id = UUID().uuidString
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        if covered { content } else { content.gamepadTarget(id) { if enabled { action() } } }
     }
 }
 
@@ -134,13 +166,16 @@ private struct GamepadTargetModifier: ViewModifier {
     @Environment(\.motionReduced) private var reduced
     let id: String
     let action: () -> Void
+    @State private var frame = CGRect.zero
 
     func body(content: Content) -> some View {
         // Actions are not observed, so refreshing one here never invalidates a view.
         let _ = focus?.setAction(id, action)
         let lifted = focus.map { $0.visible && $0.focused == id } ?? false
         content
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { focus?.register(id, frame: $0) }
+            .environment(\.hasGamepadTarget, true)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0; focus?.register(id, frame: $0) }
+            .background(GamepadWindowReader { view in if view.window != nil { focus?.register(id, frame: frame, view: view) } })
             .onDisappear { focus?.unregister(id) }
             // The focused control lifts inside an accent ring that follows its own size, so it
             // reads from across the room on light and dark art alike.
@@ -163,7 +198,7 @@ private struct GamepadTargetModifier: ViewModifier {
 }
 
 private struct GamepadWindowReader: NSViewRepresentable {
-    let onWindow: (NSWindow?) -> Void
+    let onWindow: (NSView) -> Void
 
     func makeNSView(context: Context) -> WindowObserverView {
         let view = WindowObserverView()
@@ -174,10 +209,10 @@ private struct GamepadWindowReader: NSViewRepresentable {
     func updateNSView(_ nsView: WindowObserverView, context: Context) { nsView.onWindow = onWindow }
 
     final class WindowObserverView: NSView {
-        var onWindow: ((NSWindow?) -> Void)?
+        var onWindow: ((NSView) -> Void)?
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            onWindow?(window)
+            onWindow?(self)
         }
     }
 }

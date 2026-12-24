@@ -108,6 +108,8 @@ struct OptimizeSheet: View {
         .task(id: model.gameRecord(game.id)?.installPath) {
             preset = model.optimizePreset(for: game.id)
             async let graphics: Void = model.refreshInGameGraphics(game.id)
+            // A session being measured since the start counts too.
+            await model.missedSessionsTask?.value
             await model.measurePlayedSessions(of: game.id) { done, total in measuring = (done, total) }
             await graphics
             if model.playBoost.settings.closeOverlays != true { overlays = model.playBoost.overlayApps() }
@@ -139,7 +141,7 @@ struct OptimizeSheet: View {
                         .padding(.vertical, 10)
                         .contentShape(.rect(cornerRadius: 18, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.mgPlain)
                     .foregroundStyle(item == preset ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
                     .glassEffect(item == preset ? .regular.tint(.accentColor).interactive() : .regular.interactive(),
                         in: .rect(cornerRadius: 18, style: .continuous))

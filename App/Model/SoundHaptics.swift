@@ -35,8 +35,9 @@ import os
         stop()
         guard let pad = GCController.controllers().first(where: { $0.extendedGamepad is GCDualSenseGamepad }) else { return fail("no DualSense") }
         guard let engine = pad.haptics?.createEngine(withLocality: .default) else { return fail("haptics unavailable") }
-        if let reason = startEngine(engine) { return fail(reason) }
+        // The tap first: until the game has sound, a retry must not touch the pad.
         if let reason = startTap(pid: pid) { return fail(reason) }
+        if let reason = startEngine(engine) { return fail(reason) }
         self.pid = pid
         timer = Timer.scheduledTimer(withTimeInterval: Self.tick, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.update() }

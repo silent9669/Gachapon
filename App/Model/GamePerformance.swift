@@ -100,7 +100,27 @@ enum GamePerformance {
     }
 
     /// Collects the range into a private temporary folder, summarizes Wine's processes and removes the trace.
+    /// One at a time: overlapping collections share temporary files, so one can fail or return the other's session.
     static func measure(start: Date, end: Date, runner: any ProcessRunner = SystemProcessRunner()) async -> Data? {
+        await queue.run {
+            if let data = await collect(start: start, end: end, runner: runner) { return data }
+            // Another tool on the Mac can collide the same way.
+            return await collect(start: start, end: end, runner: runner)
+        }
+    }
+
+    private static let queue = Queue()
+    private actor Queue {
+        private var last: Task<Data?, Never>?
+        func run(_ work: @escaping @Sendable () async -> Data?) async -> Data? {
+            let previous = last
+            let task = Task { _ = await previous?.value; return await work() }
+            last = task
+            return await task.value
+        }
+    }
+
+    private static func collect(start: Date, end: Date, runner: any ProcessRunner) async -> Data? {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("gachapon-perf-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let from = "@\(Int(start.timeIntervalSince1970))", to = "@\(Int(end.timeIntervalSince1970))"

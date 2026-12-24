@@ -68,6 +68,23 @@ import Testing
         #expect(ZenlessGraphics.read(dataFolder: game) == [.preset: 3, .characterAnimation: 2, .shadows: 1])
         try apply(nil)
         #expect(try Data(contentsOf: file) == original)
+        // Super resolution, over a backup from before Gachapon read it: its original is kept too, and the rest of the menu stays the player's.
+        let sharp = ZenlessGraphics.encode(try #require(ZenlessGraphics.replacing([:], in: Data(String(decoding: text, as: UTF8.self)
+            .replacingOccurrences(of: #""110" :"#, with: ##""22004" : { "Data" : 0 }, "22005" : { "Data" : 3 }, "110" :"##).utf8))))
+        try sharp.write(to: file)
+        func upscale(_ level: GameGraphicsLevel?) throws {
+            try ZenlessGraphics.apply(level, options: ZenlessGraphics.balancedUpscaler, game: ContainedFileSystem(root: game), support: ContainedFileSystem(root: support), backup: backup)
+        }
+        try upscale(nil)
+        #expect(ZenlessGraphics.read(dataFolder: game) == [.preset: 0, .characterAnimation: 2, .shadows: 2, .upscaler: 2, .upscalerQuality: 2])
+        try apply(nil)
+        #expect(try Data(contentsOf: file) == sharp && !FileManager.default.fileExists(atPath: support.appendingPathComponent(backup.description).path))
+        try apply(.low); try upscale(.low)
+        #expect(ZenlessGraphics.own(dataFolder: game, supportRoot: support, gameID: "zzz")?[.upscalerQuality] == 3)
+        try apply(.low)
+        #expect(ZenlessGraphics.read(dataFolder: game) == [.preset: 3, .characterAnimation: 0, .shadows: 0, .upscaler: 0, .upscalerQuality: 3])
+        try apply(nil)
+        #expect(try Data(contentsOf: file) == sharp)
         // A file in another format is left alone.
         try Data("other".utf8).write(to: file)
         try apply(.low)

@@ -489,16 +489,6 @@
         }
       }
     },
-    "All set" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đã sẵn sàng"
-          }
-        }
-      }
-    },
     "Also sets up" : {
       "localizations" : {
         "vi" : {
@@ -908,16 +898,6 @@
         }
       }
     },
-    "Check In" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Điểm danh"
-          }
-        }
-      }
-    },
     "Check installed dependencies and look for updates" : {
       "localizations" : {
         "vi" : {
@@ -1197,6 +1177,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đóng vào lần sau"
+          }
+        }
+      }
+    },
+    "Codes" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mã quà"
           }
         }
       }
@@ -2370,16 +2360,6 @@
         }
       }
     },
-    "Hours" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giờ"
-          }
-        }
-      }
-    },
     "HoYoLAB" : {
       "localizations" : {
         "vi" : {
@@ -2710,6 +2690,16 @@
         }
       }
     },
+    "Interface sounds" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Âm thanh giao diện"
+          }
+        }
+      }
+    },
     "its folder" : {
       "comment" : "Stands in for a folder path",
       "localizations" : {
@@ -2820,16 +2810,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lần treo gần nhất"
-          }
-        }
-      }
-    },
-    "Launches" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lượt mở"
           }
         }
       }
@@ -3127,16 +3107,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thao tác khác"
-          }
-        }
-      }
-    },
-    "More codes" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thêm mã"
           }
         }
       }
@@ -3532,6 +3502,16 @@
         }
       }
     },
+    "Play Time" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời gian chơi"
+          }
+        }
+      }
+    },
     "Played" : {
       "localizations" : {
         "vi" : {
@@ -3636,6 +3616,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lượt quay"
+          }
+        }
+      }
+    },
+    "Quality" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chất lượng"
           }
         }
       }
@@ -4047,16 +4037,6 @@
         }
       }
     },
-    "Run Shortcut" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chạy phím tắt"
-          }
-        }
-      }
-    },
     "Runs the Windows games" : {
       "localizations" : {
         "vi" : {
@@ -4464,6 +4444,26 @@
         }
       }
     },
+    "Super resolution" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siêu phân giải"
+          }
+        }
+      }
+    },
+    "Super resolution quality" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chất lượng siêu phân giải"
+          }
+        }
+      }
+    },
     "Surround and Spatial Audio" : {
       "localizations" : {
         "vi" : {
@@ -4825,32 +4825,12 @@
         }
       }
     },
-    "Today" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hôm nay"
-          }
-        }
-      }
-    },
     "Today %@" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hôm nay: %@"
-          }
-        }
-      }
-    },
-    "Today's play sessions" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Các phiên chơi hôm nay"
           }
         }
       }
@@ -4892,6 +4872,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bật (%lld)"
+          }
+        }
+      }
+    },
+    "Ultra performance" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiệu năng tối đa"
           }
         }
       }

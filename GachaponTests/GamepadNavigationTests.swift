@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Gachapon — see LICENSE and NOTICE.
-import CoreGraphics
+import AppKit
 import Testing
 @testable import Gachapon
 
@@ -48,6 +48,37 @@ struct GamepadNavigationTests {
         #expect(focus.focused == "primary")
         focus.unregister("primary")
         #expect(focus.focused == nil)
+    }
+
+    /// A sheet's controls are reached while it is in front, and the ones under it aren't.
+    @Test @MainActor func onlyTheFrontWindowsTargetsAreReachable() {
+        let launcher = NSWindow(), other = NSWindow(), focus = GamepadFocus()
+        launcher.isReleasedWhenClosed = false; other.isReleasedWhenClosed = false
+        let here = NSView(), there = NSView()
+        launcher.contentView?.addSubview(here); other.contentView?.addSubview(there)
+        focus.window = launcher
+        focus.register("under", frame: CGRect(x: 0, y: 0, width: 40, height: 40), view: there)
+        focus.register("front", frame: CGRect(x: 0, y: 100, width: 40, height: 40), view: here)
+        focus.move(.down)
+        #expect(focus.focused == "front")
+        focus.move(.up)
+        #expect(focus.focused == "front")
+    }
+
+    @Test @MainActor func everySoundIsAPlayableWave() {
+        for sound in UISound.allCases {
+            let wave = sound.wave()
+            #expect(NSSound(data: wave).map { $0.duration > 0.05 && $0.duration < 2.4 } == true)
+        }
+        #expect(Set(UISound.allCases.map { $0.wave() }).count == UISound.allCases.count)
+    }
+
+    @Test func portraitArtCentersTheCharacterWithoutLeavingTheArt() {
+        #expect(PortraitArt.offset(focus: 0.5, width: 1000, frame: 400) == -300)
+        #expect(PortraitArt.offset(focus: 0.95, width: 1000, frame: 400) == -600)
+        #expect(PortraitArt.offset(focus: 0, width: 1000, frame: 400) == 0)
+        #expect(PortraitFocus.center([0, 0, 0, 1]) == 0.875)
+        #expect(PortraitFocus.center([0, 0, 0, 0]) == nil)
     }
 
     @Test func pagesStepInRailOrderAndStopAtBothEnds() {

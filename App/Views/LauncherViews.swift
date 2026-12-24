@@ -61,7 +61,7 @@ struct TopBar: View {
                 item(.tool(.support), id: "rail-tool-lifepreserver", label: Text("Help & Performance")) { symbol("lifepreserver") }
                 item(.tool(.diagnostics), id: "rail-tool-stethoscope", label: Text("Diagnostics")) { symbol("stethoscope") }
                 SettingsLink { symbol("gearshape").frame(width: 58, height: 52).contentShape(.rect) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.mgPlain)
                     .modifier(HoverName(id: "settings", label: Text("Settings"), hovered: $hovered))
             }
             .padding(6)
@@ -108,7 +108,8 @@ struct TopBar: View {
                 .contentShape(.capsule)
                 .motionAnimation(.spring(duration: 0.35, bounce: 0.3), value: selected)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.mgPlain)
+        .uiSound(.page)
         .gamepadTarget(id) { page = target }
         .accessibilityLabel(label)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -236,7 +237,7 @@ struct GameAvatarTile: View {
             .scaleEffect(hovered ? 1.05 : 1)
             .motionAnimation(.spring(duration: 0.25), value: hovered)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.mgPlain)
         .onHover { hovered = $0 }
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

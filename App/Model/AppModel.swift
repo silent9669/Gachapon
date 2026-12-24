@@ -206,6 +206,7 @@ final class AppModel {
     var optimizeUndos: [String: OptimizeUndo] = [:]
     /// Ends of logged sessions Optimize already tried to measure.
     @ObservationIgnored var performanceAttempts: Set<Date> = []
+    @ObservationIgnored var missedSessionsTask: Task<Void, Never>?
     @ObservationIgnored let purgeableSpace: any PurgeableSpaceProbe
     @ObservationIgnored let gameServices: any GameServices
     @ObservationIgnored var gameTask: Task<Void, Never>?
@@ -270,7 +271,7 @@ final class AppModel {
     #endif
     var launchSettingsRevisions: [String: UUID] = [:]
     var launchStates: [String: LaunchUIState] = [:]
-    /// Keep-awake, hide-apps and Shortcut actions while a game runs.
+    /// What the Mac does while a game runs.
     let playBoost: PlayBoost
     /// Active redemption codes from Prydwen, with the ones the user hasn't opened yet.
     let redeemCodes: RedeemCodeFeed
@@ -545,6 +546,8 @@ final class AppModel {
         await eventsHydration.value
         scheduleRuntimeCatalogRefresh()
         updater.start { [weak self] in self?.isBusyForUpdates ?? true }
+        // Sessions Gachapon couldn't measure when they ended, so Home and Optimize know them.
+        if defaults != nil { measureMissedSessions() }
     }
 
     func refreshRuntimes() async {
@@ -943,7 +946,7 @@ final class AppModel {
 
     func show(_ error: any Error) {
         let error = launcherError(error)
-        if error != .cancelled { lastError = error.userMessage }
+        if error != .cancelled { UISound.play(.failure); lastError = error.userMessage }
     }
     private static func id(_ component: InstalledComponent) -> String { "\(component.kind.idPrefix)-\(component.version)" }
     static func kindName(_ kind: ComponentKind) -> String {

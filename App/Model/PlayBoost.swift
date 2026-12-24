@@ -11,9 +11,6 @@ struct PlayBoostSettings: Codable, Equatable, Sendable {
     var hideLauncher: Bool?
     /// Closes utilities that keep a window over the game, and opens them again afterwards.
     var closeOverlays: Bool?
-    /// Names of the user's Shortcuts, run when the first game starts and the last one ends.
-    var startShortcut: String?
-    var endShortcut: String?
     /// Paths of the apps the player picked to quit while a game runs, so it has the Mac to itself.
     var quitApps: [String]?
     /// nil is on: the options below came later.
@@ -22,56 +19,21 @@ struct PlayBoostSettings: Codable, Equatable, Sendable {
     var showSummary: Bool?
 }
 
-protocol ShortcutRunning: Sendable {
-    func list() async -> [String]
-    func run(_ name: String) async
-}
-
-/// Runs the user's own Shortcuts (for example "Set Focus") through `/usr/bin/shortcuts`.
-struct SystemShortcuts: ShortcutRunning {
-    func list() async -> [String] {
-        await Task.detached {
-            let process = Process(), pipe = Pipe()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/shortcuts")
-            process.arguments = ["list"]
-            process.standardOutput = pipe
-            process.standardError = FileHandle.nullDevice
-            guard (try? process.run()) != nil else { return [] }
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            process.waitUntilExit()
-            return String(decoding: data, as: UTF8.self).split(separator: "\n").map(String.init).filter { !$0.isEmpty }.sorted()
-        }.value
-    }
-    func run(_ name: String) async {
-        await Task.detached {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/shortcuts")
-            process.arguments = ["run", name]
-            process.standardOutput = FileHandle.nullDevice
-            process.standardError = FileHandle.nullDevice
-            try? process.run()
-        }.value
-    }
-}
-
 @MainActor @Observable final class PlayBoost {
     static let defaultsKey = "playBoost"
     private let defaults: UserDefaults
     private static let closedKey = "closedOverlayApps"
-    private let shortcuts: any ShortcutRunning
     private let overlays: any OverlayControlling
     private var activity: (any NSObjectProtocol)?
     private(set) var playing: Set<String> = []
     private var hidden: [NSRunningApplication] = []
-    private(set) var availableShortcuts: [String] = []
 
     var settings: PlayBoostSettings {
         didSet { if let data = try? JSONEncoder().encode(settings) { defaults.set(data, forKey: Self.defaultsKey) } }
     }
 
-    init(defaults: UserDefaults = .standard, shortcuts: any ShortcutRunning = SystemShortcuts(),
-        overlays: (any OverlayControlling)? = nil) {
-        self.defaults = defaults; self.shortcuts = shortcuts; self.overlays = overlays ?? SystemOverlays()
+    init(defaults: UserDefaults = .standard, overlays: (any OverlayControlling)? = nil) {
+        self.defaults = defaults; self.overlays = overlays ?? SystemOverlays()
         settings = defaults.data(forKey: Self.defaultsKey).flatMap { try? JSONDecoder().decode(PlayBoostSettings.self, from: $0) } ?? PlayBoostSettings()
     }
 
@@ -106,10 +68,8 @@ struct SystemShortcuts: ShortcutRunning {
         overlays.quit(apps)
     }
 
-    func refreshShortcuts() async { availableShortcuts = await shortcuts.list() }
-
     /// `resumed`: the game was already running when Gachapon opened, so its start actions have run.
-    func gameStarted(_ id: String, resumed: Bool = false) async {
+    func gameStarted(_ id: String, resumed: Bool = false) {
         guard playing.insert(id).inserted, playing.count == 1 else { return }
         if settings.keepAwake {
             activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled, .latencyCritical],
@@ -121,7 +81,6 @@ struct SystemShortcuts: ShortcutRunning {
             hidden.forEach { $0.hide() }
         }
         closeApps()
-        if let name = settings.startShortcut { await shortcuts.run(name) }
     }
 
     /// Utilities that opened while the game was loading are over it too.
@@ -129,11 +88,10 @@ struct SystemShortcuts: ShortcutRunning {
         if !playing.isEmpty { closeApps(overlaysOnly: true) }
     }
 
-    func gameEnded(_ id: String) async {
+    func gameEnded(_ id: String) {
         guard playing.remove(id) != nil, playing.isEmpty else { return }
         if let activity { ProcessInfo.processInfo.endActivity(activity); self.activity = nil }
         hidden.forEach { $0.unhide() }; hidden = []
         reopenOverlays()
-        if let name = settings.endShortcut { await shortcuts.run(name) }
     }
 }

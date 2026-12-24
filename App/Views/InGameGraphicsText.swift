@@ -8,7 +8,7 @@ import SwiftUI
     static func rows(_ settings: GameGraphicsRequest.Settings) -> [(id: String, title: LocalizedStringKey)] {
         switch settings {
         case .zenless: [("9", "Render resolution"), ("10", "Shadows"), ("13", "Volumetric fog"), ("15", "Reflections"), ("16", "Effects"),
-            ("12155", "Global illumination"), ("13162", "High-precision animation")]
+            ("12155", "Global illumination"), ("13162", "High-precision animation"), ("22004", "Super resolution"), ("22005", "Super resolution quality")]
         case .genshin: [("2", "Render resolution"), ("3", "Shadows"), ("4", "Visual effects"), ("5", "Effects"), ("6", "Environment detail"),
             ("8", "Anti-aliasing"), ("9", "Volumetric fog"), ("10", "Reflections"), ("11", "Motion blur"), ("13", "Crowd density"),
             ("15", "Subsurface scattering"), ("17", "Anisotropic filtering"), ("19", "Global illumination")]
@@ -30,6 +30,8 @@ import SwiftUI
         case (.zenless, "13"), (.zenless, "15"): [off] + quality
         case (.zenless, "16"): [lowest] + quality
         case (.zenless, "13162"): [off, String(localized: "Automatic"), on]
+        case (.zenless, "22004"): [off, "DLSS", "FSR"]
+        case (.zenless, "22005"): [String(localized: "Ultra performance"), String(localized: "Performance"), String(localized: "Balanced"), String(localized: "Quality"), "DLAA"]
         case (.genshin, "2"): percent([60, 80, 100, 110, 120, 130, 140, 150, 90])
         case (.genshin, "3"), (.genshin, "4"), (.genshin, "5"), (.genshin, "6"): [lowest] + quality
         case (.genshin, "8"): [off, "FSR 2", "SMAA"]

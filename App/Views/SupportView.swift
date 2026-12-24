@@ -120,7 +120,7 @@ struct SupportView: View {
                             }
                             .opacity(selected ? 1 : 0.6)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.mgPlain)
                     .gamepadTarget("help-\(candidate.id)") { pickedID = candidate.id }
                     .help(candidate.name)
                     .accessibilityLabel(candidate.name)
@@ -269,7 +269,7 @@ private struct HelpRow: View {
             .frame(maxWidth: .infinity, minHeight: 42)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.mgPlain)
         .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 14, style: .continuous))
     }
 }

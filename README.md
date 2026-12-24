@@ -18,7 +18,7 @@
 - **Install and play in one place.** A short guide installs each game from HoYoverse's official servers; updates, repairs and voice packs follow.
 - **Settings per game, tuned for you.** Click a game's poster to set its graphics (D3DMetal or DXMT), frame limit, in-game graphics, resolution and fullscreen. Optimize sets them all from how each game actually ran on your Mac.
 - **See how games run.** When a game quits, Gachapon shows how long you played and the measured frame rate. If Optimize didn't help, one click undoes it.
-- **The Mac makes room.** When a game starts, Gachapon can close apps that cover it, quit others you pick and run a Shortcut, then bring everything back when you quit.
+- **The Mac makes room.** When a game starts, Gachapon can close apps that cover it and quit others you pick, then bring everything back when you quit.
 - **Libraries handled for you.** Wine, DXMT and D3DMetal install inside the app. One click updates them, and you can go back to an older version. Gachapon's own shader cache loads each game's compiled shaders before it starts.
 - **Wish, Warp and Signal history.** Pulls, pity and 5-stars per banner, read from the link the game saves.
 - **Codes and check-in.** New redemption codes and daily check-in for each game, right on Home.

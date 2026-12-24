@@ -654,12 +654,9 @@ struct GameMenu: View {
                     .disabled(model.isGameOperationRunning || isLive)
             }
         } label: {
-            Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44)
+            Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle).contentShape(.circle)
         }
-        .menuStyle(.button)
-        .menuIndicator(.hidden)
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
+        .glassMenu()
         .foregroundStyle(.white)
         .accessibilityLabel("More for \(game.name)")
         .modifier(HoverName(id: "more", label: Text("More for \(game.name)"), hovered: $hovered))

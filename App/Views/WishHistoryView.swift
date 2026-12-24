@@ -86,10 +86,8 @@ struct WishHistoryView: View {
                     if let reading { Text(reading).font(.callout).foregroundStyle(.secondary) }
                 }
                 if accounts.count > 1 {
-                    Picker("Account", selection: Binding(get: { account ?? accounts[0] }, set: { account = $0 })) {
-                        ForEach(accounts, id: \.self) { Text(verbatim: $0).tag($0) }
-                    }
-                    .fixedSize()
+                    GlassPicker("Account", selection: Binding(get: { account ?? accounts[0] }, set: { account = $0 }), options: accounts.map { ($0, $0) })
+                        .labelsHidden()
                 }
                 if Self.hoyolabRecordURL(definition) != nil {
                     Button("HoYoLAB", systemImage: "globe") { showsHoYoLAB = true }
@@ -99,12 +97,10 @@ struct WishHistoryView: View {
                 Button("Refresh", systemImage: "arrow.clockwise") { refreshTask = Task { await refresh() } }
                     .buttonStyle(.mgSecondary)
                     .disabled(loading)
+                    .uiSound(.refresh)
                     .help("Reads the history link the game saved after you opened its history screen")
             }
-            Picker("Banner", selection: $banner) {
-                ForEach(visibleBanners) { Text($0.name).tag($0.id) }
-            }
-            .pickerStyle(.segmented)
+            GlassPicker("Banner", selection: $banner, style: .segmented, options: visibleBanners.map { ($0.id, String(localized: $0.name)) })
             .labelsHidden()
             if let failure { notice(failure) } else if pulls.isEmpty && !loading { notice(.noLink) }
             HStack(spacing: 12) {
@@ -198,15 +194,15 @@ struct WishHistoryView: View {
             .font(.callout)
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .glassEffect(.regular.tint(.orange.opacity(0.2)), in: .rect(cornerRadius: 14, style: .continuous))
+            .glassEffect(.regular, in: .rect(cornerRadius: 14, style: .continuous))
     }
 
     /// A count out of its guarantee; numbers only, so nothing to translate.
-    private static func fraction(_ count: Int, _ limit: Int) -> String { "\(count.formatted()) / \(limit.formatted())" }
+    static func fraction(_ count: Int, _ limit: Int) -> String { "\(count.formatted()) / \(limit.formatted())" }
 
-    /// Green early, orange past soft pity, red close to the guarantee.
+    /// Gray until the guarantee is close.
     private static func pityColor(_ fraction: Double) -> Color {
-        fraction < 0.6 ? .green : fraction < 0.85 ? .orange : .red
+        fraction < 0.85 ? .primary.opacity(0.6) : .orange
     }
 
     private func row(_ pull: WishHistory.Pull, pity: Int?, hardPity: Int) -> some View {
