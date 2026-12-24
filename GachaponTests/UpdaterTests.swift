@@ -88,11 +88,11 @@ import RuntimeManager
         #expect(!model.isBusyForUpdates)
     }
 
-    @Test func returningToTheAppChecksAtMostEveryQuarterHour() {
+    @Test func returningToTheAppChecksAtMostEveryFiveMinutes() {
         let now = Date(timeIntervalSince1970: 1_000_000)
         #expect(SparkleUpdaterService.isDue(last: nil, now: now))
-        #expect(!SparkleUpdaterService.isDue(last: now.addingTimeInterval(-14 * 60), now: now))
-        #expect(SparkleUpdaterService.isDue(last: now.addingTimeInterval(-15 * 60), now: now))
+        #expect(!SparkleUpdaterService.isDue(last: now.addingTimeInterval(-4 * 60), now: now))
+        #expect(SparkleUpdaterService.isDue(last: now.addingTimeInterval(-5 * 60), now: now))
         // A clock set back doesn't stop the checks.
         #expect(SparkleUpdaterService.isDue(last: now.addingTimeInterval(86_400), now: now))
     }

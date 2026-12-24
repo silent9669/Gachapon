@@ -112,6 +112,7 @@ struct GameFooter: View {
                 guard !model.isGameOperationRunning else { return }
                 model.approveBatches(game.id)
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text(partsMessage)
         }
@@ -119,6 +120,7 @@ struct GameFooter: View {
             Button("Delete Pre-download", role: .destructive) {
                 Task { await model.deletePreDownload(game.id) }
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("The update will download these files again when it's released.")
         }
@@ -126,6 +128,7 @@ struct GameFooter: View {
             Button("Uninstall", role: .destructive) {
                 Task { await model.uninstallGame(game.id) }
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text(uninstallMessage)
         }

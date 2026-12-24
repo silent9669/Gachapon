@@ -362,7 +362,7 @@ private struct ActivityCard: View {
         for id in model.availableRuntimeUpdates {
             guard let row = model.rows.first(where: { $0.id == id }) else { continue }
             items.append(Item(id: "update-\(id)", symbol: "shippingbox.fill",
-                title: Text("\(row.kindName): Update to \(DependencyText.name(row))"), target: .tool(.dependencies)))
+                title: Text("\(row.kindName): Update to \(DependencyText.shortName(row))"), target: .tool(.dependencies)))
         }
         for game in model.slowGames {
             items.append(Item(id: "optimize-\(game.id)", symbol: "wand.and.sparkles",

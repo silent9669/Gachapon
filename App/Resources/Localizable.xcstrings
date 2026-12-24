@@ -3372,12 +3372,32 @@
         }
       }
     },
+    "Other Versions" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên bản khác"
+          }
+        }
+      }
+    },
     "Pages" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trang"
+          }
+        }
+      }
+    },
+    "Patch %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bản vá %@"
           }
         }
       }

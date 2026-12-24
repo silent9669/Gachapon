@@ -210,9 +210,15 @@ struct SettingsView: View {
                 .disabled(!model.automaticallyChecksForUpdates)
                 HStack {
                     Spacer()
-                    Button("Check Now") { model.checkForUpdates() }
-                        .buttonStyle(.mgSecondary)
-                        .disabled(!model.canCheckForUpdates)
+                    // Sparkle refuses another check while a downloaded update waits.
+                    if let version = model.readyUpdateVersion {
+                        Button("Update to \(version)") { model.installReadyUpdate() }
+                            .buttonStyle(.mgPrimary)
+                    } else {
+                        Button("Check Now") { model.checkForUpdates() }
+                            .buttonStyle(.mgSecondary)
+                            .disabled(!model.canCheckForUpdates)
+                    }
                 }
             } footer: {
                 note("Gachapon checks every few hours. Automatic updates download in the background and install when you quit Gachapon; otherwise it asks first and waits until no game or download is running.")

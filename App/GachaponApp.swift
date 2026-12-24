@@ -61,8 +61,12 @@ struct GachaponApp: App {
         .defaultSize(width: 1600, height: 1000)
         .commands {
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates…") { model.checkForUpdates() }
-                    .disabled(!model.canCheckForUpdates)
+                if let version = model.readyUpdateVersion {
+                    Button("Update to \(version)") { model.installReadyUpdate() }
+                } else {
+                    Button("Check for Updates…") { model.checkForUpdates() }
+                        .disabled(!model.canCheckForUpdates)
+                }
             }
         }
 

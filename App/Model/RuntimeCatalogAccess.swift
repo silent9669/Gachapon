@@ -67,7 +67,7 @@ actor LiveRuntimeCatalogAccess: RuntimeCatalogAccess {
                 let bytes = try fs.readFile(at: SafeRelativePath("RuntimeCatalog/last-check.json"), maxBytes: 1024)
                 let date = try JSONDecoder().decode(Date.self, from: bytes)
                 let age = now.timeIntervalSince(date)
-                return age.isFinite && age >= 0 && age < 24 * 60 * 60
+                return age.isFinite && age >= 0 && age < 60 * 60
             }
             if !force && recent == true { return current }
             let metadata = try await fetch()

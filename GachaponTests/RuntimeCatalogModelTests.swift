@@ -44,6 +44,20 @@ import RuntimeManager
 
     }
 
+    /// DXMT 0.81, picked over the recommended 0.80, was offered 0.80 as an update.
+    @Test func aPinnedVersionIsNeverOfferedTheRecommendedOneAsAnUpdate() async throws {
+        let f = try await CatalogModelFixture.make()
+        await f.model.refreshRuntimeCatalog(force: true)
+        #expect(f.model.availableRuntimeUpdates == [f.revision3.id.rawValue])
+        #expect(f.model.updateNotices.contains(.dependency(f.revision3.id.rawValue)))
+        let old = try #require(f.model.runtimeCatalog?.selectedHelper(for: .surroundAudio)?.id.rawValue)
+        f.model.useRuntimeVersion(old, pinned: true)
+        try await catalogWait { f.model.runtimeCatalogMutationID == nil }
+        #expect(f.model.runtimeIsPinned(old))
+        #expect(f.model.availableRuntimeUpdates.isEmpty && f.model.updateNotices.isEmpty)
+        #expect(f.model.canUseRuntimeVersion(f.revision3.id.rawValue))
+    }
+
     @Test func updateAllInstallsEachOfferedUpdateThenClearsTheQueue() async throws {
         let f = try await CatalogModelFixture.make()
         await f.model.refreshRuntimeCatalog(force: true)
@@ -194,7 +208,7 @@ import RuntimeManager
         try Data("corrupt".utf8).write(to: path)
         _ = try await access.refresh(force: false)
         #expect(calls.withLock { $0 } == 4)
-        date.withLock { $0 = $0.addingTimeInterval(24 * 60 * 60) }
+        date.withLock { $0 = $0.addingTimeInterval(60 * 60) }
         _ = try await access.refresh(force: false)
         #expect(calls.withLock { $0 } == 5)
     }
