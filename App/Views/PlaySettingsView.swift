@@ -261,19 +261,23 @@ private struct PlayActionCards: View {
 
     private var appsMenu: some View {
         let picked = boost.settings.quitApps ?? []
-        return Menu {
-            ForEach(apps, id: \.url) { app in
-                Toggle(app.name, isOn: Binding(get: { picked.contains(app.url.path) }, set: { on in
-                    let others = picked.filter { $0 != app.url.path }
-                    boost.settings.quitApps = on ? others + [app.url.path] : others
-                }))
+        return GlassDropdown(title: "Quit apps") {
+            if picked.isEmpty { Text("None") } else {
+                HStack(spacing: -4) {
+                    ForEach(picked.prefix(4), id: \.self) { Image(nsImage: NSWorkspace.shared.icon(forFile: $0)).resizable().frame(width: 20, height: 20) }
+                }
+                if picked.count > 4 { Text(picked.count - 4, format: .number.sign(strategy: .always())) }
             }
-        } label: {
-            GlassMenuLabel(text: picked.isEmpty ? String(localized: "None") : picked.count.formatted())
+        } content: { _ in
+            ForEach(apps, id: \.url) { app in
+                let isOn = picked.contains(app.url.path)
+                GlassDropdownRow(icon: NSWorkspace.shared.icon(forFile: app.url.path), name: app.name, isOn: isOn) {
+                    UISound.play(isOn ? .off : .on)
+                    let others = picked.filter { $0 != app.url.path }
+                    boost.settings.quitApps = isOn ? others : others + [app.url.path]
+                }
+            }
         }
-        // The menu's own checkmarks.
-        .toggleStyle(.automatic)
-        .glassMenu()
         .onHover { if $0 { apps = boost.openApps() } }
         .accessibilityLabel("Quit apps")
     }

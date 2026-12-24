@@ -65,12 +65,8 @@ struct GamepadNavigationTests {
         #expect(focus.focused == "front")
     }
 
-    @Test @MainActor func everySoundIsAPlayableWave() {
-        for sound in UISound.allCases {
-            let wave = sound.wave()
-            #expect(NSSound(data: wave).map { $0.duration > 0.05 && $0.duration < 2.4 } == true)
-        }
-        #expect(Set(UISound.allCases.map { $0.wave() }).count == UISound.allCases.count)
+    @Test @MainActor func macOSHasEveryInterfaceSound() {
+        for sound in UISound.allCases { #expect(sound.sound != nil, "\(sound)") }
     }
 
     @Test func portraitArtCentersTheCharacterWithoutLeavingTheArt() {
