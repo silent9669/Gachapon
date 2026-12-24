@@ -20,7 +20,7 @@ public enum CrossArch {
     public static let name = "MetalSharp Wine"
     public static let appName = "MetalSharp-Wine.app"
     public static let downloadPage = URL(string: "https://github.com/metalsharp/MetalSharp-Wine/releases/latest")!
-    static let requirement = #"anchor apple generic and identifier "com.metalsharp.wine" and certificate leaf[subject.OU] = "TQK8H7V7RP""#
+    private static let team = #"anchor apple generic and certificate leaf[subject.OU] = "TQK8H7V7RP""#
 
     static let idPrefix = "crossarch-"
     public static func runs(_ bundleID: String) -> Bool { bundleID.hasPrefix(idPrefix) }
@@ -32,7 +32,7 @@ public enum CrossArch {
             FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications", isDirectory: true)]
     }
 
-    /// The app's folder when it carries MetalSharp's signature. Resources aren't hashed: they are gigabytes,
+    /// The app's folder when it and the server Gachapon also starts carry MetalSharp's signature. Resources aren't hashed: they are gigabytes,
     /// and macOS checks the code it runs.
     public static func app(in folders: [URL] = folders, isTrusted: (URL) -> Bool = isSigned) -> URL? {
         folders.map { $0.appendingPathComponent(appName, isDirectory: true) }.first {
@@ -42,8 +42,12 @@ public enum CrossArch {
     }
 
     public static func isSigned(_ app: URL) -> Bool {
+        isSigned(app, as: team + #" and identifier "com.metalsharp.wine""#) && isSigned(app.appendingPathComponent("Contents/MacOS/wineserver"), as: team)
+    }
+
+    private static func isSigned(_ file: URL, as requirement: String) -> Bool {
         var code: SecStaticCode?, rule: SecRequirement?
-        guard SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code,
+        guard SecStaticCodeCreateWithPath(file as CFURL, [], &code) == errSecSuccess, let code,
             SecRequirementCreateWithString(requirement as CFString, [], &rule) == errSecSuccess, let rule else { return false }
         return SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSDoNotValidateResources), rule) == errSecSuccess
     }

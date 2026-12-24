@@ -45,3 +45,20 @@ func crossArchPreparesAPrefixAndItsGameIsSeenUntilItEnds() async throws {
     #expect(try await reaper.poll())
     try FileManager.default.removeItem(at: root)
 }
+
+/// A copy whose server was replaced isn't trusted, though the app's own program is intact.
+@Test(.enabled(if: live["MACGACHA_CROSSARCH_APPS"] != nil))
+func aReplacedServerIsRefused() throws {
+    let app = URL(fileURLWithPath: try #require(live["MACGACHA_CROSSARCH_APPS"])).appendingPathComponent(CrossArch.appName)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("crossarch-signed-\(UUID().uuidString)", isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let copy = root.appendingPathComponent(CrossArch.appName), code = "Contents/MacOS"
+    try FileManager.default.createDirectory(at: copy.appendingPathComponent(code), withIntermediateDirectories: true)
+    for path in ["Contents/Info.plist", "Contents/_CodeSignature", "\(code)/wine", "\(code)/wineserver"] {
+        try FileManager.default.copyItem(at: app.appendingPathComponent(path), to: copy.appendingPathComponent(path))
+    }
+    #expect(CrossArch.isSigned(copy))
+    try FileManager.default.removeItem(at: copy.appendingPathComponent("\(code)/wineserver"))
+    try FileManager.default.copyItem(at: URL(fileURLWithPath: "/usr/bin/true"), to: copy.appendingPathComponent("\(code)/wineserver"))
+    #expect(!CrossArch.isSigned(copy))
+}
