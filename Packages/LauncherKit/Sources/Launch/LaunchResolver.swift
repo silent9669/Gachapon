@@ -183,7 +183,11 @@ public enum LaunchResolver {
                 starRailFrameRate: offersStarRailUnlock(recipe.game) ? (settings.unlockFPS ? .unlock120 : .restore) : nil,
                 starRailRegion: starRail ? (GameDefinition.find(recipe.game)?.region ?? .global) : .global,
                 windowsVersion: [GameFamily.genshin, .zzz, .petitPlanet].contains(GameDefinition.find(recipe.game)?.family ?? .starrail) ? .win11 : nil,
-                dualSenseAsXInput: dualSenseAsXInput, gameGraphics: gameGraphicsRequest(recipe.game, settings: settings, resolution: resolution, installRoot: installRoot)),
+                dualSenseAsXInput: dualSenseAsXInput, gameGraphics: gameGraphicsRequest(recipe.game, settings: settings, resolution: resolution, installRoot: installRoot),
+                gameData: GameDefinition.find(recipe.game).map {
+                    GameDataTransferRequest(gameID: $0.id, product: $0.unityLogProductName, installRoot: installRoot,
+                        albumDataDirectory: $0.family == .petitPlanet ? "PetitPlanet_Data/Persistent/PhData" : nil)
+                }),
             requiredComponents: requiredComponents, componentCopies: componentCopies, displayFallback: displayFallback, fpsInjector: fpsInjector)
     }
 
@@ -197,6 +201,17 @@ public enum LaunchResolver {
         case nil: nil
         default: .screenOnly
         }
+    }
+
+    /// Whether ZZZ's super resolution runs with these settings: D3DMetal turns FSR into MetalFX for its DirectX 12 renderer.
+    public static func supportsUpscaler(_ game: String, settings: LaunchSettings) -> Bool {
+        gameGraphicsSettings(game) == .zenless && settings.backend == .d3dmetal && settings.directX12
+    }
+
+    /// The single in-game choices the next launch sets: super resolution only where it runs.
+    public static func inGameOptions(_ game: String, settings: LaunchSettings) -> [String: Int]? {
+        supportsUpscaler(game, settings: settings) ? settings.inGameOptions
+            : settings.inGameOptions?.filter { ZenlessGraphics.Entry(rawValue: $0.key)?.isUpscaler != true }
     }
 
     /// The size the game renders at: a share of what the display shows it (points, or pixels with
@@ -213,7 +228,7 @@ public enum LaunchResolver {
         return GameGraphicsRequest(registryKey: definition.registryKey, settings: kind,
             level: kind == .screenOnly ? nil : settings.gameGraphics, fullscreen: settings.fullscreen, resolution: resolution,
             gameID: kind == .zenless ? game : nil, dataFolder: kind == .zenless ? installRoot?.appendingPathComponent(definition.dataDirectoryName) : nil,
-            options: kind == .zenless ? Dictionary(uniqueKeysWithValues: (settings.inGameOptions ?? [:]).compactMap { key, value in
+            options: kind == .zenless ? Dictionary(uniqueKeysWithValues: (inGameOptions(game, settings: settings) ?? [:]).compactMap { key, value in
                 ZenlessGraphics.Entry(rawValue: key).map { ($0, value) }
             }) : [:])
     }

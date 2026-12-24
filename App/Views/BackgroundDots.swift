@@ -15,7 +15,7 @@ struct BackgroundDots: View {
         HStack(spacing: 10) {
             ForEach(Array(ids.enumerated()), id: \.element) { index, id in
                 Button { onSelect(id) } label: { dot(selected: id == current) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.mgPlain)
                     .onHover { onHover(id, $0) }
                     .accessibilityLabel(Text("Background \(index + 1) of \(ids.count)",
                         comment: "Accessibility label of a background picker dot; the arguments are its position and the count"))

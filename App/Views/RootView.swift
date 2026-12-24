@@ -230,6 +230,8 @@ struct RootView: View {
         .onChange(of: page) { _, new in savedPage = Self.token(new); gamepadFocus?.reset() }
         .gamepadWindow(gamepadFocus)
         .task { gamepad.handler = { handleGamepad($0) } }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willBeginSheetNotification)) { _ in UISound.play(.open) }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEndSheetNotification)) { _ in UISound.play(.close) }
         // The launch state is only known once startup has reattached running games.
         .onChange(of: liveGames, initial: true) { _, live in
             if !model.isStarting { playTime.update(live: live) }
@@ -355,10 +357,19 @@ struct RootView: View {
         guard let focus = gamepadFocus, !focus.pressInSheet(button), focus.accepts else { return }
         switch button {
         case .previousPage, .nextPage:
-            page = Self.adjacentPage(page, forward: button == .nextPage, games: model.visibleGames.map(\.id))
-        case .back: page = .home
-        case .confirm: focus.activate()
-        case .up, .down, .left, .right: focus.move(button)
+            let next = Self.adjacentPage(page, forward: button == .nextPage, games: model.visibleGames.map(\.id))
+            if next != page { UISound.play(.page) }
+            page = next
+        case .back:
+            UISound.play(.back)
+            page = .home
+        case .confirm:
+            UISound.play(.press)
+            focus.activate()
+        case .up, .down, .left, .right:
+            let before = focus.focused
+            focus.move(button)
+            if focus.focused != before { UISound.play(.move) }
         }
     }
 
@@ -577,8 +588,10 @@ private struct SoundHapticsDriver: ViewModifier {
             guard let id = liveGames.sorted().first,
                 !model.controllerMode.usesXInputCompatibility(for: GameDefinition.find(id)?.family) else { return }
             while !Task.isCancelled {
+                // Not before the game's window: starting the pad's vibration while the game opens the pad
+                // left it connected but silent until it was switched off and on.
                 // Finding the game's processes reads every process on the Mac, so only with a pad to drive.
-                if !haptics.running, SoundHaptics.hasPad {
+                if !haptics.running, SoundHaptics.hasPad, model.launchState(for: id) == .ready {
                     for pid in await model.gameProcessIDs(id) where haptics.start(pid: pid) { break }
                 }
                 do { try await ContinuousClock().sleep(for: .seconds(3)) } catch { return }

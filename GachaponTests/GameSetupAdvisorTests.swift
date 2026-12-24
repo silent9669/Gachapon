@@ -165,6 +165,23 @@ private let dxmt = GraphicsSetup(backend: .dxmt, directX12: false)
         #expect(!GameSetupAdvisor.hasBetterPicture(current, than: before) && GameSetupAdvisor.hasBetterPicture(before, than: current))
     }
 
+    /// At the lowest graphics, super resolution comes before a lower resolution, and a level change keeps it.
+    @Test func superResolutionComesBeforeALowerResolution() {
+        var current = LaunchSettings.defaults(for: "zzz"); current.fullscreen = true; current.gameGraphics = .lowest
+        func advise() -> LaunchSettings {
+            GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [dx12: 40, d3d: 30, dxmt: 30], atLevel: .init(fps: 40, gpuMilliseconds: 5)).settings
+        }
+        let first = advise()
+        #expect(first.upscaler == LaunchSettings.balancedUpscaler && first.resolutionScale == nil && first.frameLimit == 60)
+        current = first
+        #expect(advise().resolutionScale == 80 && advise().upscaler == LaunchSettings.balancedUpscaler)
+        current.gameGraphics = .medium
+        #expect(advise().gameGraphics == .low && advise().upscaler == LaunchSettings.balancedUpscaler)
+        // Sessions from before super resolution was read count as having it off.
+        #expect(AppModel.withoutIdleUpscaler(["10": 1, "22004": 0, "22005": 2]) == ["10": 1])
+        #expect(AppModel.withoutIdleUpscaler(["10": 1, "22004": 2, "22005": 2]) == ["10": 1, "22004": 2, "22005": 2])
+    }
+
     /// ZZZ on DirectX 12 once reported 0.4 ms of GPU time at 66 FPS.
     @Test func directX12GPUTimeNeverRaisesTheGraphics() {
         var current = LaunchSettings.defaults(for: "zzz"); current.fullscreen = true; current.frameLimit = 60; current.gameGraphics = .medium
@@ -179,12 +196,20 @@ private let dxmt = GraphicsSetup(backend: .dxmt, directX12: false)
             GameSetupAdvisor.advise(preset, game: game, current: current, mac: pro, measured: [dx12: 46, d3d: 30], refreshRate: 120)
         }
         let faster = preset(.frameRate)
-        #expect(faster.settings.gameGraphics == .low && faster.settings.resolutionScale == 90 && faster.settings.frameLimit == 120)
-        #expect(faster.settings.directX12 && faster.settings.inGameOptions == nil && !faster.trying)
-        #expect(faster.changes == [.customGraphics(from: ["10": 1], level: nil, to: .low), .resolution(from: nil, to: 90)])
+        #expect(faster.settings.gameGraphics == .low && faster.settings.resolutionScale == nil && faster.settings.frameLimit == 120)
+        #expect(faster.settings.directX12 && faster.settings.inGameOptions == LaunchSettings.balancedUpscaler && !faster.trying)
+        #expect(faster.changes == [.customGraphics(from: ["10": 1], level: nil, to: .low), .upscaler(from: [:], to: LaunchSettings.balancedUpscaler)])
         var reverted = faster.settings
         for change in faster.changes { change.revert(&reverted) }
         #expect(reverted == current)
+        // One change can stay without the other.
+        var kept = faster.settings; faster.changes[0].revert(&kept)
+        #expect(kept.inGameOptions == ["10": 1, "22004": 2, "22005": 2])
+        // Super resolution needs the DirectX 12 renderer; without it the resolution drops.
+        current.directX12 = false
+        let old = GameSetupAdvisor.advise(.frameRate, game: "zzz", current: current, mac: pro, measured: [d3d: 46])
+        #expect(old.settings.upscaler.isEmpty && old.settings.resolutionScale == 90)
+        current.directX12 = true
         #expect(preset(.balanced).settings.gameGraphics == .medium && preset(.balanced).settings.frameLimit == 60)
         #expect(preset(.quality).settings.gameGraphics == .high && preset(.quality).settings.frameLimit == 40)
         #expect(preset(.battery).settings.gameGraphics == .lowest && preset(.battery).settings.frameLimit == 30)

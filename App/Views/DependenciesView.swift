@@ -53,6 +53,7 @@ struct DependenciesView: View {
                     Task { await model.refreshRuntimes() }
                 }
                 .disabled(model.isStarting || model.runtimeCatalogRefreshing)
+                .uiSound(.refresh)
                 .help("Check installed dependencies and look for updates")
             }
         }
@@ -448,16 +449,12 @@ private struct StorageSection: View {
 
     /// One segment per graphics layer, its versions added up.
     private var segments: [ShareBar.Segment] {
-        Dictionary(grouping: installed.filter { $0.size > 0 }, by: \.name).map { name, versions in
-            ShareBar.Segment(id: name, tint: tint(versions[0].id), value: Double(versions.reduce(0) { $0 + $1.size }))
-        }
-        .sorted { $0.value > $1.value }
-    }
-
-    private func tint(_ id: String) -> Color {
-        if id.contains("dxmt") { return .blue }
-        if id.contains("d3dmetal") { return .purple }
-        return .accentColor
+        Dictionary(grouping: installed.filter { $0.size > 0 }, by: \.name).mapValues { Double($0.reduce(0) { $0 + $1.size }) }
+            .sorted { $0.value > $1.value }
+            .enumerated().map { index, layer in
+                // The largest is strongest; the rest step down in the same gray.
+                ShareBar.Segment(id: layer.key, tint: Color(nsColor: .textColor).opacity(max(0.2, 0.85 - 0.5 * Double(index))), value: layer.value)
+            }
     }
 
     private var measureKey: String {
@@ -523,12 +520,9 @@ private struct ActiveMenu: View {
             Button("Remove…", systemImage: "trash", role: .destructive, action: remove)
                 .disabled(!model.canRemoveRuntime(row.id))
         } label: {
-            Image(systemName: "ellipsis")
+            Image(systemName: "ellipsis").frame(width: 26, height: 26).glassEffect(.regular.interactive(), in: .circle).contentShape(.circle)
         }
-        .menuIndicator(.hidden)
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        .fixedSize()
+        .glassMenu()
         .help("More actions")
     }
 }

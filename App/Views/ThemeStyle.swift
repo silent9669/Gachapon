@@ -12,6 +12,7 @@ extension View {
         modifier(AppThemeStyle(theme: theme))
             // Buttons, menus and segmented pickers are capsules at every size, like the large ones.
             .buttonBorderShape(.capsule)
+            .toggleStyle(.mgSwitch)
     }
 
     /// The page's own background behind grouped forms and lists.
@@ -143,7 +144,7 @@ struct ThemePicker: View {
                     .frame(height: 34, alignment: .top)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.mgPlain)
         .accessibilityLabel(Text(verbatim: theme.name))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

@@ -26,7 +26,7 @@ struct RuntimeCatalogContract: Sendable {
                 component.patch.map({ $0.url.scheme?.lowercased() == "https" }) ?? true,
                 component.license.url.scheme?.lowercased() == "https",
                 baseline.manifest.components.contains(where: { compatibleLayout(component, $0) }),
-                component.patch.map({ $0.helperSha256 == D3DMetalLocalPatch.trustedHelper }) ?? true else {
+                component.patch.map({ D3DMetalLocalPatch.trustedHelpers.contains($0.helperSha256) }) ?? true else {
                 throw catalogError("Unsupported component layout or URL")
             }
         }

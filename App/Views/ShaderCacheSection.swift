@@ -18,7 +18,7 @@ struct ShaderCacheSection: View {
                 HStack {
                     Label("Gachapon Shader Cache", systemImage: "bolt.horizontal").font(.headline)
                     Spacer()
-                    Toggle("Load before playing", isOn: $preloads).toggleStyle(.switch).controlSize(.small)
+                    Toggle("Load before playing", isOn: $preloads).toggleStyle(.mgSwitch).controlSize(.small)
                 }
                 ForEach(games) { game in
                     HStack(spacing: 10) {

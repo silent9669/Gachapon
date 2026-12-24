@@ -56,7 +56,16 @@ public enum StarRailFrameRate: Sendable, Equatable {
 public enum StarRailFrameRateOutcome: Sendable, Equatable {
     case applied, unchanged, missing, unreadable
 }
+
+public enum GameDataTransferOutcome: Sendable, Equatable {
+    case done(values: Int, album: Int)
+    case noSource, skipped, failed
+}
+
 public struct PreparationOutcome: Sendable, Equatable {
     public let starRailFrameRate: StarRailFrameRateOutcome?
-    public init(starRailFrameRate: StarRailFrameRateOutcome? = nil) { self.starRailFrameRate = starRailFrameRate }
+    public let gameData: GameDataTransferOutcome?
+    public init(starRailFrameRate: StarRailFrameRateOutcome? = nil, gameData: GameDataTransferOutcome? = nil) {
+        self.starRailFrameRate = starRailFrameRate; self.gameData = gameData
+    }
 }

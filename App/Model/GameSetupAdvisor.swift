@@ -10,6 +10,22 @@ struct GraphicsSetup: Hashable, Sendable {
     let directX12: Bool
 }
 
+extension LaunchSettings {
+    /// ZZZ's super resolution among the single in-game choices.
+    var upscaler: [String: Int] {
+        get { (inGameOptions ?? [:]).filter { ZenlessGraphics.Entry(rawValue: $0.key)?.isUpscaler == true } }
+        set { let all = (menuOptions ?? [:]).merging(newValue) { $1 }; inGameOptions = all.isEmpty ? nil : all }
+    }
+
+    /// The other single choices, which a graphics level replaces.
+    var menuOptions: [String: Int]? {
+        get { let menu = (inGameOptions ?? [:]).filter { ZenlessGraphics.Entry(rawValue: $0.key)?.isUpscaler != true }; return menu.isEmpty ? nil : menu }
+        set { let all = (newValue ?? [:]).merging(upscaler) { $1 }; inGameOptions = all.isEmpty ? nil : all }
+    }
+
+    static let balancedUpscaler = Dictionary(uniqueKeysWithValues: ZenlessGraphics.balancedUpscaler.map { ($0.key.rawValue, $0.value) })
+}
+
 /// The choices in Optimize.
 enum OptimizePreset: String, CaseIterable, Sendable { case automatic, frameRate, balanced, quality, battery }
 
@@ -31,6 +47,8 @@ struct GameSetupAdvice: Equatable {
         case gameGraphics(from: GameGraphicsLevel?, to: GameGraphicsLevel?)
         /// Single choices in the game's menu give way to a level.
         case customGraphics(from: [String: Int], level: GameGraphicsLevel?, to: GameGraphicsLevel?)
+        /// ZZZ's super resolution entries.
+        case upscaler(from: [String: Int], to: [String: Int])
         case fullscreen(from: Bool?, to: Bool?)
         case resolution(from: Int?, to: Int?)
 
@@ -42,7 +60,8 @@ struct GameSetupAdvice: Equatable {
             case .retina(let from, _): settings.retina = from
             case .unlock(let from, _): settings.unlockFPS = from
             case .gameGraphics(let from, _): settings.gameGraphics = from
-            case .customGraphics(let from, let level, _): settings.gameGraphics = level; settings.inGameOptions = from
+            case .customGraphics(let from, let level, _): settings.gameGraphics = level; settings.menuOptions = from
+            case .upscaler(let from, _): settings.upscaler = from
             case .fullscreen(let from, _): settings.fullscreen = from
             case .resolution(let from, _): settings.resolutionScale = from
             }
@@ -107,7 +126,7 @@ enum GameSetupAdvisor {
     /// The next simpler pictures: lower graphics at this resolution, or lower resolutions once the graphics are at the bottom.
     private static func simplerPictures(_ settings: LaunchSettings, levels: Bool) -> [LaunchSettings] {
         if levels, settings.gameGraphics != .lowest {
-            return GameGraphicsLevel.allCases.filter { $0 < settings.gameGraphics ?? .high }.map { var next = settings; next.gameGraphics = $0; next.inGameOptions = nil; return next }
+            return GameGraphicsLevel.allCases.filter { $0 < settings.gameGraphics ?? .high }.map { var next = settings; next.gameGraphics = $0; next.menuOptions = nil; return next }
         }
         return LaunchSettings.resolutionScales.filter { $0 < settings.resolutionScale ?? 100 }.map { var next = settings; next.resolutionScale = $0; return next }
     }
@@ -156,7 +175,10 @@ enum GameSetupAdvisor {
                 } else if simplerPictures(current, levels: levels).contains(where: { paceAt($0).map { $0 < pace * 1.05 } ?? false }) {
                     // Already tried: only an even limit helps.
                 } else if levels, current.gameGraphics != .lowest {
-                    settings.gameGraphics = current.gameGraphics.map { $0.lower ?? $0 } ?? (pace < 40 ? .low : .medium); settings.inGameOptions = nil; stepped = true
+                    settings.gameGraphics = current.gameGraphics.map { $0.lower ?? $0 } ?? (pace < 40 ? .low : .medium); settings.menuOptions = nil; stepped = true
+                } else if LaunchResolver.supportsUpscaler(game, settings: settings), current.upscaler.isEmpty {
+                    // Super resolution draws fewer pixels too, but keeps the text sharp.
+                    settings.upscaler = LaunchSettings.balancedUpscaler; stepped = true
                 } else if current.fullscreen != false, let scale = lowerResolution(from: current.resolutionScale ?? 100, fps: pace) {
                     settings.resolutionScale = scale; stepped = true
                 }
@@ -165,7 +187,7 @@ enum GameSetupAdvisor {
                 if let scale = current.resolutionScale {
                     settings.resolutionScale = LaunchSettings.resolutionScales.last { $0 > scale }
                 } else if levels, let higher = current.gameGraphics?.higher {
-                    settings.gameGraphics = higher; settings.inGameOptions = nil
+                    settings.gameGraphics = higher; settings.menuOptions = nil
                 }
             }
         }
@@ -191,11 +213,12 @@ enum GameSetupAdvisor {
         if current.frameLimit != settings.frameLimit { changes.append(.frameLimit(from: current.frameLimit, to: settings.frameLimit)) }
         if current.retina != settings.retina { changes.append(.retina(from: current.retina, to: settings.retina)) }
         if current.unlockFPS != settings.unlockFPS { changes.append(.unlock(from: current.unlockFPS, to: settings.unlockFPS)) }
-        if let options = current.inGameOptions, settings.inGameOptions == nil {
+        if let options = current.menuOptions, settings.menuOptions == nil {
             changes.append(.customGraphics(from: options, level: current.gameGraphics, to: settings.gameGraphics))
         } else if current.gameGraphics != settings.gameGraphics {
             changes.append(.gameGraphics(from: current.gameGraphics, to: settings.gameGraphics))
         }
+        if current.upscaler != settings.upscaler { changes.append(.upscaler(from: current.upscaler, to: settings.upscaler)) }
         if current.fullscreen != settings.fullscreen { changes.append(.fullscreen(from: current.fullscreen, to: settings.fullscreen)) }
         if current.resolutionScale != settings.resolutionScale { changes.append(.resolution(from: current.resolutionScale, to: settings.resolutionScale)) }
         return changes
@@ -221,6 +244,9 @@ enum GameSetupAdvisor {
         }
         if levels { settings.gameGraphics = level; settings.inGameOptions = nil }
         settings.resolutionScale = settings.fullscreen == false ? nil : scale
+        if preset == .frameRate, LaunchResolver.supportsUpscaler(game, settings: settings) {
+            settings.upscaler = LaunchSettings.balancedUpscaler; settings.resolutionScale = nil
+        }
         switch preset {
         case .battery:
             settings.frameLimit = 30; settings.unlockFPS = false; settings.retina = false

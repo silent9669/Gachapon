@@ -35,7 +35,14 @@ private func resolve(_ game: String, settings: LaunchSettings? = nil, components
     #expect(value.copyIfPresent.first?.toSystem32 == "HoYoKProtect.sys")
     #expect(value.requiredComponents == [.steamShim])
     #expect(value.preparation == PreparationRequest(retina: false, steamShim: roots[.steamShim], dxmtExtras: [], nvidiaKeys: false, windowsVersion: .win11,
-        gameGraphics: GameGraphicsRequest(registryKey: "HKCU\\Software\\miHoYo\\Genshin Impact", settings: .genshin, level: nil, fullscreen: nil)))
+        gameGraphics: GameGraphicsRequest(registryKey: "HKCU\\Software\\miHoYo\\Genshin Impact", settings: .genshin, level: nil, fullscreen: nil),
+        gameData: GameDataTransferRequest(gameID: "genshin", product: "Genshin Impact", installRoot: installRoot, albumDataDirectory: nil)))
+}
+
+@Test(arguments: GameDefinition.all) func gameDataTransferIsScopedToEachEdition(game: GameDefinition) throws {
+    let request = try #require(resolve(game.id).preparation.gameData)
+    #expect(request.gameID == game.id && request.product == game.unityLogProductName && request.installRoot == installRoot)
+    #expect(request.albumDataDirectory == (game.family == .petitPlanet ? "PetitPlanet_Data/Persistent/PhData" : nil))
 }
 
 @Test func gameSettingsFollowEachGamesOwnKey() throws {
@@ -291,6 +298,11 @@ func windows11ProfileIsScopedAndIndependentOfPatches(game: String, backend: Runt
     #expect(try JSONDecoder().decode(LaunchSettings.self, from: JSONEncoder().encode(saved)).resolutionScale == 70)
     saved.inGameOptions = ["10": 1]
     #expect(try JSONDecoder().decode(LaunchSettings.self, from: JSONEncoder().encode(saved)) == saved && saved.graphicsLabel == "custom")
+    #expect(LaunchResolver.gameGraphicsRequest("zzz", settings: saved)?.options == [.shadows: 1])
+    saved.inGameOptions = ["10": 1, "22004": 2]; saved.backend = .d3dmetal; saved.directX12 = true
+    try saved.validate()
+    #expect(LaunchResolver.gameGraphicsRequest("zzz", settings: saved)?.options == [.shadows: 1, .upscaler: 2])
+    saved.directX12 = false
     #expect(LaunchResolver.gameGraphicsRequest("zzz", settings: saved)?.options == [.shadows: 1])
     for unknown in [["10": 3], ["10": -1], ["3": 0], ["110": 1]] {
         saved.inGameOptions = unknown

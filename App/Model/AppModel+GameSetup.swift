@@ -53,7 +53,7 @@ import RuntimeManager
     /// The game's graphics choices a launch with these settings leaves it with.
     func graphicsDetails(for gameID: String, settings: LaunchSettings) -> [String: Int]? {
         guard let kind = LaunchResolver.gameGraphicsSettings(gameID) else { return nil }
-        return inGameGraphics[gameID]?.next(level: settings.gameGraphics, options: settings.inGameOptions, settings: kind)
+        return inGameGraphics[gameID]?.next(level: settings.gameGraphics, options: LaunchResolver.inGameOptions(gameID, settings: settings), settings: kind)
     }
 
     /// Whether other windows covered the game in most of its last three measured sessions.
@@ -79,13 +79,19 @@ import RuntimeManager
         return result
     }
 
+    /// Sessions recorded before super resolution was read compare with those that had it off.
+    nonisolated static func withoutIdleUpscaler(_ graphics: [String: Int]) -> [String: Int] {
+        graphics[ZenlessGraphics.Entry.upscaler.rawValue] ?? 0 != 0 ? graphics
+            : graphics.filter { ZenlessGraphics.Entry(rawValue: $0.key)?.isUpscaler != true }
+    }
+
     /// The mean pace and GPU time of the last three sessions like these settings: the same setup and
     /// resolution, and every in-game graphics choice the same. Sessions recorded without their choices
     /// count by the level Gachapon set.
     func measured(for gameID: String, settings: LaunchSettings) -> GameSetupAdvisor.LevelStats? {
         let sessions = evidence(for: gameID, setup: GameSetupAdvisor.setup(of: settings, game: gameID)).filter { $0.resolutionScale == settings.resolutionScale }
-        let details = graphicsDetails(for: gameID, settings: settings)
-        var same = details.map { details in sessions.filter { $0.graphics == details } } ?? []
+        let details = graphicsDetails(for: gameID, settings: settings).map(Self.withoutIdleUpscaler)
+        var same = details.map { details in sessions.filter { $0.graphics.map(Self.withoutIdleUpscaler) == details } } ?? []
         if same.isEmpty, settings.graphicsLabel != nil || settings.resolutionScale != nil {
             same = sessions.filter { $0.graphicsLevel == settings.graphicsLabel && ($0.graphics == nil || details == nil) }
         }

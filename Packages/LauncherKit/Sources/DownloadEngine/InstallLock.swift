@@ -12,13 +12,19 @@ public final class InstallLock: Sendable {
     public enum Mode: Sendable { case exclusive, shared }
     private let handle: Mutex<FileHandle?>
 
-    public init(fs: ContainedFileSystem, path: SafeRelativePath, mode: Mode = .exclusive) throws {
+    /// `patience` waits for a holder that is only reading. It blocks the thread, so use it on BlockingIO.
+    public init(fs: ContainedFileSystem, path: SafeRelativePath, mode: Mode = .exclusive, patience: Duration = .zero) throws {
         let opened = try fs.openForWriting(at: path, truncate: false)
+        let deadline = ContinuousClock.now + patience
         do {
             while true {
                 guard !Task.isCancelled else { throw LauncherError.cancelled }
                 if flock(opened.fileDescriptor, (mode == .exclusive ? LOCK_EX : LOCK_SH) | LOCK_NB) == 0 { break }
-                if errno == EWOULDBLOCK || errno == EAGAIN { throw LauncherError.busy("install root in use") }
+                if errno == EWOULDBLOCK || errno == EAGAIN {
+                    guard ContinuousClock.now < deadline else { throw LauncherError.busy("install root in use") }
+                    usleep(10_000)
+                    continue
+                }
                 guard errno == EINTR else { throw LauncherError.io("Cannot lock install root") }
             }
         } catch { try? opened.close(); throw error }

@@ -7,11 +7,11 @@ import DownloadEngine
 /// One OS-backed lease covers component acquisition, assembly, publication and cleanup.
 final class RuntimeStoreLease: Sendable {
     let lock: InstallLock
-    init(store: RuntimeStore) throws {
+    init(store: RuntimeStore, patience: Duration = .zero) throws {
         let fs = try ContainedFileSystem(root: store.paths.root)
         let path = try RuntimeJSONFile.relativePath(store.paths.runtimes, root: store.paths.root)
         try fs.createDirectory(at: path)
-        lock = try InstallLock(fs: fs, path: SafeRelativePath("\(path)/.lock"))
+        lock = try InstallLock(fs: fs, path: SafeRelativePath("\(path)/.lock"), patience: patience)
     }
 }
 
@@ -51,7 +51,8 @@ public struct RuntimeBundleManager: Sendable {
 
     public func installed(_ bundle: RuntimeBundle) async throws -> InstalledRuntimeBundle? {
         try await BlockingIO.run {
-            let lease = try RuntimeStoreLease(store: store)
+            // Two scans at once, as at startup, must not report each other as a running operation.
+            let lease = try RuntimeStoreLease(store: store, patience: .seconds(2))
             defer { withExtendedLifetime(lease) {} }
             return try inspect(bundle)
         }

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Gachapon — see LICENSE and NOTICE.
-import Charts
 import SwiftUI
 
 /// Hours and minutes that count up from zero when they first appear. Instant when motion is reduced.
@@ -33,44 +32,31 @@ struct RevealModifier: ViewModifier {
     }
 }
 
-private struct DayGameHours: Identifiable {
-    let day: Date
-    let game: String
-    let hours: Double
-    var id: String { "\(day.timeIntervalSinceReferenceDate)|\(game)" }
-}
-
-/// Play hours per day, stacked by game, drawn in from the baseline.
+/// Play time per day, drawn in from the baseline; today stands out.
 struct DailyBars: View {
     let stats: PlayStats
-    let games: [LauncherGame]
     let days: Int
-    var labels = true
     @State private var reveal = 0.0
 
-    private var rows: [DayGameHours] {
-        games.flatMap { game in
-            stats.dailyTotals(days: days, game: game.id).map { DayGameHours(day: $0.day, game: game.id, hours: $0.seconds / 3600) }
-        }
-    }
-
     var body: some View {
-        let rows = rows
-        let top = max(1, Dictionary(grouping: rows, by: \.day).values.map { $0.reduce(0) { $0 + $1.hours } }.max() ?? 1)
-        Chart(rows) { row in
-            BarMark(x: .value("Day", row.day, unit: .day), y: .value("Hours", row.hours * reveal), width: .ratio(0.62))
-                .foregroundStyle(by: .value("Game", row.game))
-                .clipShape(.rect(cornerRadius: 3, style: .continuous))
-        }
-        .chartForegroundStyleScale(domain: games.map(\.id), range: games.map(\.tint))
-        .chartLegend(.hidden)
-        .chartYScale(domain: 0...top)
-        .chartYAxis(.hidden)
-        .chartXAxis {
-            if labels {
-                AxisMarks(values: .stride(by: .day, count: days > 7 ? 2 : 1)) { _ in
-                    AxisValueLabel(format: .dateTime.weekday(.narrow), anchor: .top)
+        let totals = stats.dailyTotals(days: days)
+        // An hour fills the chart at least, so a few minutes don't look like a long day.
+        let top = max(3600, totals.map(\.seconds).max() ?? 0)
+        HStack(spacing: 8) {
+            ForEach(totals, id: \.day) { total in
+                let isToday = total.day == totals.last?.day
+                VStack(spacing: 6) {
+                    GeometryReader { proxy in
+                        RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            .fill(Color(nsColor: .textColor).opacity(isToday ? 1 : 0.35))
+                            .frame(height: total.seconds > 0 ? max(4, proxy.size.height * total.seconds / top * reveal) : 2)
+                            .frame(maxHeight: .infinity, alignment: .bottom)
+                    }
+                    Text(total.day, format: .dateTime.weekday(.narrow))
+                        .font(.caption2.weight(isToday ? .bold : .regular))
+                        .foregroundStyle(isToday ? .primary : .secondary)
                 }
+                .help(Duration.seconds(total.seconds).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)))
             }
         }
         .modifier(RevealModifier(progress: $reveal, delay: 0.1))
@@ -108,38 +94,41 @@ struct ShareBar: View {
     }
 }
 
-/// A calendar heatmap: one column per week, one row per weekday, the busiest days brightest.
+/// A calendar heatmap: one column per week and one row per weekday, as many weeks as fit, the
+/// busiest days strongest.
 struct ActivityHeatmap: View {
     let stats: PlayStats
-    let weeks: Int
-    var game: String?
     @State private var revealed = false
     @Environment(\.calendar) private var calendar
     @Environment(\.motionReduced) private var reduced
+    private static let gap: CGFloat = 3
 
     var body: some View {
+        // The cells grow with the card, within reason.
+        GeometryReader { proxy in
+            let step = (proxy.size.height + Self.gap) / 7
+            grid(step: step, weeks: max(1, Int((proxy.size.width + Self.gap) / step)))
+        }
+        .frame(minHeight: 88, maxHeight: 130)
+        .opacity(revealed || reduced ? 1 : 0)
+        .motionAnimation(.smooth(duration: 0.35), value: revealed)
+        .task { revealed = true }
+        .accessibilityHidden(true)
+    }
+
+    private func grid(step: CGFloat, weeks: Int) -> some View {
         // Whole weeks, so the grid's first column starts on the calendar's first weekday.
         let today = calendar.startOfDay(for: .now)
         let weekday = (calendar.component(.weekday, from: today) - calendar.firstWeekday + 7) % 7
-        let days = weeks * 7 - (6 - weekday)
-        let totals = stats.dailyTotals(days: days, game: game)
-        let peak = max(totals.map(\.seconds).max() ?? 0, 1)
-        HStack(spacing: 3) {
-            ForEach(0..<weeks, id: \.self) { column in
-                VStack(spacing: 3) {
-                    ForEach(0..<7, id: \.self) { row in
-                        let index = column * 7 + row
-                        let value = index < totals.count ? totals[index].seconds : nil
-                        RoundedRectangle(cornerRadius: 3, style: .continuous)
-                            .fill(value.map { $0 > 0 ? Color.accentColor.opacity(0.28 + 0.72 * min(1, $0 / peak)) : Color.primary.opacity(0.07) } ?? .clear)
-                            .frame(width: 11, height: 11)
-                            .opacity(revealed || reduced ? 1 : 0)
-                            .motionAnimation(.smooth(duration: 0.35).delay(Double(column) * 0.02), value: revealed)
-                    }
-                }
+        let totals = stats.dailyTotals(days: weeks * 7 - (6 - weekday))
+        let peak = max(totals.map(\.seconds).max() ?? 0, 1), side = step - Self.gap
+        return Canvas { context, _ in
+            for (index, total) in totals.enumerated() {
+                let rect = CGRect(x: CGFloat(index / 7) * step, y: CGFloat(index % 7) * step, width: side, height: side)
+                context.fill(Path(roundedRect: rect, cornerRadius: side / 4, style: .continuous),
+                    with: .style(.primary.opacity(total.seconds > 0 ? 0.3 + 0.6 * total.seconds / peak : 0.07)))
             }
         }
-        .task { revealed = true }
     }
 }
 
@@ -222,7 +211,7 @@ struct MonthCalendar: View {
                     .frame(width: 20, height: 20)
                     .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.mgPlain)
             .foregroundStyle(.secondary)
         } else {
             Button(action: action) { Image(systemName: systemName) }

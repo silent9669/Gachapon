@@ -36,7 +36,7 @@ struct EventRow: View {
 
         if let link = event.link {
             Button { NSWorkspace.shared.open(link) } label: { row }
-                .buttonStyle(.plain)
+                .buttonStyle(.mgPlain)
                 .onHover { hovered = $0 }
                 .accessibilityHint(Text("Opens in your browser"))
         } else {

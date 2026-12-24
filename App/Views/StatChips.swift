@@ -24,19 +24,19 @@ struct StatChips: View {
             Button { editing = true } label: {
             GlassEffectContainer(spacing: 6) {
                 HStack(spacing: 6) {
-                    chip("cpu", tint: .blue) { Text(verbatim: settings.backend == .d3dmetal ? "D3DMetal" : "DXMT") }
-                    chip("speedometer", tint: .orange) {
+                    chip("cpu") { Text(verbatim: settings.backend == .d3dmetal ? "D3DMetal" : "DXMT") }
+                    chip("speedometer") {
                         if settings.unlockFPS { Text(settings.unlockTarget, format: .number) }
                         else if let limit = settings.frameLimit { Text(limit, format: .number) } else { Text("Off") }
                     }
-                    if model.gameModeEnabled { chip("gamecontroller.fill", tint: .green) { EmptyView() }.help("Game Mode for games") }
-                    if let name = gamepad.controllerName { chip(Self.symbol(for: name), tint: .purple) { EmptyView() }.help(Text(verbatim: name)) }
-                    if settings.metalHUD { chip("chart.xyaxis.line", tint: .pink) { EmptyView() }.help("Performance overlay") }
+                    if model.gameModeEnabled { chip("gamecontroller.fill") { EmptyView() }.help("Game Mode for games") }
+                    if let name = gamepad.controllerName { chip(Self.symbol(for: name)) { EmptyView() }.help(Text(verbatim: name)) }
+                    if settings.metalHUD { chip("chart.xyaxis.line") { EmptyView() }.help("Performance overlay") }
                 }
                 .contentShape(.rect)
             }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.mgPlain)
             .accessibilityLabel(Text("Game Settings"))
             .sheet(isPresented: $editing) { GameSettingsSheet(game: game) }
         }
@@ -51,12 +51,12 @@ struct StatChips: View {
         return "gamecontroller"
     }
 
-    /// One glass capsule per fact: a tinted symbol and its value in white.
-    private func chip<V: View>(_ symbol: String, tint: Color, @ViewBuilder _ value: () -> V) -> some View {
+    /// One glass capsule per fact: its symbol and value in white.
+    private func chip<V: View>(_ symbol: String, @ViewBuilder _ value: () -> V) -> some View {
         HStack(spacing: 6) {
             Image(systemName: symbol)
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(tint)
+                .foregroundStyle(.white.opacity(0.75))
                 .accessibilityHidden(true)
             value()
                 .foregroundStyle(.white)

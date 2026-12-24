@@ -4,37 +4,52 @@ import AppKit
 import LauncherCore
 import SwiftUI
 
-/// Home on one screen: the console-style spotlight on top, then three glass cards —
-/// today's play, the daily check-in and codes, and what needs attention with the streak.
+/// Home on one screen: the focused game's key art beside four cards — play time, activity, codes
+/// and pull history. The cards are monochrome; the games' own icons are the color.
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Binding var page: Page
     /// The shared art cache: the spotlight's key art loads through it.
     let images: ArtImageCache
+    @State private var codesGame: String?
+    @State private var historyGame: String?
+    @State private var showsHistory: LauncherGame?
 
     var body: some View {
-        VStack(spacing: 16) {
-            HomeSpotlight(page: $page, images: images)
-            HStack(alignment: .top, spacing: 16) {
-                HomeCard("Today") { TodayCard() }
-                HomeCard("Redeem Code") { CodesCard() } accessory: {
-                    Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.redeemCodes.refresh(force: true) } }
-                        .buttonStyle(.mgIcon)
-                        .controlSize(.small)
+        GeometryReader { proxy in
+            HStack(spacing: 16) {
+                HomeSpotlight(page: $page, images: images)
+                    .frame(width: max(360, (proxy.size.width - 40) * 0.36))
+                Grid(horizontalSpacing: 16, verticalSpacing: 16) {
+                    GridRow {
+                        HomeCard("Play Time") { PlayTimeCard() }
+                        HomeCard("Activity") { ActivityCard(page: $page) }
+                    }
+                    GridRow {
+                        HomeCard("Codes") { CodesCard(selection: $codesGame) } accessory: {
+                            CodesAccessory(selection: codesGame)
+                        }
+                        HomeCard(historyTitle) { HistoryCard(selection: $historyGame, opened: showsHistory == nil) } accessory: {
+                            if let game = HistoryCard.games(model).selected(historyGame) {
+                                iconButton("Open", symbol: "arrow.up.left.and.arrow.down.right") { showsHistory = game }
+                            }
+                        }
+                    }
                 }
-                HomeCard("Activity") { StreakCard(page: $page) }
             }
-            .frame(height: 236)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .frame(maxWidth: .infinity)
         .pageBackground()
         .themedSurface()
         .navigationTitle("Home")
-        .task(id: keyArtURLs) { images.warm(keyArtURLs) }
+        .task(id: keyArtURLs) { images.warm(keyArtURLs, portrait: true) }
         .task { await model.redeemCodes.refresh() }
+        .sheet(item: $showsHistory) { WishHistoryView(game: $0) }
+    }
+
+    private var historyTitle: Text {
+        Text(verbatim: WishHistoryView.title(HistoryCard.games(model).selected(historyGame).flatMap { GameDefinition.find($0.id)?.family }))
     }
 
     /// Every visible game's key art: the first background slide with an image, in server order.
@@ -47,23 +62,26 @@ struct HomeView: View {
 
 /// A titled Liquid Glass card that fills its share of the row.
 private struct HomeCard<Content: View, Accessory: View>: View {
-    let title: LocalizedStringKey
+    let title: Text
     @ViewBuilder let content: Content
     @ViewBuilder let accessory: Accessory
 
-    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content, @ViewBuilder accessory: () -> Accessory = { EmptyView() }) {
+    init(_ title: Text, @ViewBuilder content: () -> Content, @ViewBuilder accessory: () -> Accessory = { EmptyView() }) {
         self.title = title; self.content = content(); self.accessory = accessory()
+    }
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content, @ViewBuilder accessory: () -> Accessory = { EmptyView() }) {
+        self.init(Text(title), content: content, accessory: accessory)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text(title).font(.headline)
+            HStack(spacing: 6) {
+                title.font(.headline).lineLimit(1)
                 Spacer()
                 accessory
             }
-            content
-            Spacer(minLength: 0)
+            .frame(height: 24)
+            content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .padding(18)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -71,109 +89,208 @@ private struct HomeCard<Content: View, Accessory: View>: View {
     }
 }
 
-/// Today's total and timeline, then this week's bars.
-private struct TodayCard: View {
+@MainActor private func iconButton(_ title: LocalizedStringKey, symbol: String, action: @escaping () -> Void) -> some View {
+    Button(title, systemImage: symbol, action: action)
+        .buttonStyle(.mgIcon)
+        .controlSize(.small)
+        .help(title)
+}
+
+private extension [LauncherGame] {
+    /// The picked game, else the first.
+    func selected(_ id: String?) -> LauncherGame? { first { $0.id == id } ?? first }
+}
+
+private func duration(_ seconds: TimeInterval) -> String {
+    Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes], width: .narrow))
+}
+
+/// The week's total against the week before, a bar per day, and the time in each game.
+private struct PlayTimeCard: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayTimeStore.self) private var playTime
     @Environment(\.calendar) private var calendar
 
     var body: some View {
         let stats = playTime.stats(calendar: calendar)
+        let shares = stats.shares(days: 7).compactMap { share in model.visibleGames.first { $0.id == share.game }.map { ($0, share.seconds) } }
         VStack(alignment: .leading, spacing: 10) {
-            CountUpDuration(seconds: stats.dailyTotals(days: 1).first?.seconds ?? 0)
-                .font(.title.weight(.bold))
-            DayTimeline(segments: stats.daySegments(), games: model.visibleGames)
-            DailyBars(stats: stats, games: model.visibleGames, days: 7)
-                .frame(maxHeight: .infinity)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                CountUpDuration(seconds: stats.total(days: 7)).font(.title.weight(.bold))
+                if let trend = stats.weekTrend() {
+                    Label { Text(abs(trend), format: .percent.precision(.fractionLength(0))) } icon: { Image(systemName: trend < 0 ? "arrow.down" : "arrow.up") }
+                        .labelStyle(.titleAndIcon)
+                        .font(.callout.weight(.medium)).monospacedDigit().foregroundStyle(.secondary)
+                }
+            }
+            DailyBars(stats: stats, days: 7).frame(maxHeight: .infinity)
+            HStack(spacing: 12) {
+                ForEach(shares.prefix(3), id: \.0.id) { game, seconds in
+                    HStack(spacing: 6) {
+                        GameAvatar(game: game, art: model.gameArt[game.id], size: 22)
+                        Text(duration(seconds)).font(.caption.weight(.medium)).monospacedDigit().lineLimit(1)
+                    }
+                    .help(game.name)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel([game.name, duration(seconds)].formatted(.list(type: .and, width: .narrow)))
+                }
+            }
+            .frame(height: 22)
         }
     }
 }
 
-/// Pick a game by its avatar, then its codes newest first: new ones (added this week and
-/// not opened) are marked; a click opens the official redemption page with the code filled in.
-private struct CodesCard: View {
+/// Game icons as a row of toggles; a badge counts what's new.
+private struct GamePicker: View {
     @Environment(AppModel.self) private var model
     @Environment(\.motionReduced) private var reduced
-    @State private var selectedID: String?
-    @State private var showsAll = false
+    let games: [LauncherGame]
+    @Binding var selection: String?
+    var badge: (LauncherGame) -> Int = { _ in 0 }
 
-    private var games: [(LauncherGame, GameDefinition)] {
-        model.visibleGames.compactMap { game in
-            GameDefinition.find(game.id).flatMap { GameLinks.redeem($0) == nil ? nil : (game, $0) }
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(games) { game in
+                let selected = game.id == games.selected(selection)?.id, count = badge(game)
+                Button { withAnimation(reduced ? nil : .snappy) { selection = game.id } } label: {
+                    HStack(spacing: 6) {
+                        GameAvatar(game: game, art: model.gameArt[game.id], size: 22)
+                        if count > 0 { Text(count, format: .number).font(.caption.bold()).monospacedDigit() }
+                    }
+                    .padding(.horizontal, 6)
+                    .frame(height: 30)
+                    .background(.primary.opacity(selected ? 0.14 : 0), in: .capsule)
+                    .opacity(selected ? 1 : 0.6)
+                    .contentShape(.capsule)
+                }
+                .buttonStyle(.mgPlain)
+                .help(game.name)
+                .accessibilityLabel(game.name)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
         }
+    }
+}
+
+@MainActor private func redeem(_ code: RedeemCode, _ definition: GameDefinition, _ model: AppModel) {
+    model.redeemCodes.markSeen(code.code)
+    if let url = GameLinks.redeem(definition, code: code.code) { NSWorkspace.shared.open(url) }
+}
+
+/// One game's codes newest first: new ones (added this week and not opened) are marked; a click
+/// opens the official redemption page with the code filled in.
+private struct CodesCard: View {
+    @Environment(AppModel.self) private var model
+    @Binding var selection: String?
+
+    static func games(_ model: AppModel) -> [LauncherGame] {
+        model.visibleGames.filter { GameDefinition.find($0.id).flatMap { GameLinks.redeem($0) } != nil }
     }
 
     var body: some View {
-        let games = games
-        if let (game, definition) = games.first(where: { $0.0.id == selectedID }) ?? games.first {
+        let games = Self.games(model)
+        if let definition = games.selected(selection).flatMap({ GameDefinition.find($0.id) }) {
             let codes = model.redeemCodes.codes[definition.family] ?? []
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 6) {
-                    // Avatar pills: the selected game is filled, a badge counts its new codes.
-                    ForEach(games, id: \.0.id) { candidate, family in
-                        let selected = candidate.id == game.id
-                        let count = model.redeemCodes.newCount(family.family)
-                        Button { withAnimation(reduced ? nil : .snappy) { selectedID = candidate.id } } label: {
-                            HStack(spacing: 6) {
-                                GameAvatar(game: candidate, art: model.gameArt[candidate.id], size: 22)
-                                if count > 0 {
-                                    Text(count, format: .number).font(.caption.bold()).monospacedDigit()
-                                }
-                            }
-                            .padding(.horizontal, 6)
-                            .frame(height: 30)
-                            .background(selected ? AnyShapeStyle(candidate.tint.opacity(0.45)) : AnyShapeStyle(.clear), in: .capsule)
-                            .contentShape(.capsule)
-                        }
-                        .buttonStyle(.plain)
-                        .glassEffect(.regular.interactive(), in: .capsule)
-                        .help(candidate.name)
-                        .accessibilityLabel(candidate.name)
-                    }
-                    Spacer(minLength: 4)
-                    moreButton(codes, definition)
-                    if let url = GameLinks.checkIn(definition) {
-                        Button("Check In", systemImage: "calendar.badge.checkmark") { NSWorkspace.shared.open(url) }
-                            .buttonStyle(.mgSecondary)
-                            .controlSize(.small)
-                            .help("Daily Check-In")
-                    }
-                }
-                ForEach(codes.prefix(3), id: \.code) { code in
-                    CodeRow(code: code, isNew: model.redeemCodes.isNew(code)) { redeem(code, definition) }
+                GamePicker(games: games, selection: $selection) { game in
+                    GameDefinition.find(game.id).map { model.redeemCodes.newCount($0.family) } ?? 0
                 }
                 if codes.isEmpty {
                     Text("No active codes").foregroundStyle(.secondary).font(.callout)
+                } else {
+                    ScrollView {
+                        VStack(spacing: 6) {
+                            ForEach(codes, id: \.code) { code in
+                                CodeRow(code: code, isNew: model.redeemCodes.isNew(code)) { redeem(code, definition, model) }
+                            }
+                        }
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .clipShape(.rect(cornerRadius: 16, style: .continuous))
                 }
             }
         }
     }
+}
 
-    @ViewBuilder private func moreButton(_ codes: [RedeemCode], _ definition: GameDefinition) -> some View {
-                if codes.count > 3 {
-                    Button { showsAll = true } label: { Text(codes.count - 3, format: .number.sign(strategy: .always())) }
-                        .buttonStyle(.mgSecondary)
-                        .help("More codes")
-                        .controlSize(.small)
-                        .popover(isPresented: $showsAll) {
-                            VStack(spacing: 6) {
-                                ForEach(codes.dropFirst(3), id: \.code) { code in
-                                    CodeRow(code: code, isNew: model.redeemCodes.isNew(code)) { redeem(code, definition) }
-                                }
-                            }
-                            .padding(12)
-                            .frame(width: 320)
-                        }
-                }
-    }
+private struct CodesAccessory: View {
+    @Environment(AppModel.self) private var model
+    let selection: String?
 
-    private func redeem(_ code: RedeemCode, _ definition: GameDefinition) {
-        model.redeemCodes.markSeen(code.code)
-        if let url = GameLinks.redeem(definition, code: code.code) { NSWorkspace.shared.open(url) }
+    var body: some View {
+        if let url = CodesCard.games(model).selected(selection).flatMap({ GameDefinition.find($0.id) }).flatMap({ GameLinks.checkIn($0) }) {
+            iconButton("Daily Check-In", symbol: "calendar.badge.checkmark") { NSWorkspace.shared.open(url) }
+        }
+        iconButton("Refresh", symbol: "arrow.clockwise") { Task { await model.redeemCodes.refresh(force: true) } }.uiSound(.refresh)
     }
 }
 
-/// One code: a "New" mark, the code and the day it was added, then Copy and Redeem.
+/// How far each banner of one game is from its guarantee, from the saved history.
+private struct HistoryCard: View {
+    @Environment(AppModel.self) private var model
+    @Binding var selection: String?
+    /// Turns true when the history window closes, which may have read new pulls.
+    let opened: Bool
+    @State private var pulls: [WishHistory.Pull] = []
+
+    private struct Source: Equatable {
+        let game: String?
+        let opened: Bool
+    }
+
+    static func games(_ model: AppModel) -> [LauncherGame] {
+        model.visibleGames.filter { GameDefinition.find($0.id).map { !WishHistory.banners($0.family).isEmpty } ?? false }
+    }
+
+    var body: some View {
+        let games = Self.games(model), game = games.selected(selection)
+        VStack(alignment: .leading, spacing: 10) {
+            GamePicker(games: games, selection: $selection)
+            if let family = game.flatMap({ GameDefinition.find($0.id)?.family }) {
+                VStack(spacing: 0) {
+                    ForEach(WishHistory.banners(family).filter { !$0.optional }) { banner in
+                        row(banner, WishHistory.pity(pulls.filter { $0.banner == banner.id }, family: family))
+                            .frame(maxHeight: .infinity)
+                    }
+                }
+            }
+        }
+        .task(id: Source(game: game?.id, opened: opened)) {
+            guard let id = game?.id else { return }
+            let store = WishHistoryStore(folder: model.paths.root.appendingPathComponent("WishHistory", isDirectory: true))
+            let saved = await Task.detached { store.load(id) }.value
+            guard !Task.isCancelled else { return }
+            // The account with the newest pull, as the history window opens on.
+            let account = saved.first { $0.uid != nil }?.uid
+            pulls = saved.filter { $0.uid == nil || $0.uid == account }
+        }
+    }
+
+    private func row(_ banner: WishHistory.Banner, _ pity: WishHistory.Pity) -> some View {
+        let known = pulls.contains { $0.banner == banner.id }
+        let fraction = min(1, Double(pity.current) / Double(banner.hardPity))
+        return VStack(spacing: 4) {
+            HStack(spacing: 6) {
+                Text(banner.name).lineLimit(1)
+                if let last = pity.fiveStars.first {
+                    Text(verbatim: last.pull.name).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 4)
+                Text(verbatim: known ? WishHistoryView.fraction(pity.current, banner.hardPity) : "– / \(banner.hardPity.formatted())")
+                    .monospacedDigit().foregroundStyle(known ? .primary : .secondary)
+            }
+            .font(.callout)
+            Capsule().fill(.primary.opacity(0.08))
+                .overlay(alignment: .leading) {
+                    GeometryReader { proxy in Capsule().fill(Color(nsColor: .textColor)).frame(width: proxy.size.width * fraction) }
+                }
+                .frame(height: 4)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One code: a "New" mark, the code, then Copy and Redeem.
 private struct CodeRow: View {
     let code: RedeemCode
     let isNew: Bool
@@ -184,13 +301,9 @@ private struct CodeRow: View {
         HStack(spacing: 8) {
             Text(verbatim: code.code).font(.callout.monospaced().weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
             if isNew {
-                Text("New").font(.caption2.bold()).foregroundStyle(.white)
-                    .padding(.horizontal, 6).padding(.vertical, 2).background(.orange, in: .capsule)
+                Circle().fill(Color(nsColor: .textColor)).frame(width: 6, height: 6).accessibilityLabel("New").help("New")
             }
             Spacer(minLength: 4)
-            if let added = code.added {
-                Text(added, format: .dateTime.day().month(.abbreviated)).font(.caption).foregroundStyle(.secondary)
-            }
             Button {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(code.code, forType: .string)
@@ -199,6 +312,7 @@ private struct CodeRow: View {
                 Image(systemName: copied ? "checkmark" : "doc.on.doc").contentTransition(.symbolEffect(.replace))
             }
             .buttonStyle(.mgIcon)
+            .uiSound(.copy)
             .help("Copy")
             .accessibilityLabel("Copy")
             Button(action: redeem) { Image(systemName: "arrow.up.forward.app") }
@@ -215,8 +329,8 @@ private struct CodeRow: View {
     }
 }
 
-/// The current streak, then anything that needs doing — or a calm "All set".
-private struct StreakCard: View {
+/// The days played, the streaks, then anything that needs doing.
+private struct ActivityCard: View {
     @Environment(AppModel.self) private var model
     @Environment(PlayTimeStore.self) private var playTime
     @Environment(\.calendar) private var calendar
@@ -226,7 +340,6 @@ private struct StreakCard: View {
     private struct Item: Identifiable {
         let id: String
         let symbol: String
-        let tint: Color
         let title: Text
         /// nil opens Optimize, or installs Gachapon's own update.
         let target: Page?
@@ -235,51 +348,44 @@ private struct StreakCard: View {
     private var items: [Item] {
         var items: [Item] = []
         if let version = model.readyUpdateVersion {
-            items.append(Item(id: "gachapon", symbol: "arrow.down.app.fill", tint: .green, title: Text("\(Brand.appName): Update to \(version)"), target: nil))
+            items.append(Item(id: "gachapon", symbol: "arrow.down.app.fill", title: Text("\(Brand.appName): Update to \(version)"), target: nil))
         }
         for game in model.visibleGames {
             if case .updateAvailable(_, let to) = model.games[game.id]?.status {
-                items.append(Item(id: "update-\(game.id)", symbol: "arrow.down.circle.fill", tint: .blue,
+                items.append(Item(id: "update-\(game.id)", symbol: "arrow.down.circle.fill",
                     title: Text("\(game.name): Update to \(to)"), target: .game(game.id)))
             }
         }
         if !model.runtimesReady {
-            items.append(Item(id: "deps", symbol: "shippingbox.fill", tint: .orange, title: Text("Dependencies"), target: .tool(.dependencies)))
+            items.append(Item(id: "deps", symbol: "shippingbox.fill", title: Text("Dependencies"), target: .tool(.dependencies)))
         }
         for id in model.availableRuntimeUpdates {
             guard let row = model.rows.first(where: { $0.id == id }) else { continue }
-            items.append(Item(id: "update-\(id)", symbol: "shippingbox.fill", tint: .blue,
+            items.append(Item(id: "update-\(id)", symbol: "shippingbox.fill",
                 title: Text("\(row.kindName): Update to \(DependencyText.name(row))"), target: .tool(.dependencies)))
         }
         for game in model.slowGames {
-            items.append(Item(id: "optimize-\(game.id)", symbol: "wand.and.sparkles", tint: .purple,
+            items.append(Item(id: "optimize-\(game.id)", symbol: "wand.and.sparkles",
                 title: Text(verbatim: "\(game.name): \(String(localized: "Optimize"))"), target: nil))
         }
         return items
     }
 
     var body: some View {
-        let stats = playTime.stats(calendar: calendar)
-        VStack(alignment: .leading, spacing: 12) {
-            Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 10) {
-                GridRow {
-                    fact("flame.fill", .orange, Text(days(stats.currentStreak())), "Streak")
-                    fact("trophy.fill", .yellow, Text(days(stats.longestStreak())), "Longest")
-                }
-                GridRow {
-                    fact("timer", .blue, Text(hours(stats.averageSession())), "Average")
-                    fact("play.circle.fill", .green, Text(stats.launchCount(), format: .number), "Launches")
-                }
+        let stats = playTime.stats(calendar: calendar), items = items
+        VStack(alignment: .leading, spacing: 10) {
+            ActivityHeatmap(stats: stats).layoutPriority(1)
+            HStack(spacing: 14) {
+                fact(days(stats.currentStreak()), "Streak")
+                fact(days(stats.longestStreak()), "Longest")
             }
-            if items.isEmpty {
-                Label("All set", systemImage: "checkmark.seal.fill").foregroundStyle(.green).font(.callout)
-            } else {
+            if !items.isEmpty {
                 ScrollView {
                     VStack(spacing: 12) {
                         ForEach(items) { item in
                             Button { if let target = item.target { page = target } else if item.id == "gachapon" { model.installReadyUpdate() } else { optimizing = model.visibleGames.first { item.id == "optimize-\($0.id)" } } } label: {
                                 HStack(spacing: 8) {
-                                    Image(systemName: item.symbol).foregroundStyle(item.tint)
+                                    Image(systemName: item.symbol).foregroundStyle(.secondary)
                                     item.title.lineLimit(1)
                                     Spacer(minLength: 4)
                                     Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
@@ -287,7 +393,7 @@ private struct StreakCard: View {
                                 .font(.callout)
                                 .contentShape(.rect)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.mgPlain)
                         }
                     }
                 }
@@ -301,50 +407,13 @@ private struct StreakCard: View {
         Duration.seconds(Double(count) * 86_400).formatted(.units(allowed: [.days], width: .abbreviated))
     }
 
-    private func hours(_ seconds: TimeInterval?) -> String {
-        seconds.map { Duration.seconds($0).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)) } ?? "—"
-    }
-
-    private func fact(_ symbol: String, _ tint: Color, _ value: Text, _ title: LocalizedStringKey) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: symbol).font(.title3).foregroundStyle(tint).frame(width: 26)
-            VStack(alignment: .leading, spacing: 0) {
-                value.font(.title3.weight(.bold)).monospacedDigit()
-                Text(title).font(.caption).foregroundStyle(.secondary)
-            }
+    private func fact(_ value: String, _ title: LocalizedStringKey) -> some View {
+        HStack(spacing: 5) {
+            Text(title).foregroundStyle(.secondary)
+            Text(value).fontWeight(.semibold).monospacedDigit()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private struct DayTimeline: View {
-    let segments: [PlayStats.DaySegment]
-    let games: [LauncherGame]
-
-    var body: some View {
-        VStack(spacing: 4) {
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(.quaternary)
-                    ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
-                        Capsule()
-                            .fill(games.first { $0.id == segment.game }?.tint ?? .accentColor)
-                            .frame(width: max(3, proxy.size.width * (segment.end - segment.start)))
-                            .offset(x: proxy.size.width * segment.start)
-                    }
-                }
-            }
-            .frame(height: 10)
-            HStack {
-                ForEach([0, 6, 12, 18], id: \.self) { hour in
-                    Text(Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: .now) ?? .now, format: .dateTime.hour())
-                    if hour != 18 { Spacer() }
-                }
-            }
-            .font(.caption2)
-            .foregroundStyle(.secondary)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Today's play sessions"))
+        .font(.callout)
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
     }
 }

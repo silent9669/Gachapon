@@ -132,7 +132,7 @@ struct DiagnosticsView: View {
             Label("Game Sessions", systemImage: "gamecontroller").font(.headline)
             ForEach(sessionLogs.prefix(5), id: \.self) { url in
                 Button { NSWorkspace.shared.open(url) } label: { sessionRow(url) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.mgPlain)
                     .help("Open")
             }
             if sessionLogs.isEmpty {
@@ -191,12 +191,8 @@ struct DiagnosticsView: View {
     @ViewBuilder private var events: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                Picker("Level", selection: $level) {
-                    Text("All").tag(LevelFilter.all)
-                    Text("Warnings").tag(LevelFilter.warnings)
-                    Text("Errors").tag(LevelFilter.errors)
-                }
-                .pickerStyle(.segmented)
+                GlassPicker("Level", selection: $level, style: .segmented,
+                    options: [(.all, String(localized: "All")), (.warnings, String(localized: "Warnings")), (.errors, String(localized: "Errors"))])
                 .labelsHidden()
                 .fixedSize()
                 TextField("Search", text: $search)
@@ -206,6 +202,7 @@ struct DiagnosticsView: View {
                 Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refreshLogs() } }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.mgSecondary)
+                    .uiSound(.refresh)
                     .help("Reload recent events")
             }
             .padding(14)

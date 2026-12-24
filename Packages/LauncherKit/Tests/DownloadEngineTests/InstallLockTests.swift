@@ -21,6 +21,20 @@ func secondLockHolderGetsBusy() throws {
 }
 
 @Test
+func patientHolderGetsTheLockOnceItIsReleased() throws {
+    let temp = try TempDir(), fs = try ContainedFileSystem(root: temp.url)
+    let path = try SafeRelativePath(".macgacha-staging/lock")
+    let first = try InstallLock(fs: fs, path: path)
+    #expect(throws: LauncherError.busy("install root in use")) { try InstallLock(fs: fs, path: path, patience: .milliseconds(20)) }
+    // Whichever runs first, the waiting side must end up with the lock.
+    Thread.detachNewThread { first.release() }
+    let next = try InstallLock(fs: fs, path: path, patience: .seconds(60))
+    _ = withExtendedLifetime(next) {
+        #expect(throws: LauncherError.busy("install root in use")) { try InstallLock(fs: fs, path: path) }
+    }
+}
+
+@Test
 func explicitLockReleaseDoesNotUnlockNextOwner() throws {
     let temp = try TempDir(), fs = try ContainedFileSystem(root: temp.url)
     let path = try SafeRelativePath(".macgacha-staging/lock")

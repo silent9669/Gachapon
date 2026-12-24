@@ -6,23 +6,24 @@ import LauncherCore
 /// Runs only the helper pinned into this app after the signed catalog's archive
 /// and the helper's own digest have both been verified.
 enum D3DMetalLocalPatch {
-    static let trustedHelper = try! Digest(algorithm: .sha256,
-        hex: "efe97f47e0fa110d27402a5d064beed024df872979fc2ddcce4a4237e91477e9")
+    /// Patch 0.1.2, kept for rollback, and 0.1.3, whose FSR upscaling and frame generation work.
+    static let trustedHelpers = Set(["efe97f47e0fa110d27402a5d064beed024df872979fc2ddcce4a4237e91477e9",
+        "db53a797ab171948a226c11037a1195695bd9301c7ebdfaba6ecb93e78733be2"].map { try! Digest(algorithm: .sha256, hex: $0) })
 
     /// Copying and re-signing the framework takes seconds. A hung helper must not
     /// hold the runtime store lock indefinitely.
     static let helperTimeout: Duration = .seconds(600)
 
     static func apply(fs: ContainedFileSystem, root: URL, incoming: SafeRelativePath, patchFiles: SafeRelativePath,
-        output: SafeRelativePath, patch: RuntimePatchArchive, trusted: Digest = trustedHelper,
+        output: SafeRelativePath, patch: RuntimePatchArchive, trusted: Set<Digest> = trustedHelpers,
         runner: any ProcessRunner = SystemProcessRunner(), timeout: Duration = helperTimeout,
         timeoutWait: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }) async throws {
         let helper = try SafeRelativePath("\(patchFiles)/prepare-d3dmetal-runtime")
         guard try fs.itemType(at: helper) == .regularFile else { throw LauncherError.io("Patch helper is missing") }
-        guard patch.helperSha256 == trusted else { throw LauncherError.io("Unsupported D3DMetal patch helper") }
+        guard trusted.contains(patch.helperSha256) else { throw LauncherError.io("Unsupported D3DMetal patch helper") }
         var hasher = StreamingHasher(.sha256)
         try fs.readFile(at: helper) { hasher.update($0) }
-        guard hasher.finalize() == trusted else { throw LauncherError.io("D3DMetal patch helper hash mismatch") }
+        guard hasher.finalize() == patch.helperSha256 else { throw LauncherError.io("D3DMetal patch helper hash mismatch") }
         let module = try SafeRelativePath("\(patchFiles)/libD3DMetalSidecar.dylib")
         guard try fs.itemType(at: module) == .regularFile else { throw LauncherError.io("D3DMetal sidecar is missing") }
         let framework = try SafeRelativePath("\(incoming)/lib/external/D3DMetal.framework")

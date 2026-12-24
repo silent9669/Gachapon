@@ -105,8 +105,9 @@ def validate(catalog, baseline, previous=None, resume_identical=False):
             require(type(patch["size"]) is int and 0 < patch["size"] <= 16 << 30
                     and type(patch["installedSize"]) is int and 0 <= patch["installedSize"] <= 64 << 30,
                     "Invalid patch archive size")
-            require(patch["helperSha256"] == {"algorithm": "sha256",
-                    "hex": "efe97f47e0fa110d27402a5d064beed024df872979fc2ddcce4a4237e91477e9"},
+            require(patch["helperSha256"] in [{"algorithm": "sha256", "hex": value} for value in (
+                    "efe97f47e0fa110d27402a5d064beed024df872979fc2ddcce4a4237e91477e9",
+                    "db53a797ab171948a226c11037a1195695bd9301c7ebdfaba6ecb93e78733be2")],
                     "Unsupported D3DMetal patch helper")
     for identity, bundle in bundles.items():
         profile = bindings[identity]["profileID"]

@@ -52,6 +52,13 @@ import RuntimeManager
         }
     }
 
+    /// The last two days only: macOS may have dropped older sessions, and asking again at every start is wasted work.
+    func measureMissedSessions(measure: @escaping @Sendable (Date, Date) async -> Data? = { await GamePerformance.measure(start: $0, end: $1) }) {
+        missedSessionsTask = Task { [weak self] in
+            await self?.measurePlayedSessions(since: .now.addingTimeInterval(-2 * 86_400), limit: 2, measure: measure)
+        }
+    }
+
     /// Measures the recent sessions in the logs that have no sample yet, newest first.
     /// Each session takes macOS several seconds to collect, so only the newest few are measured, and
     /// one macOS no longer has is not tried again while Gachapon runs.
@@ -60,11 +67,13 @@ import RuntimeManager
         measure: @escaping @Sendable (Date, Date) async -> Data? = { await GamePerformance.measure(start: $0, end: $1) }) async {
         let logs = paths.logs
         let sessions = await Task.detached(priority: .utility) { PlayedSessions.scan(logs: logs, since: since) }.value
-        let pending = unmeasuredSessions(sessions).filter { (game == nil || $0.game == game) && !liveLaunchGames.contains($0.game) && !performanceAttempts.contains($0.end) }.prefix(limit)
+        let pending = unmeasuredSessions(sessions).filter { (game == nil || $0.game == game) && !performanceAttempts.contains($0.end) }.prefix(limit)
         for (index, session) in pending.enumerated() {
+            // Collecting takes processor time a running game needs.
+            guard !Task.isCancelled, liveLaunchGames.isEmpty else { return }
             progress(index, pending.count)
             performanceAttempts.insert(session.end)
-            guard !Task.isCancelled, let range = GamePerformance.range(start: session.start, end: session.end) else { return }
+            guard let range = GamePerformance.range(start: session.start, end: session.end) else { return }
             let json = await Task.detached(priority: .utility) { await measure(range.start, range.end) }.value
             if let json, let sample = GamePerformance.sample(from: json, game: session.game, backend: session.backend,
                 directX12: session.directX12, frameLimit: session.frameLimit, graphicsLevel: session.graphicsLevel,

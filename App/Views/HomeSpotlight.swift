@@ -2,7 +2,7 @@
 // Gachapon — see LICENSE and NOTICE.
 import SwiftUI
 
-/// A console-style home row: the focused game's key art fills the top of Home, the game
+/// A console-style home row: the focused game's key art fills the left of Home, the game
 /// avatars run across it and the focused one grows; clicking it again opens the game.
 struct HomeSpotlight: View {
     @Environment(AppModel.self) private var model
@@ -50,9 +50,7 @@ struct HomeSpotlight: View {
             ?? games[0]
     }
 
-    private var keyArt: NSImage? {
-        images.image(model.gameArt[focused.id]?.backgrounds.first { $0.image != nil }?.image)
-    }
+    private var keyArtURL: URL? { model.gameArt[focused.id]?.backgrounds.first { $0.image != nil }?.image }
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -95,8 +93,8 @@ struct HomeSpotlight: View {
     @ViewBuilder private var backdrop: some View {
         ZStack {
             LinearGradient(colors: [focused.tint.opacity(0.9), focused.tint.opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            if let keyArt {
-                Image(nsImage: keyArt).resizable().aspectRatio(contentMode: .fill)
+            if let art = images.image(keyArtURL), let focus = images.focus(keyArtURL) {
+                PortraitArt(image: art, focus: focus)
                     .transition(.opacity)
                     .id(focused.id)
             }
@@ -109,21 +107,21 @@ struct HomeSpotlight: View {
 
     /// Avatars across the art; the focused one grows with a white ring, and a click on it opens the game.
     private var tiles: some View {
-        HStack(alignment: .center, spacing: 14) {
+        HStack(alignment: .center, spacing: 10) {
             ForEach(model.visibleGames) { game in
                 let isFocused = game.id == focused.id
                 Button {
                     if isFocused { page = .game(game.id) } else { focusedID = game.id }
                 } label: {
-                    GameAvatar(game: game, art: model.gameArt[game.id], size: isFocused ? 76 : 56)
+                    GameAvatar(game: game, art: model.gameArt[game.id], size: isFocused ? 64 : 46)
                         .overlay {
-                            RoundedRectangle(cornerRadius: (isFocused ? 76 : 56) * 0.24, style: .continuous)
+                            RoundedRectangle(cornerRadius: (isFocused ? 64 : 46) * 0.24, style: .continuous)
                                 .strokeBorder(.white.opacity(isFocused ? 0.95 : 0), lineWidth: 3)
                         }
                         .shadow(color: .black.opacity(isFocused ? 0.45 : 0.25), radius: isFocused ? 14 : 6, y: 4)
                         .opacity(isFocused ? 1 : 0.75)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.mgPlain)
                 .gamepadTarget("home-\(game.id)") { focusedID = game.id }
                 .modifier(HoverName(id: game.id, label: Text(verbatim: game.name), hovered: $hovered, below: true))
                 .accessibilityLabel(game.name)

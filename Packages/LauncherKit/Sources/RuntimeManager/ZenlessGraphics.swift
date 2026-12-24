@@ -10,15 +10,23 @@ public enum ZenlessGraphics {
     public enum Entry: String, CaseIterable, Sendable {
         case preset = "3", renderResolution = "9", shadows = "10", volumetricFog = "13", reflections = "15"
         case effects = "16", globalIllumination = "12155", characterAnimation = "13162"
+        case upscaler = "22004", upscalerQuality = "22005"
 
-        /// How many options the game's menu has for the entry.
-        public var optionCount: Int {
+        /// The options the game's menu has for the entry on a Mac: DLSS (upscaler 1) needs an NVIDIA GPU.
+        public var options: [Int] {
             switch self {
-            case .preset, .volumetricFog, .reflections, .effects: 4
-            case .renderResolution, .shadows, .globalIllumination, .characterAnimation: 3
+            case .preset, .volumetricFog, .reflections, .effects, .upscalerQuality: Array(0..<4)
+            case .renderResolution, .shadows, .globalIllumination, .characterAnimation: Array(0..<3)
+            case .upscaler: [0, 2]
             }
         }
+
+        /// Not part of a graphics level: the upscaler works with every one of them.
+        public var isUpscaler: Bool { self == .upscaler || self == .upscalerQuality }
     }
+
+    /// FSR drawing 59% of each side.
+    public static let balancedUpscaler: [Entry: Int] = [.upscaler: 2, .upscalerQuality: 2]
 
     public static let path = "Persistent/LocalStorage/GENERAL_DATA.bin"
     static let maximumBytes = 1 << 20
@@ -119,24 +127,28 @@ public enum ZenlessGraphics {
         return entries(data) == current.merging(wanted) { $1 } ? data : nil
     }
 
-    /// Sets a level and single choices over it, or puts the player's own choices back when there are
-    /// neither. The originals are saved once, outside the game's folder, before the first change.
+    /// Sets a level and single choices over it, and puts the player's own choices back for everything
+    /// else. An entry's original is saved outside the game's folder before its first change, and
+    /// dropped once it's back, so entries Gachapon doesn't set stay the game's.
     static func apply(_ level: GameGraphicsLevel?, options: [Entry: Int] = [:], game: ContainedFileSystem, support: ContainedFileSystem, backup: SafeRelativePath) throws {
-        let saved = try support.itemType(at: backup) == nil ? nil
+        let saved = try support.itemType(at: backup) == nil ? [:]
             : try JSONDecoder().decode([String: Int].self, from: support.readFile(at: backup, maxBytes: 4_096))
-        let restores = level == nil && options.isEmpty
-        if restores && saved == nil { return }
+        let setsMenu = level != nil || options.keys.contains { !$0.isUpscaler }
+        let managed = Set(Entry.allCases.filter { $0.isUpscaler ? options[$0] != nil : setsMenu })
+        if managed.isEmpty && saved.isEmpty { return }
         let file = try SafeRelativePath(path)
         guard try game.itemType(at: file) != nil, let text = decode(try game.readFile(at: file, maxBytes: maximumBytes)), let current = entries(text) else { return }
-        if saved == nil {
-            let originals = Dictionary(uniqueKeysWithValues: current.map { ($0.key.rawValue, $0.value) })
-            try support.writeAtomically(try JSONEncoder().encode(originals), to: backup)
-        }
-        var target = level.map(values) ?? Dictionary(uniqueKeysWithValues: (saved ?? [:]).compactMap { key, value in Entry(rawValue: key).map { ($0, value) } })
+        let originals = saved.merging(current.filter { managed.contains($0.key) }.map { ($0.key.rawValue, $0.value) }) { old, _ in old }
+        if originals != saved { try support.writeAtomically(try JSONEncoder().encode(originals), to: backup) }
+        var target = Dictionary(uniqueKeysWithValues: originals.compactMap { key, value in Entry(rawValue: key).map { ($0, value) } })
+        if let level { target.merge(values(level)) { $1 } }
+        target.merge(options) { $1 }
         // Single choices only count while the game's preset is Custom.
-        if !options.isEmpty { target.merge(options) { $1 }; target[.preset] = 3 }
+        if setsMenu { target[.preset] = 3 }
         guard let changed = replacing(target, in: text) else { return }
         if changed != text { try game.writeAtomically(encode(changed), to: file) }
-        if restores { try support.removeItem(at: backup) }
+        let kept = originals.filter { key, _ in managed.contains { $0.rawValue == key } }
+        if kept.isEmpty { try support.removeItem(at: backup) }
+        else if kept != originals { try support.writeAtomically(try JSONEncoder().encode(kept), to: backup) }
     }
 }
