@@ -51,8 +51,9 @@ struct WishHistoryView: View {
             }
             .padding(20)
             .frame(width: 900, height: 680)
+            .presentationPreventsAppTermination(false)
         } else {
-            history
+            history.presentationPreventsAppTermination(false)
         }
     }
 

@@ -110,6 +110,7 @@ struct OptimizeSheet: View {
             .padding(.vertical, 16)
         }
         .frame(width: 820, height: 600)
+        .presentationPreventsAppTermination(false)
         .task(id: model.gameRecord(game.id)?.installPath) {
             async let graphics: Void = model.refreshInGameGraphics(game.id)
             // A session being measured since the start counts too.

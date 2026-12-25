@@ -40,6 +40,7 @@ struct GameSettingsSheet: View {
         }
         .padding(20)
         .frame(width: inGame == nil ? 480 : 820)
+        .presentationPreventsAppTermination(false)
         .task(id: model.gameRecord(game.id)?.installPath) { await model.refreshInGameGraphics(game.id) }
     }
 }

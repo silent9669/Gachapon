@@ -190,6 +190,22 @@ private let dxmt = GraphicsSetup(backend: .dxmt, directX12: false)
         #expect(GameSetupAdvisor.advise(game: "zzz", current: current, mac: pro, measured: [d3d: 59], atLevel: .init(fps: 59.5, gpuMilliseconds: 4)).settings.gameGraphics == .high)
     }
 
+    /// ZZZ with FSR frame generation on 2026-12-25: 85 FPS on average, 33 in its slowest tenth. The limit
+    /// counts generated frames, so 30 would leave about 15 rendered ones.
+    @Test func generatedFramesNeverGetALimitUnder60() {
+        var current = LaunchSettings.defaults(for: "zzz"); current.fullscreen = true; current.frameLimit = 120
+        current.gameGraphics = .high; current.inGameOptions = LaunchSettings.qualityUpscaler
+        func limit(_ preset: OptimizePreset, generatesFrames: Bool, mac: MacProfile? = nil) -> Int? {
+            GameSetupAdvisor.advise(preset, game: "zzz", current: current, mac: mac ?? pro, measured: [dx12: 33, d3d: 30, dxmt: 30],
+                atLevel: .init(fps: 33, gpuMilliseconds: 9.4), refreshRate: 120, generatesFrames: generatesFrames).settings.frameLimit
+        }
+        #expect(limit(.quality, generatesFrames: true) == 120 && limit(.quality, generatesFrames: false) == 30)
+        current.gameGraphics = .lowest; current.resolutionScale = 70
+        #expect(limit(.automatic, generatesFrames: true) == 120 && limit(.automatic, generatesFrames: false) == 30)
+        // Battery asks for the low limit.
+        #expect(limit(.battery, generatesFrames: true) == 30)
+    }
+
     @Test func presetsAreFixedTargetsThatFitEachGame() {
         var current = LaunchSettings.defaults(for: "zzz"); current.fullscreen = true; current.frameLimit = 120; current.inGameOptions = ["10": 1]
         func preset(_ preset: OptimizePreset, _ game: String = "zzz") -> GameSetupAdvice {
