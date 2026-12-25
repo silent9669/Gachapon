@@ -66,6 +66,8 @@ struct SessionSummarySheet: View {
         .padding(24)
         .frame(width: 440)
         .motionAnimation(.smooth(duration: 0.25), value: summary)
+        // It opens by itself after a session, so it must not hold up quitting or an update on quit.
+        .presentationPreventsAppTermination(false)
     }
 
     private func fps(_ value: Double) -> Text { Text("\(Int(value.rounded())) FPS") }

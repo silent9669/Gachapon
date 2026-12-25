@@ -147,9 +147,10 @@ enum GameSetupAdvisor {
     /// windows were over the game, so its sessions say little about the setup. `undo` is what the last
     /// Optimize changed and `paceAt` the measured pace of any settings: when a simpler picture ran no
     /// faster, the processor or loading holds the game back, and the better picture costs nothing.
+    /// With `generatesFrames` a limit counts generated frames too, so one under 60 would halve what it promises.
     static func advise(game: String, current: LaunchSettings, mac: MacProfile, measured: [GraphicsSetup: Double],
         atLevel: LevelStats? = nil, refreshRate: Double? = nil, goal: OptimizeGoal = .frameRate, covered: Bool = false,
-        undo: OptimizeUndo? = nil, paceAt: (LaunchSettings) -> Double? = { _ in nil }) -> GameSetupAdvice {
+        undo: OptimizeUndo? = nil, generatesFrames: Bool = false, paceAt: (LaunchSettings) -> Double? = { _ in nil }) -> GameSetupAdvice {
         let candidates = setups(for: game)
         let from = setup(of: current, game: game)
         var best = candidates[0], trying = false
@@ -206,7 +207,7 @@ enum GameSetupAdvisor {
         if current.fullscreen == nil, !current.discordDetection, LaunchResolver.gameGraphicsSettings(game) != nil { settings.fullscreen = true }
         let fps = trying || stepped ? nil : (best == from ? pace : measured[best])
         let steady = mac.lowPowerMode || (fps.map { $0 < steadyThreshold } ?? false)
-        if steady {
+        if steady, mac.lowPowerMode || !generatesFrames {
             settings.frameLimit = mac.lowPowerMode ? 30 : evenLimit(fps: fps, refreshRate: refreshRate); settings.unlockFPS = false
         } else if !current.unlockFPS {
             settings.frameLimit = fullLimit(current)
@@ -239,13 +240,13 @@ enum GameSetupAdvisor {
     /// targets on the graphics setup in use, or the fastest measured one.
     static func advise(_ preset: OptimizePreset, game: String, current: LaunchSettings, mac: MacProfile, measured: [GraphicsSetup: Double],
         atLevel: LevelStats? = nil, refreshRate: Double? = nil, covered: Bool = false,
-        undo: OptimizeUndo? = nil, paceAt: (LaunchSettings) -> Double? = { _ in nil }) -> GameSetupAdvice {
+        undo: OptimizeUndo? = nil, generatesFrames: Bool = false, paceAt: (LaunchSettings) -> Double? = { _ in nil }) -> GameSetupAdvice {
         guard preset != .automatic else {
             return advise(game: game, current: current, mac: mac, measured: measured, atLevel: atLevel, refreshRate: refreshRate, covered: covered,
-                undo: undo, paceAt: paceAt)
+                undo: undo, generatesFrames: generatesFrames, paceAt: paceAt)
         }
         var settings = advise(game: game, current: current, mac: mac, measured: measured, atLevel: atLevel, refreshRate: refreshRate,
-            goal: .quality, covered: true).settings
+            goal: .quality, covered: true, generatesFrames: generatesFrames).settings
         let levels = LaunchResolver.gameGraphicsSettings(game).map { $0 != .screenOnly } ?? false
         let (level, scale): (GameGraphicsLevel, Int?) = switch preset {
         case .automatic, .quality: (.high, nil)
@@ -275,7 +276,7 @@ enum GameSetupAdvisor {
             settings.retina = false
         case .automatic, .quality:
             // Best picture first: a game that ran slow gets the limit it holds evenly.
-            if let pace = atLevel?.fps ?? measured[setup(of: settings, game: game)], pace < steadyThreshold, !mac.lowPowerMode {
+            if let pace = atLevel?.fps ?? measured[setup(of: settings, game: game)], pace < steadyThreshold, !mac.lowPowerMode, !generatesFrames {
                 settings.frameLimit = evenLimit(fps: pace, refreshRate: refreshRate); settings.unlockFPS = false; settings.retina = false
             }
         }

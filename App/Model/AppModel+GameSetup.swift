@@ -113,7 +113,8 @@ import RuntimeManager
         let current = launchSettings(for: gameID)
         return GameSetupAdvisor.advise(preset, game: gameID, current: current, mac: mac, measured: measuredSetups(for: gameID),
             atLevel: measured(for: gameID, settings: current), refreshRate: refreshRate(for: gameID), covered: coveredByOverlays(gameID),
-            undo: optimizeUndo(for: gameID), paceAt: { self.measured(for: gameID, settings: $0)?.fps })
+            undo: optimizeUndo(for: gameID),
+            generatesFrames: graphicsDetails(for: gameID, settings: current)?[ZenlessGraphics.frameGeneration] ?? 0 != 0, paceAt: { self.measured(for: gameID, settings: $0)?.fps })
     }
 
     /// Applies the advice, turns Game Mode on, installs dependency updates and then what the game still needs.
