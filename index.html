@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gachapon: play HoYoverse games on your Mac</title>
+<title>Play Genshin Impact, Zenless Zone Zero &amp; Star Rail on Mac | Gachapon</title>
 <meta name="description" content="A free, native Mac launcher for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd and Petit Planet on Apple Silicon.">
 <meta name="theme-color" content="#3E3E82">
 <meta property="og:title" content="Gachapon">
@@ -13,10 +13,14 @@
 <meta property="og:image" content="https://silent9669.github.io/Gachapon/img/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://silent9669.github.io/Gachapon/">
+<link rel="alternate" hreflang="en" href="https://silent9669.github.io/Gachapon/">
+<link rel="alternate" hreflang="vi" href="https://silent9669.github.io/Gachapon/vi/">
+<link rel="alternate" hreflang="x-default" href="https://silent9669.github.io/Gachapon/">
 <link rel="icon" type="image/png" href="img/icon.png">
 <link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preload" href="fonts/dela.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Gachapon", "url": "https://silent9669.github.io/Gachapon/"}, {"@type": "SoftwareApplication", "name": "Gachapon", "url": "https://silent9669.github.io/Gachapon/", "applicationCategory": "GameApplication", "operatingSystem": "macOS 27 or later", "processorRequirements": "Apple Silicon", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://github.com/silent9669/Gachapon/releases/latest", "license": "https://www.gnu.org/licenses/gpl-3.0.html", "image": "https://silent9669.github.io/Gachapon/img/icon.png", "screenshot": "https://silent9669.github.io/Gachapon/img/app/zzz.webp", "sameAs": "https://github.com/silent9669/Gachapon"}]}</script>
 <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion')</script>
 </head>
 <body>
@@ -37,7 +41,7 @@
 
 <header class="nav">
   <a class="brand" href="#top-of-page"><img src="img/icon.png" width="512" height="512" alt="">Gachapon</a>
-  <nav aria-label="Main"><a href="#pop">Demo</a><a href="#install">Install</a><a class="pill" href="https://github.com/silent9669/Gachapon"><svg class="gh" aria-hidden="true"><use href="#github"/></svg>GitHub</a></nav>
+  <nav aria-label="Main"><a href="#pop">Demo</a><a href="#install">Install</a><a href="vi/" hreflang="vi" lang="vi">Tiếng Việt</a><a class="pill" href="https://github.com/silent9669/Gachapon"><svg class="gh" aria-hidden="true"><use href="#github"/></svg>GitHub</a></nav>
 </header>
 
 <main id="top-of-page">
@@ -141,6 +145,10 @@ brew install --cask gachapon</code></pre>
       <h2>Is it safe for my account?</h2>
       <div><p>There is a risk. To run on a Mac, these games need community workarounds for their anti-cheat. HoYoverse doesn’t support that, and an account could be banned. If that worries you, try a new account first.</p>
       <p>Gachapon never asks for your password. Features that change the game itself are off until you turn them on.</p></div>
+    </div>
+    <div class="safety asks">
+      <div><h2>Questions</h2><ul class="more"><li><a href="zenless-zone-zero-mac/">Zenless Zone Zero on Mac</a></li><li><a href="genshin-impact-mac/">Genshin Impact on Mac</a></li><li><a href="honkai-star-rail-mac/">Honkai: Star Rail on Mac</a></li><li><a href="petit-planet-mac/">Petit Planet on Mac</a></li></ul></div>
+      <div><h3>Can you play Genshin Impact, ZZZ and Star Rail on a Mac?</h3><p>HoYoverse doesn’t make Mac versions, but the Windows versions run on Apple Silicon through Wine. Gachapon installs the game, Wine and the graphics layer, then starts it.</p><h3>How fast do the games run?</h3><p>On an M3 Pro, our Petit Planet sessions held close to 60 FPS, and Zenless Zone Zero averaged 50 to 108 FPS with a 120 FPS limit. The game guides have the details.</p><h3>Which Macs can run it?</h3><p>Any Mac with Apple Silicon, M1 or later, on macOS 27 or later. Intel Macs aren’t supported.</p><h3>Do I need CrossOver, Windows or a virtual machine?</h3><p>No. Gachapon downloads its own free Wine and keeps it up to date.</p><h3>Does Honkai Impact 3rd work?</h3><p>You can install it, but we haven’t confirmed yet that it plays all the way through. If you try it, tell us how it went.</p></div>
     </div>
   </div>
 </section>

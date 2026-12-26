@@ -1,3 +1,4 @@
+const base = new URL('.', document.currentScript.src).href, vi = document.documentElement.lang === 'vi'
 const motion = document.documentElement.classList.contains('motion')
 const $ = (q, root = document) => root.querySelector(q), $$ = (q, root = document) => [...root.querySelectorAll(q)]
 const clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b)
@@ -178,6 +179,15 @@ const about = {
   genshin: ['Five games, one Mac app', 'Games come from HoYoverse’s own servers.', '#8FB8FF'], starrail: ['Five games, one Mac app', 'Games come from HoYoverse’s own servers.', '#C9B6FF'],
   petitplanet: ['Five games, one Mac app', 'Games come from HoYoverse’s own servers.', '#7ED6C1'], honkai: ['Five games, one Mac app', 'Games come from HoYoverse’s own servers.', '#FFC24B']
 }
+if (vi) {
+  const five = 'Năm game, một ứng dụng', servers = 'Game được tải từ máy chủ chính thức của HoYoverse.'
+  const words = {
+    zzz: [five, 'Cài đặt, cập nhật và chơi trong cùng một cửa sổ.'], play: ['Cài đặt hợp với máy Mac', 'Tự chỉnh từng game, hoặc để Tối ưu chọn theo cách game đã chạy.'],
+    support: ['Biết game chạy thế nào', 'Thoát game là thấy tốc độ khung hình đo được, mọi phiên trên một biểu đồ.'], home: ['Mã quà, lượt quay, giờ chơi', 'Trang chủ tìm mã mới, theo dõi pity và lưu giờ chơi trên máy của bạn.'],
+    dependencies: ['Không phải lo về Wine', 'Wine, DXMT và D3DMetal cài ngay trong ứng dụng, cập nhật bằng một lần bấm.'], genshin: [five, servers], starrail: [five, servers], petitplanet: [five, servers], honkai: [five, servers]
+  }
+  for (const id in words) about[id].splice(0, 2, ...words[id])
+}
 const title = $('#pop-title'), line = $('.words p'), tint = $('#tint')
 let tearing = 0
 // The page's color tears out from behind the MacBook, one drawing at a time.
@@ -208,7 +218,7 @@ function show(id) {
   })
   play.hidden = !installed[id]; play.setAttribute('aria-label', installed[id] === 'Starting' ? 'Play' : 'Install')
   if (id !== current) {
-    const next = new Image(); next.src = `img/app/${id}.webp`
+    const next = new Image(); next.src = `${base}img/app/${id}.webp`
     next.decode().catch(() => {}).then(() => { if (current !== id) return; page.src = next.src; swap(id); page.alt = `Gachapon showing ${tabs[index].getAttribute('aria-label')}`; if (motion) page.animate([{ opacity: .8, transform: 'scale(1.03)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }) })
   }
   if (id !== current) { closeUp(); swap(); clearTimeout(splashing); splash.classList.remove('on'); caption(id) }
@@ -232,7 +242,7 @@ let toasting
 function say(text) { toast.textContent = text; toast.classList.add('on'); clearTimeout(toasting); toasting = setTimeout(() => toast.classList.remove('on'), 1500) }
 // Game pages move: the recording loads once its page is on stage and fades in over the still.
 const clip = $('#clip'), lights = $('#lights'), clips = {}
-function load(id) { return clips[id] ||= fetch(`video/${id}.mp4`).then(r => r.ok ? r.blob() : Promise.reject()).then(URL.createObjectURL).catch(() => { delete clips[id] }) }
+function load(id) { return clips[id] ||= fetch(`${base}video/${id}.mp4`).then(r => r.ok ? r.blob() : Promise.reject()).then(URL.createObjectURL).catch(() => { delete clips[id] }) }
 async function film() {
   const id = current
   if (!motion || !staged || !installed[id] || navigator.connection?.saveData) { clip.pause(); return }
@@ -392,16 +402,16 @@ function takeOver() {
 }
 for (const kind of ['pointerdown', 'keydown']) macbook.addEventListener(kind, takeOver)
 macbook.addEventListener('pointermove', event => { if (automatic() && event.pointerType === 'mouse') takeOver() })
-demo.addEventListener('click', () => { paused = !paused; demo.textContent = paused ? 'Play demo' : 'Pause demo'; run(!paused && staged) })
+demo.addEventListener('click', () => { paused = !paused; demo.textContent = paused ? (vi ? 'Chạy tiếp' : 'Play demo') : vi ? 'Tạm dừng' : 'Pause demo'; run(!paused && staged) })
 document.addEventListener('visibilitychange', () => { if (staged && !paused) run(!document.hidden) })
 // One page at a time while the visitor is still at the top, so none is decoded in the middle of a scroll.
-addEventListener('load', async () => { for (const tab of tabs.filter(t => t.dataset.page)) { const next = new Image(); next.src = `img/app/${tab.dataset.page}.webp`; await next.decode().catch(() => {}) } })
+addEventListener('load', async () => { for (const tab of tabs.filter(t => t.dataset.page)) { const next = new Image(); next.src = `${base}img/app/${tab.dataset.page}.webp`; await next.decode().catch(() => {}) } })
 
 $('#copy').addEventListener('click', async event => {
   const button = event.currentTarget
-  try { await navigator.clipboard.writeText($('.brew code').textContent); button.textContent = 'Copied' }
-  catch { getSelection().selectAllChildren($('.brew code')); button.textContent = 'Press ⌘C' }
-  setTimeout(() => button.textContent = 'Copy commands', 2000)
+  try { await navigator.clipboard.writeText($('.brew code').textContent); button.textContent = vi ? 'Đã sao chép' : 'Copied' }
+  catch { getSelection().selectAllChildren($('.brew code')); button.textContent = vi ? 'Nhấn ⌘C' : 'Press ⌘C' }
+  setTimeout(() => button.textContent = vi ? 'Sao chép lệnh' : 'Copy commands', 2000)
 })
 
 // Scroll layers
