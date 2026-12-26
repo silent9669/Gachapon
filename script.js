@@ -26,7 +26,7 @@ function step() {
     }
     for (const b of balls) {
       if (b.y > FLOOR - R) { b.y = FLOOR - R; b.px += (b.x - b.px) * .08 }
-      const d = Math.hypot(b.x, b.y), wide = b.y < -.6 ? 9 : .985 - R
+      const d = Math.hypot(b.x, b.y), wide = b.y < -.6 ? 9 : .95 - R
       if (d > wide) { b.x *= wide / d; b.y *= wide / d }
     }
   }
@@ -43,6 +43,9 @@ function paint() {
     pen.setTransform(Math.cos(b.a), Math.sin(b.a), -Math.sin(b.a), Math.cos(b.a), x, y)
     const half = (from, to, fill) => { pen.fillStyle = fill; pen.beginPath(); pen.arc(0, 0, r, from, to); pen.closePath(); pen.fill() }
     half(.05, Math.PI - .05, b.c); half(Math.PI + .05, -.05, '#F9F6F1')
+    pen.fillStyle = '#3E3E82'; pen.beginPath()
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, s = r * .34, cy = -r * .46; pen[i ? 'lineTo' : 'moveTo'](Math.cos(a) * s, cy + Math.sin(a) * s); pen.quadraticCurveTo(Math.cos(a + .785) * s * .22, cy + Math.sin(a + .785) * s * .22, Math.cos(a + 1.571) * s, cy + Math.sin(a + 1.571) * s) }
+    pen.fill()
     pen.lineWidth = r * .09; pen.strokeStyle = '#1D1D47'; pen.lineJoin = 'round'
     pen.beginPath(); pen.moveTo(-r, 0); pen.lineTo(r, 0); pen.stroke()
     pen.setTransform(1, 0, 0, 1, x, y)
@@ -149,8 +152,9 @@ crank.addEventListener('click', () => {
   prize.style.setProperty('--c', colors[next++ % 5])
   if (!motion) { prize.style.opacity = 1; won.textContent = name; won.classList.add('on'); return }
   stir(.12)
-  strike($('#crank-fx'), [.5, .375], .17, colors[(next + 4) % 5], 700)
-  setTimeout(() => strike($('#crank-fx'), [.5, .64], .2, colors[(next + 4) % 5], 900), 720)
+  const lamps = $('.body'); lamps.classList.remove('lit'); void lamps.getBoundingClientRect(); lamps.classList.add('lit')
+  strike($('#crank-fx'), [.5, .415], .15, colors[(next + 4) % 5], 700)
+  setTimeout(() => strike($('#crank-fx'), [.5, .56], .19, colors[(next + 4) % 5], 900), 720)
   knob.animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${from + 360}deg)` }], { duration: 700, easing: 'cubic-bezier(.5,0,.2,1)' })
   const drop = prize.animate([
     { opacity: 0, transform: 'translateY(-70%) rotate(-200deg)' }, { opacity: 1, transform: 'translateY(-55%) rotate(-140deg)', offset: .15 },
@@ -162,34 +166,224 @@ crank.addEventListener('click', () => {
 // The app on the MacBook: real pages, with the dock and Play button where the pictures have them.
 const page = $('#page'), tabs = $$('.tab'), splash = $('#splash'), play = $('#play')
 // Dock centers without a selected page, and how far that page's name pushes them apart, in 700ths of the width.
-const dock = [199.2, 233.2, 262.2, 291.2, 320.8, 350.2, 384.2, 413.2, 443.2], push = { home: 9.8, genshin: 26, starrail: 27, zzz: 30.2, petitplanet: 20, honkai: 30, play: 19, dependencies: 21, support: 30 }
+const dock = [199.2, 233.2, 262.2, 291.2, 320.8, 350.2, 384.2, 413.2, 443.2, 471.2, 500.4], push = { home: 9.8, genshin: 26, starrail: 27, zzz: 30.2, petitplanet: 20, honkai: 30, play: 19, dependencies: 21, support: 30 }
 const installed = { zzz: 'Starting', petitplanet: 'Starting', genshin: 'Installing', starrail: 'Installing', honkai: 'Installing' }
 let current = 'zzz', splashing
+const about = {
+  zzz: ['Five games, one Mac app', 'Install, update and play from the same window.', '#FF8373'],
+  play: ['Settings that fit your Mac', 'Set graphics and frame limit per game, or let Optimize pick them from how the game ran.', '#7ED6C1'],
+  support: ['See how it really ran', 'When you quit, Gachapon shows the frame rate it measured. Every session lands on one chart.', '#FFC24B'],
+  home: ['Codes, pulls and play time', 'Home finds new redemption codes, tracks your pity and keeps your play time on your Mac.', '#8FB8FF'],
+  dependencies: ['Wine without the work', 'Wine, DXMT and D3DMetal install inside the app, and one click updates them.', '#C9B6FF'],
+  genshin: ['Five games, one Mac app', 'Games come from HoYoverse’s own servers.', '#8FB8FF'], starrail: ['Five games, one Mac app', 'Games come from HoYoverse’s own servers.', '#C9B6FF'],
+  petitplanet: ['Five games, one Mac app', 'Games come from HoYoverse’s own servers.', '#7ED6C1'], honkai: ['Five games, one Mac app', 'Games come from HoYoverse’s own servers.', '#FFC24B']
+}
+const title = $('#pop-title'), line = $('.words p'), tint = $('#tint')
+let tearing = 0
+// The page's color tears out from behind the MacBook, one drawing at a time.
+function tear(color) {
+  const stage = tint.parentElement, last = tint.dataset.color || '#FF8373', id = ++tearing
+  tint.dataset.color = color
+  if (!motion) { tint.style.background = color; return }
+  $('.flood').style.background = last; tint.style.background = color; tint.style.clipPath = 'circle(0)'
+  const w = stage.clientWidth, h = stage.clientHeight, start = performance.now(); let drawn = -1
+  const draw = now => {
+    if (id !== tearing) return
+    const t = clamp((now - start) / 620), n = Math.floor(t * 11)
+    if (n !== drawn) { drawn = n; tint.style.clipPath = t >= 1 ? 'none' : `polygon(${spikes(w / 2, h * .55, inOut(t) * Math.hypot(w, h) * .95, 24, .34, n * 31).map(q => `${q[0].toFixed(0)}px ${q[1].toFixed(0)}px`).join()})` }
+    if (t < 1) requestAnimationFrame(draw)
+  }
+  requestAnimationFrame(draw)
+}
+function caption(id) {
+  const [head, text, color] = about[id]
+  for (const [el, value] of [[title, head], [line, text]]) if (el.textContent !== value) { el.textContent = value; if (motion) el.animate([{ opacity: 0, transform: 'translateY(.35em) skewX(-8deg)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }) }
+  if ((tint.dataset.color || '#FF8373') !== color) tear(color)
+}
 function show(id) {
   const index = tabs.findIndex(tab => tab.dataset.page === id), s = push[id]
   tabs.forEach((tab, i) => {
     const middle = dock[i] + (i < index ? -s : i > index ? s : 0), half = i === index ? s + 13 : 13
-    tab.style.left = `${(middle - half) / 7}%`; tab.style.width = `${half / 3.5}%`; tab.setAttribute('aria-pressed', i === index)
+    tab.style.left = `${(middle - half) / 7}%`; tab.style.width = `${half / 3.5}%`; if (tab.dataset.page) tab.setAttribute('aria-pressed', i === index)
   })
   play.hidden = !installed[id]; play.setAttribute('aria-label', installed[id] === 'Starting' ? 'Play' : 'Install')
   if (id !== current) {
     const next = new Image(); next.src = `img/app/${id}.webp`
-    next.decode().catch(() => {}).then(() => { if (current !== id) return; page.src = next.src; page.alt = `Gachapon showing ${tabs[index].getAttribute('aria-label')}`; if (motion) page.animate([{ opacity: .35, transform: 'scale(1.03)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }) })
+    next.decode().catch(() => {}).then(() => { if (current !== id) return; page.src = next.src; swap(id); page.alt = `Gachapon showing ${tabs[index].getAttribute('aria-label')}`; if (motion) page.animate([{ opacity: .8, transform: 'scale(1.03)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }) })
   }
-  if (id !== current) { clearTimeout(splashing); splash.classList.remove('on') }
+  if (id !== current) { closeUp(); swap(); clearTimeout(splashing); splash.classList.remove('on'); caption(id) }
   current = id
 }
-tabs.forEach(tab => tab.addEventListener('click', () => show(tab.dataset.page)))
-play.addEventListener('click', () => {
-  clearTimeout(splashing); splash.classList.remove('on'); void splash.offsetWidth
-  $('strong', splash).textContent = tabs.find(tab => tab.dataset.page === current).getAttribute('aria-label'); $('span', splash).textContent = installed[current]
+tabs.forEach(tab => tab.addEventListener('click', () => tab.dataset.page ? show(tab.dataset.page) : sheets[tab.dataset.open]()))
+function launch(id = current) {
+  closeUp(); clearTimeout(splashing); splash.classList.remove('on'); void splash.offsetWidth
+  $('strong', splash).textContent = tabs.find(tab => tab.dataset.page === id).getAttribute('aria-label'); $('span', splash).textContent = installed[id]
   splash.classList.add('on')
-  if (motion) strike($('#play-fx'), [.5, .47], .42, colors[tabs.findIndex(tab => tab.dataset.page === current) % 5], 1300)
-  splashing = setTimeout(() => { splash.classList.remove('on'); $('strong', splash).textContent = $('span', splash).textContent = '' }, 2100)
+  if (motion) strike($('#play-fx'), [.5, .47], .42, colors[tabs.findIndex(tab => tab.dataset.page === id) % 5], 1000)
+  splashing = setTimeout(() => { splash.classList.remove('on'); $('strong', splash).textContent = $('span', splash).textContent = '' }, 1500)
+}
+play.addEventListener('click', () => launch())
+
+// Working controls over each picture. Positions are the picture's own, 1000 wide and 625 high.
+const layer = $('#layer'), toast = $('#toast'), spots = {}, name = id => tabs.find(tab => tab.dataset.page === id).getAttribute('aria-label')
+const make = (tag, props = {}, ...children) => { const el = Object.assign(document.createElement(tag), props); if (tag === 'button') el.type = 'button'; el.append(...children); return el }
+let toasting
+function say(text) { toast.textContent = text; toast.classList.add('on'); clearTimeout(toasting); toasting = setTimeout(() => toast.classList.remove('on'), 1500) }
+function swap(id) { for (const key in spots) spots[key].forEach(el => el.hidden = key !== id) }
+function closeUp(kind = '.menu,.shade') { $$(kind, layer).forEach(el => el.remove()) }
+function put(page, el, label, x, y, w, h) {
+  el.setAttribute('aria-label', label); el.style.cssText = `left:${x / 10}%;top:${y / 6.25}%;` + (w ? `width:${w / 10}em;height:${h / 10}em` : '')
+  el.hidden = page !== current; (spots[page] ||= []).push(el); layer.append(el); return el
+}
+const hot = (page, label, x, y, w, h, act, kind = '') => { const el = make('button', { className: `spot ${kind}` }); el.addEventListener('click', event => act(el, event)); return put(page, el, label, x, y, w, h) }
+const link = (page, label, x, y, w, h, href) => put(page, make('a', { className: 'spot', href, target: '_blank', rel: 'noopener' }), label, x, y, w, h)
+function toggle(label, on, act) {
+  const el = make('button', { className: 'sw' }); el.setAttribute('role', 'switch'); el.setAttribute('aria-label', label); el.setAttribute('aria-checked', on)
+  el.addEventListener('click', () => { on = !on; el.setAttribute('aria-checked', on); act?.(on) }); return el
+}
+const flip = (page, label, x, y, on) => put(page, toggle(label, on), label, x, y).classList.add('at')
+// Fills up, then says what it did.
+function work(el, doing, done, after) {
+  if (el.classList.contains('busy') || el.classList.contains('done')) return
+  el.replaceChildren(make('span', { textContent: doing })); el.classList.add('busy')
+  setTimeout(() => { el.classList.replace('busy', 'done'); $('span', el).textContent = done; after?.() }, 950)
+}
+const task = (page, label, x, y, w, h, doing, done, message) => hot(page, label, x, y, w, h, el => work(el, doing, done, message && (() => say(message))))
+function menu(el, options, act) {
+  const open = $('.menu', layer)?.owner === el; closeUp('.menu'); if (open) return
+  const box = el.getBoundingClientRect(), all = layer.getBoundingClientRect(), list = make('div', { className: 'menu', owner: el })
+  for (const option of options) { const item = make('button', { textContent: option }); item.addEventListener('click', () => { closeUp('.menu'); act(option); el.focus({ preventScroll: true }) }); list.append(item) }
+  const low = (box.bottom - all.top) / all.height > .6, y = low ? all.bottom - box.top : box.bottom - all.top
+  list.style.cssText = `right:${clamp((all.right - box.right) / all.width * 100, 1, 80)}%;${low ? 'bottom' : 'top'}:${y / all.height * 100 + 1}%`
+  layer.append(list)
+}
+function pick(page, label, x, y, w, options) {
+  const el = hot(page, label, x, y, w, 20, () => menu(el, options, option => { text.textContent = `${option} ⌄` }), 'value'), text = make('span', { textContent: `${options[0]} ⌄` })
+  el.append(text)
+}
+async function copy(text, event, message) {
+  if (event.isTrusted) try { await navigator.clipboard.writeText(text) } catch { say('Your browser blocked copying'); return }
+  say(message)
+}
+// Sheets
+function sheet(title, ...rows) {
+  closeUp()
+  const back = document.activeElement, done = make('button', { className: 'main', textContent: 'Done' }), box = make('div', { className: 'sheet' }, make('h3', {}, title, done), ...rows), shade = make('div', { className: 'shade' }, box)
+  const close = () => { shade.remove(); back?.focus?.({ preventScroll: true }) }
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', title); done.setAttribute('aria-label', 'Done')
+  done.addEventListener('click', close)
+  shade.addEventListener('click', event => { if (event.target === shade) close() })
+  shade.addEventListener('keydown', event => { if (event.key === 'Escape') close() })
+  layer.append(shade); if (!automatic()) done.focus({ preventScroll: true })
+}
+const row = (label, end) => make('div', { className: 'row' }, make('span', { textContent: label }), end)
+function choices(label, options, chosen, act) {
+  const group = make('div', { className: 'choices' }); group.setAttribute('role', 'radiogroup'); group.setAttribute('aria-label', label)
+  options.forEach(option => {
+    const el = make('button', { textContent: option }); el.setAttribute('role', 'radio'); el.setAttribute('aria-label', option); el.setAttribute('aria-checked', option === chosen)
+    el.addEventListener('click', () => { [...group.children].forEach(other => other.setAttribute('aria-checked', other === el)); act(option) }); group.append(el)
+  })
+  return group
+}
+const cycle = (label, options, start = options[0]) => { const el = make('button', { textContent: start }); el.setAttribute('aria-label', label); el.addEventListener('click', () => el.textContent = options[(options.indexOf(el.textContent) + 1) % options.length]); return el }
+// The app's own presets: graphics, frame limit and super resolution.
+const presets = { Automatic: ['High', '120', 'Off'], 'Frame rate': ['Low', '120', 'Balanced'], Balanced: ['Medium', '120', 'Quality'], 'Image quality': ['High', '120', 'Off'], Battery: ['Lowest', '30', 'Off'] }
+const chosen = {}, themes = { Lilac: ['#caadf5', '#C9B6FF'], Coral: ['#ff9d90', '#FF8373'], Gold: ['#ffd27a', '#FFC24B'], Mint: ['#8fe0cd', '#7ED6C1'], Sky: ['#a5c6ff', '#8FB8FF'] }
+let theme = 'Lilac'
+const sheets = {
+  optimize(id) {
+    const values = presets[chosen[id] || 'Automatic'], cells = [cycle('Graphics', ['Lowest', 'Low', 'Medium', 'High'], values[0]), cycle('Frame limit', ['30', '40', '60', '90', '120'], values[1]), cycle('Super resolution', ['Off', 'Performance', 'Balanced', 'Quality'], values[2])]
+    sheet(`Optimize ${name(id)}`, choices('Preset', Object.keys(presets), chosen[id] || 'Automatic', preset => { chosen[id] = preset; cells.forEach((cell, i) => cell.textContent = presets[preset][i]) }),
+      row('Graphics', cells[0]), row('Frame limit', cells[1]), ...(id === 'zzz' ? [row('Super resolution', cells[2])] : []), row('Game Mode', toggle('Game Mode', true)))
+  },
+  diagnostics() {
+    const logs = make('button', { textContent: 'Export' }); logs.addEventListener('click', () => work(logs, 'Exporting', 'Exported'))
+    sheet('Diagnostics', row('Last crash', make('span', { textContent: 'None' })), row('Save session logs', toggle('Save session logs', true)), row('Diagnostic bundle', logs))
+  },
+  settings() {
+    sheet('Settings', choices('Theme', Object.keys(themes), theme, value => { theme = value; $('.app').style.setProperty('--accent', themes[value][0]); tear(themes[value][1]) }),
+      row('Language', cycle('Language', ['English', 'Tiếng Việt'])), row('Animated backgrounds', toggle('Animated backgrounds', true)), row('Interface sounds', toggle('Interface sounds', true)), row('Check for updates automatically', toggle('Check for updates automatically', true)))
+  }
+}
+const five = ['genshin', 'starrail', 'zzz', 'petitplanet', 'honkai'], repo = 'https://github.com/silent9669/Gachapon'
+// Play Settings
+five.forEach((id, i) => hot('play', `Open ${name(id)}`, 118 + i * 191, 200, 182, 281, () => show(id), 'card'))
+for (const [id, x] of [['genshin', 55], ['starrail', 246], ['honkai', 820]]) hot('play', `Install ${name(id)}`, x, 324, 43, 16, () => launch(id))
+for (const [id, x] of [['zzz', 553], ['petitplanet', 744.5]]) hot('play', `Optimize ${name(id)}`, x, 324, 60, 16, () => sheets.optimize(id))
+for (const [label, x, y, on] of [['Game Mode for games', 303, 409, 1], ['Discord status', 303, 473, 1], ['Save session logs', 303, 505, 1], ['Keep Mac awake', 631, 409, 1], ['Close apps over the game', 631, 441, 1], ['Hide other apps', 631, 505, 0], ['Hide Gachapon', 631, 537, 0], ['Show session summary', 959, 409, 1], ['Reopen closed apps', 959, 441, 1], ['Show Gachapon', 959, 473, 1]]) flip('play', label, x, y, !!on)
+pick('play', 'Controller', 280, 441, 76, ['PlayStation', 'Automatic', 'Xbox']); pick('play', 'Quit apps', 620, 473, 50, ['None', 'Safari', 'Music'])
+// Home
+five.forEach((id, i) => hot('home', `Open ${name(id)}`, [46, 85, 124, 169, 214][i], 66, 36, 38, () => show(id)))
+hot('home', 'Play Petit Planet', 60, 524, 59, 31, () => launch('petitplanet'))
+;['YSUQJBOHAYII', 'QIZSPTZEZGVG', 'TsaritsasCallToArms', 'GS73XDGELU', 'AmongSnezhnaya', 'ULBBS93Q1I7R', 'BDDXLL2RKD9S'].forEach((code, i) => {
+  const y = 373.5 + i * 26.4
+  hot('home', `Copy ${code}`, 502, y, 228, 21, (el, event) => copy(code, event, `Copied ${code}`))
+  link('home', `Redeem ${code}`, 641, y, 15, 15, `https://genshin.hoyoverse.com/en/gift?code=${code}`)
 })
+hot('home', 'Refresh codes', 656, 318, 15, 15, () => say('No new codes'))
+hot('home', 'Optimize Zenless Zone Zero', 836, 185, 280, 20, () => sheets.optimize('zzz'))
+hot('home', 'Open Wish History', 966, 318, 15, 15, () => say('Open Wishes in the game first'))
+// Dependencies
+for (const [label, x, y] of [['DXMT 0.80', 433, 137], ['DXMT 0.80 for Wine 11.0', 433, 172], ['D3DMetal patch 0.1.2', 925, 137], ['D3DMetal 4.0 beta 3', 925, 171]]) task('dependencies', `Use ${label}`, x, y, 34, 17, '', 'Next', `Your next game starts with ${label}`)
+for (const [label, x, y] of [['Wine crypt32 fix', 427, 387], ['Genshin FPS unlocker', 919, 359]]) task('dependencies', `Set up ${label}`, x, y, 46, 16, 'Installing', 'Installed')
+task('dependencies', 'Clean up storage', 942, 428, 64, 17, 'Cleaning', 'Clean'); flip('dependencies', 'Load shader cache before playing', 467, 478, true)
+for (const [id, y] of [['zzz', 501.5], ['petitplanet', 525]]) task('dependencies', `Clear ${name(id)} shader cache`, 462, y, 40, 15, '', 'Cleared')
+for (const [label, x, y] of [['DXMT 0.81', 466, 102], ['DXMT 0.80', 466, 137], ['DXMT 0.80 for Wine 11.0', 466, 172], ['D3DMetal patch 0.1.3', 957, 102], ['D3DMetal patch 0.1.2', 957, 137], ['D3DMetal 4.0 beta 3', 957, 171], ['Jadeite', 473, 287], ['Steam shim', 473, 337], ['Wine crypt32 fix', 473, 387], ['Wine surround audio', 965, 287], ['Genshin FPS unlocker', 965, 359]])
+  hot('dependencies', `More for ${label}`, x, y, 18, 18, el => menu(el, ['Pin This Version', 'Check for Updates'], option => say(option[0] === 'P' ? `${label} stays on this version` : `${label} is up to date`)))
+hot('dependencies', 'Update all', 957, 18, 20, 20, () => say('Everything is up to date')); hot('dependencies', 'Refresh', 981, 18, 20, 20, () => say('Everything is up to date'))
+// Help and Performance
+five.forEach((id, i) => hot('support', `Open ${name(id)}`, [40, 73, 107, 140, 174][i], 67, 28, 28, () => show(id)))
+link('support', 'Search the Web', 111, 129, 169, 29, 'https://duckduckgo.com/?q=Gachapon+Mac+Zenless+Zone+Zero')
+link('support', 'Known Issues', 111, 164, 169, 29, `${repo}/issues`); link('support', 'Report a Problem', 111, 198.5, 169, 29, `${repo}/issues/new`)
+hot('support', 'Copy System Info', 111, 233.5, 169, 29, (el, event) => copy('Gachapon demo', event, 'Copied system info'))
+hot('support', 'Optimize Zenless Zone Zero', 981, 18, 22, 22, () => sheets.optimize('zzz'))
+// Game pages
+for (const [id, chips] of [['zzz', [[874, 72], [938, 46], [981, 29]]], ['petitplanet', [[880, 71], [941, 40], [981, 29]]]]) {
+  chips.forEach(([x, w], i) => hot(id, ['Graphics settings', 'Frame limit settings', 'Controller settings'][i], x, 18, w, 20, () => sheets.optimize(id)))
+  hot(id, 'More', 852, 540, 30, 30, el => menu(el, ['Game Settings', 'Check for Updates', 'Verify Files'], option => option === 'Game Settings' ? sheets.optimize(id) : say(option === 'Verify Files' ? 'All game files are fine' : 'You have the latest version')))
+}
+layer.addEventListener('click', event => { if (!event.target.closest('.menu') && $('.menu', layer) && $('.menu', layer).owner !== event.target.closest('button')) closeUp('.menu') })
 show('zzz')
+
+// The demo plays itself while the MacBook is on stage. Any click, tap or key inside it hands over the app;
+// it starts again after 12 quiet seconds, unless it was paused.
+const macbook = $('#mac'), cursor = $('#cursor'), demo = $('#demo')
+const tab = id => () => tabs.find(t => t.dataset.page === id), spot = label => () => $(`#layer [aria-label="${label}"]:not([hidden])`)
+// What the cursor clicks, and how long it stays there.
+const tour = [[tab('play'), 1100], [spot('Hide other apps'), 500], [spot('Optimize Zenless Zone Zero'), 700], [spot('Frame rate'), 600], [spot('Image quality'), 600], [spot('Done'), 900],
+  [tab('home'), 1100], [spot('Copy TsaritsasCallToArms'), 900], [tab('support'), 1700], [tab('dependencies'), 900], [spot('Use DXMT 0.80'), 1500], [tab('starrail'), 1300], [tab('zzz'), 900], [() => play, 1900]]
+let staged = false, paused = false, stop = 0, timer
+const automatic = () => macbook.classList.contains('auto')
+function point(target) {
+  const box = target.getBoundingClientRect(), app = $('.app'), all = app.getBoundingClientRect(), k = app.offsetWidth / all.width
+  cursor.style.left = `${(box.left + box.width / 2 - all.left) * k}px`; cursor.style.top = `${(box.top + box.height / 2 - all.top) * k}px`
+}
+function advance() {
+  const [find, stay] = tour[stop++ % tour.length], target = find()
+  // A page may still be decoding, or the visitor left it in another state: skip what isn't there.
+  if (!target) { timer = setTimeout(advance, 60); return }
+  point(target)
+  timer = setTimeout(() => {
+    cursor.classList.add('down'); setTimeout(() => cursor.classList.remove('down'), 130)
+    target.click()
+    timer = setTimeout(advance, stay)
+  }, 420)
+}
+function run(on) {
+  clearTimeout(timer); macbook.classList.toggle('auto', on)
+  if (on) { closeUp(); stop = 0; timer = setTimeout(advance, 500) }
+}
+function onStage(on) { if (on !== staged) { staged = on; run(on && !paused) } }
+function takeOver() {
+  if (!motion || paused) return
+  run(false); timer = setTimeout(() => { if (staged && !paused) run(true) }, 12000)
+}
+for (const kind of ['pointerdown', 'keydown']) macbook.addEventListener(kind, takeOver)
+macbook.addEventListener('pointermove', event => { if (automatic() && event.pointerType === 'mouse') takeOver() })
+demo.addEventListener('click', () => { paused = !paused; demo.textContent = paused ? 'Play demo' : 'Pause demo'; run(!paused && staged) })
+document.addEventListener('visibilitychange', () => { if (staged && !paused) run(!document.hidden) })
 // One page at a time while the visitor is still at the top, so none is decoded in the middle of a scroll.
-addEventListener('load', async () => { for (const tab of tabs) { const next = new Image(); next.src = `img/app/${tab.dataset.page}.webp`; await next.decode().catch(() => {}) } })
+addEventListener('load', async () => { for (const tab of tabs.filter(t => t.dataset.page)) { const next = new Image(); next.src = `img/app/${tab.dataset.page}.webp`; await next.decode().catch(() => {}) } })
 
 $('#copy').addEventListener('click', async event => {
   const button = event.currentTarget
@@ -199,8 +393,8 @@ $('#copy').addEventListener('click', async event => {
 })
 
 // Scroll layers
-const hero = $('.hero'), pop = $('#pop'), features = $('.features'), scenes = $$('.scene'), drifts = $$('[data-drift]'), layers = $$('[data-speed]')
-const edges = $$('.edge'), upper = $('.half.upper'), lower = $('.half.lower'), flystar = $('.flystar'), popCanvas = $('#pop-fx'), popFx = sakuga(popCanvas)
+const hero = $('.hero'), pop = $('#pop'), drifts = $$('[data-drift]'), layers = $$('[data-speed]')
+const upper = $('.half.upper'), lower = $('.half.lower'), flystar = $('.flystar'), popCanvas = $('#pop-fx'), popFx = sakuga(popCanvas)
 let popStep = -1
 let y = scrollY, seen = y, mx = 0, my = 0, tx = 0, ty = 0, running = false
 
@@ -252,18 +446,9 @@ function place() {
     pop.style.setProperty('--see', p > -.5 ? 'visible' : 'hidden')
     pop.style.setProperty('--lid', over(span(p, .5, .68)))
     pop.style.setProperty('--w', out(span(p, .62, .72)))
+    pop.style.setProperty('--ready', p > .62 ? 'visible' : 'hidden')
+    onStage(p > .68 && p < 1.25)
   }
-  // The first feature opens over the pinned capsule scene, so the stages overlap by one screen.
-  const q = (y - features.offsetTop) / (features.offsetHeight - vh) * scenes.length
-  if (q > -.3 && q < scenes.length + 1) scenes.forEach((scene, i) => {
-    const t = q - i, opened = inOut(span(t, 0, .42)), last = i === scenes.length - 1
-    scene.style.setProperty('--t', last ? Math.min(span(t, 0, 1.25), .72) : span(t, 0, 1.25))
-    // The next color tears in along a jagged edge that is redrawn as it grows.
-    const x = (i % 2 ? .18 : .82) * vw, seed = i * 50 + Math.round(opened * 22), reach = Math.hypot(vw, vh) * 1.35
-    const tear = (radius, s) => opened <= 0 ? 'circle(0)' : opened >= 1 ? 'inset(0)' : `polygon(${spikes(x, vh, radius, 26, .3, s).map(q => `${q[0].toFixed(0)}px ${q[1].toFixed(0)}px`).join()})`
-    const shown = `${opened > 0 ? seed : 'off'}${opened >= 1}`
-    if (scene.dataset.cut !== shown) { scene.dataset.cut = shown; scene.style.clipPath = tear(opened * reach, seed); edges[i].style.clipPath = opened >= 1 ? 'circle(0)' : tear(opened * reach * 1.08 + 30, seed) }
-  })
   for (const el of drifts) {
     const box = el.closest('section'), rel = (y + vh / 2 - box.offsetTop - box.offsetHeight / 2)
     if (Math.abs(rel) < box.offsetHeight) el.style.transform = `translate3d(0,${-rel * el.dataset.drift * .45}px,0) rotate(${rel * .03}deg)`
@@ -282,10 +467,10 @@ function frame() {
 function wake() { if (!running && motion) { running = true; requestAnimationFrame(frame) } }
 
 if (motion) {
-  // The first feature is fully open a little after its section starts.
-  $('a[href="#features"]').addEventListener('click', event => {
-    event.preventDefault(); history.replaceState(null, '', '#features')
-    scrollTo({ top: features.offsetTop + (features.offsetHeight - innerHeight) * .15, behavior: 'smooth' })
+  // The link lands where the lid is open.
+  $('a[href="#pop"]').addEventListener('click', event => {
+    event.preventDefault(); history.replaceState(null, '', '#pop')
+    scrollTo({ top: pop.offsetTop + (pop.offsetHeight - innerHeight) * .82, behavior: 'smooth' })
   })
   addEventListener('scroll', () => {
     const jump = Math.abs(scrollY - seen); seen = scrollY
