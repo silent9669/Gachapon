@@ -11,10 +11,8 @@ struct GameSettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     let game: LauncherGame
 
-    /// Only ZZZ's entries can be set one by one.
-    private var inGame: [String: Int]? {
-        LaunchResolver.gameGraphicsSettings(game.id) == .zenless ? model.inGameGraphics[game.id]?.own : nil
-    }
+    /// The entries the game has saved; Genshin and Star Rail save theirs after the first change in the game.
+    private var inGame: [String: Int]? { model.inGameGraphics[game.id]?.own }
 
     private var settings: Binding<LaunchSettings> {
         Binding(get: { model.launchSettings(for: game.id) },
@@ -29,7 +27,7 @@ struct GameSettingsSheet: View {
             }
             HStack(alignment: .top, spacing: 16) {
                 GameSettingsSections(game: game).frame(width: 440)
-                if let inGame { InGameGraphicsPanel(game: game, own: inGame, settings: settings) }
+                if let inGame, let kind = LaunchResolver.gameGraphicsSettings(game.id) { InGameGraphicsPanel(game: game, kind: kind, own: inGame, settings: settings) }
             }
             HStack {
                 Spacer()
@@ -48,19 +46,20 @@ struct GameSettingsSheet: View {
 /// The game's own graphics menu, each entry adjustable. Changes apply at the next launch.
 private struct InGameGraphicsPanel: View {
     let game: LauncherGame
+    let kind: GameGraphicsRequest.Settings
     let own: [String: Int]
     @Binding var settings: LaunchSettings
 
     var body: some View {
         StripPanel(title: "In-game graphics") {
-            let rows = InGameGraphicsText.rows(.zenless).filter {
-                own[$0.id] != nil && $0.id != ZenlessGraphics.frameGeneration && (LaunchResolver.supportsUpscaler(game.id, settings: settings) || ZenlessGraphics.Entry(rawValue: $0.id)?.isUpscaler != true)
+            let rows = InGameGraphicsText.rows(kind).filter {
+                own[$0.id] != nil && (kind != .zenless || LaunchResolver.supportsUpscaler(game.id, settings: settings) || ZenlessGraphics.Entry(rawValue: $0.id)?.isSeparate != true)
             }
             ForEach(rows, id: \.id) { id, title in
                 PanelRow(hairline: id != rows.last?.id) {
                     Text(title).lineLimit(1).minimumScaleFactor(0.8)
                 } control: {
-                    GlassPicker(title, selection: selection(id), options: options(id).map { ($0, InGameGraphicsText.name(.zenless, id, $0)) })
+                    GlassPicker(title, selection: selection(id), options: options(id).map { ($0, name(id, $0)) })
                     .labelsHidden()
                     .fixedSize()
                 }
@@ -69,15 +68,26 @@ private struct InGameGraphicsPanel: View {
         .buttonBorderShape(.capsule)
     }
 
+    /// Choices are saved as FSR; the other engines run DLSS in its place.
+    private func name(_ id: String, _ value: Int) -> String {
+        let shown = kind == .zenless ? ZenlessGraphics.matching([id: value], dlss: LaunchResolver.usesDLSS(game.id, settings: settings))[id] : value
+        return InGameGraphicsText.name(kind, id, shown ?? value)
+    }
+
+    /// The game's own choice, with ZZZ's DLSS read as the FSR it's saved as.
+    private func own(_ id: String) -> Int? {
+        kind == .zenless ? own[id].flatMap { ZenlessGraphics.matching([id: $0], dlss: false)[id] } : own[id]
+    }
+
     /// The menu's options, and the game's own choice when it's none of them.
     private func options(_ id: String) -> [Int] {
-        let options = ZenlessGraphics.Entry(rawValue: id)?.options ?? []
-        return own[id].map { options.contains($0) ? options : options + [$0] } ?? options
+        let options = InGameGraphics.options(id, settings: kind)
+        return own(id).map { options.contains($0) ? options : options + [$0] } ?? options
     }
 
     /// What the entry will be at the next launch: the player's single choice, the level's, or the game's own.
     private func selection(_ id: String) -> Binding<Int> {
-        let base = settings.gameGraphics.flatMap { InGameGraphics.level($0, settings: .zenless)[id] } ?? own[id] ?? 0
+        let base = settings.gameGraphics.flatMap { InGameGraphics.level($0, settings: kind)[id] } ?? own(id) ?? 0
         return Binding(
             get: { settings.inGameOptions?[id] ?? base },
             set: { value in
@@ -156,13 +166,13 @@ struct GameSettingsSections: View {
         )
     }
 
-    /// A level replaces the single choices made before it.
+    /// A level replaces the single choices made before it, except super resolution and frame generation.
     private var gameGraphics: Binding<GameGraphicsLevel?> {
         Binding(
             get: { settings.wrappedValue.gameGraphics },
             set: { level in
                 var value = settings.wrappedValue
-                value.gameGraphics = level; value.inGameOptions = nil
+                value.gameGraphics = level; value.menuOptions = nil
                 settings.wrappedValue = value
             }
         )

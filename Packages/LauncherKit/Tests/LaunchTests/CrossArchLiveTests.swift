@@ -19,8 +19,16 @@ func crossArchPreparesAPrefixAndItsGameIsSeenUntilItEnds() async throws {
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     let paths = AppPaths(root: root), runner = SystemProcessRunner(), inspector = SystemProcessInspector()
     let prefix = try await PrefixManager(paths: paths, runner: runner).createPrefix(game: "zzz", bundle: bundle)
-    _ = try await LaunchPreparation(paths: paths, runner: runner).ensure(prefix: prefix, wineBinary: bundle.wineBinary,
-        request: PreparationRequest(retina: false, steamShim: shim, dxmtExtras: [], nvidiaKeys: false, windowsVersion: .win11))
+    let marker = root.appendingPathComponent("chrome_elf.dll"), misplaced = prefix.appendingPathComponent("drive_c/windows/system32/chrome_elf.dll")
+    try Data("marker".utf8).write(to: marker)
+    try Data("marker".utf8).write(to: misplaced)
+    // Twice: the first launch's copy once broke every later one.
+    for _ in 0..<2 {
+        _ = try await PrefixManager(paths: paths, runner: runner).createPrefix(game: "zzz", bundle: bundle)
+        _ = try await LaunchPreparation(paths: paths, runner: runner).ensure(prefix: prefix, wineBinary: bundle.wineBinary,
+            request: PreparationRequest(retina: false, steamShim: shim, dxmtExtras: [], nvidiaKeys: false, windowsVersion: .win11, browserMarker: marker))
+    }
+    #expect(!FileManager.default.fileExists(atPath: misplaced.path))
 
     var settings = LaunchSettings.defaults(for: "zzz"); settings.engine = .crossArch
     var environment = try LaunchResolver.resolve(recipe: #require(Recipes.recipe(for: "zzz")), settings: settings, installRoot: probe.deletingLastPathComponent(),

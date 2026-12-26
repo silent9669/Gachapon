@@ -25,6 +25,26 @@ public struct InGameGraphics: Equatable, Sendable {
         }
     }
 
+    /// The options the game's own menu has for an entry, in its order; none for an entry that can't be set by itself.
+    public static func options(_ id: String, settings: GameGraphicsRequest.Settings) -> [Int] {
+        switch (settings, id) {
+        case (.zenless, _): ZenlessGraphics.Entry(rawValue: id).map { $0 == .preset ? [] : $0.options } ?? []
+        // 90% was added to the end of the game's list.
+        case (.genshin, "2"): [0, 1, 8, 2, 3, 4, 5, 6, 7]
+        case (.genshin, "3"), (.genshin, "4"), (.genshin, "5"), (.genshin, "11"): Array(0..<4)
+        case (.genshin, "6"), (.genshin, "17"): Array(0..<5)
+        case (.genshin, "8"), (.genshin, "15"), (.genshin, "19"): Array(0..<3)
+        case (.genshin, "9"), (.genshin, "10"), (.genshin, "13"): [0, 1]
+        case (.starRail, "RenderScale"): Array(stride(from: 60, through: 200, by: 20))
+        case (.starRail, "ShadowQuality"): [0, 2, 3, 4]
+        case (.starRail, "CharacterQuality"): [2, 3, 4]
+        case (.starRail, "SFXQuality"): Array(1...4)
+        case (.starRail, "LightQuality"), (.starRail, "EnvDetailQuality"), (.starRail, "ReflectionQuality"): Array(1...5)
+        case (.starRail, "BloomQuality"): Array(0...5)
+        default: []
+        }
+    }
+
     /// The choices the next launch leaves the game with. Entries the game doesn't have aren't created.
     public func next(level: GameGraphicsLevel?, options: [String: Int]?, settings: GameGraphicsRequest.Settings) -> [String: Int] {
         var result = own
@@ -42,12 +62,7 @@ public struct InGameGraphics: Equatable, Sendable {
             let folder = installRoot.appendingPathComponent(game.dataDirectoryName)
             guard let now = ZenlessGraphics.read(dataFolder: folder),
                   let own = ZenlessGraphics.own(dataFolder: folder, supportRoot: supportRoot, gameID: game.id) else { return nil }
-            let generation = ZenlessGraphics.readFrameGeneration(dataFolder: folder)
-            let keyed = { (values: [ZenlessGraphics.Entry: Int]) in
-                var result = Dictionary(uniqueKeysWithValues: values.map { ($0.key.rawValue, $0.value) })
-                result[ZenlessGraphics.frameGeneration] = generation
-                return result
-            }
+            let keyed = { (values: [ZenlessGraphics.Entry: Int]) in Dictionary(uniqueKeysWithValues: values.map { ($0.key.rawValue, $0.value) }) }
             return InGameGraphics(now: keyed(now), own: keyed(own))
         case .genshin, .starRail:
             guard let prefix, let fs = try? ContainedFileSystem(root: prefix), let path = try? SafeRelativePath("user.reg"),
@@ -67,7 +82,7 @@ public struct InGameGraphics: Equatable, Sendable {
         return InGameGraphics(now: now, own: entries(object.merging(backup[name] ?? [:]) { $1 }))
     }
 
-    private static func genshin(_ object: [String: Any]) -> [String: Int] {
+    static func genshin(_ object: [String: Any]) -> [String: Int] {
         guard let text = object["globalPerfData"] as? String, let perf = GameGraphics.jsonObject(Data(text.utf8)),
               let items = perf["saveItems"] as? [[String: Any]] else { return [:] }
         let known = GameGraphics.genshinItems(.low)

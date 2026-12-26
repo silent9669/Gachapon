@@ -14,13 +14,13 @@ extension LaunchSettings {
     /// ZZZ's super resolution among the single in-game choices.
     var upscaler: [String: Int] {
         get { (inGameOptions ?? [:]).filter { ZenlessGraphics.Entry(rawValue: $0.key)?.isUpscaler == true } }
-        set { let all = (menuOptions ?? [:]).merging(newValue) { $1 }; inGameOptions = all.isEmpty ? nil : all }
+        set { let all = (inGameOptions ?? [:]).filter { ZenlessGraphics.Entry(rawValue: $0.key)?.isUpscaler != true }.merging(newValue) { $1 }; inGameOptions = all.isEmpty ? nil : all }
     }
 
     /// The other single choices, which a graphics level replaces.
     var menuOptions: [String: Int]? {
-        get { let menu = (inGameOptions ?? [:]).filter { ZenlessGraphics.Entry(rawValue: $0.key)?.isUpscaler != true }; return menu.isEmpty ? nil : menu }
-        set { let all = (newValue ?? [:]).merging(upscaler) { $1 }; inGameOptions = all.isEmpty ? nil : all }
+        get { let menu = (inGameOptions ?? [:]).filter { ZenlessGraphics.Entry(rawValue: $0.key)?.isSeparate != true }; return menu.isEmpty ? nil : menu }
+        set { let all = (newValue ?? [:]).merging((inGameOptions ?? [:]).filter { ZenlessGraphics.Entry(rawValue: $0.key)?.isSeparate == true }) { $1 }; inGameOptions = all.isEmpty ? nil : all }
     }
 
     static let balancedUpscaler = Dictionary(uniqueKeysWithValues: ZenlessGraphics.balancedUpscaler.map { ($0.key.rawValue, $0.value) })
@@ -254,7 +254,7 @@ enum GameSetupAdvisor {
         case .frameRate: (.low, levels ? 90 : 80)
         case .battery: (.lowest, 80)
         }
-        if levels { settings.gameGraphics = level; settings.inGameOptions = nil }
+        if levels { settings.gameGraphics = level; settings.menuOptions = nil; settings.upscaler = [:] }
         settings.resolutionScale = settings.fullscreen == false ? nil : scale
         if LaunchResolver.supportsUpscaler(game, settings: settings) {
             // Super resolution lightens a picture without blurring the text; Image quality only keeps the player's own.
