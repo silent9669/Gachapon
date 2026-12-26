@@ -37,6 +37,7 @@ The README is short on purpose: features, install, help, safety, credits and lic
 | `ReleaseNotes/` | Per-version Markdown embedded in the update window and reused as the initial draft release body. |
 | `project.yml` | XcodeGen spec. `Gachapon.xcodeproj` is generated and ignored. Never edit it by hand. |
 | `assets/` | README screenshots. |
+| `gh-pages` branch | The landing page (https://silent9669.github.io/Gachapon/), plain HTML, CSS and JavaScript. It has no build step and shares no files with `main`; pushing it publishes the page and never a release. |
 | `docs/`, `spike/` | Gitignored local scratch folders. They aren't part of the project. |
 
 ### LauncherKit targets
