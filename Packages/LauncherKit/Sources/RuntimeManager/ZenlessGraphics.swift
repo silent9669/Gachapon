@@ -10,19 +10,38 @@ public enum ZenlessGraphics {
     public enum Entry: String, CaseIterable, Sendable {
         case preset = "3", renderResolution = "9", shadows = "10", volumetricFog = "13", reflections = "15"
         case effects = "16", globalIllumination = "12155", characterAnimation = "13162"
-        case upscaler = "22004", upscalerQuality = "22005"
+        case upscaler = "22004", upscalerQuality = "22005", frameGeneration = "22006"
 
-        /// The options the game's menu has for the entry on a Mac: DLSS (upscaler 1) needs an NVIDIA GPU.
+        /// The options Gachapon offers for the entry. DLSS (upscaler 1) needs the NVIDIA GPU that only `CrossArch` shows the game, so a launch there writes it for FSR (`matching`).
         public var options: [Int] {
             switch self {
             case .preset, .volumetricFog, .reflections, .effects, .upscalerQuality: Array(0..<4)
             case .renderResolution, .shadows, .globalIllumination, .characterAnimation: Array(0..<3)
-            case .upscaler: [0, 2]
+            case .upscaler, .frameGeneration: [0, 2]
             }
         }
 
         /// Not part of a graphics level: the upscaler works with every one of them.
         public var isUpscaler: Bool { self == .upscaler || self == .upscalerQuality }
+        /// Set only when chosen itself, never by a level.
+        public var isSeparate: Bool { isUpscaler || self == .frameGeneration }
+    }
+
+    /// What the upscaler and frame generation entries call each one.
+    public static let dlss = 1, fsr = 2
+
+    /// The choices with the kind that reaches MetalFX: DLSS on the engines that show an NVIDIA GPU, else FSR. Off stays off.
+    public static func matching(_ values: [Entry: Int], dlss usesDLSS: Bool?) -> [Entry: Int] {
+        guard let usesDLSS else { return values }
+        var values = values
+        for entry in [Entry.upscaler, .frameGeneration] where values[entry] == dlss || values[entry] == fsr { values[entry] = usesDLSS ? dlss : fsr }
+        return values
+    }
+
+    /// The same by entry ID, as `InGameGraphics` keeps them.
+    public static func matching(_ values: [String: Int], dlss: Bool?) -> [String: Int] {
+        let known = Dictionary(uniqueKeysWithValues: values.compactMap { key, value in Entry(rawValue: key).map { ($0, value) } })
+        return values.merging(matching(known, dlss: dlss).map { ($0.key.rawValue, $0.value) }) { $1 }
     }
 
     /// FSR drawing 59% of each side.
@@ -56,15 +75,8 @@ public enum ZenlessGraphics {
         return current.merging(saved.compactMap { key, value in Entry(rawValue: key).map { ($0, value) } }) { $1 }
     }
 
-    /// Frame generation (0 off, 1 DLSS, 2 FSR) is the player's alone: read to tell sessions apart, and
-    /// kept out of `Entry` so nothing here can write it.
-    public static let frameGeneration = "22006"
-    static func readFrameGeneration(dataFolder: URL) -> Int? {
-        guard let fs = try? ContainedFileSystem(root: dataFolder), let path = try? SafeRelativePath(path),
-              let data = try? fs.readFile(at: path, maxBytes: maximumBytes), let text = decode(data),
-              let object = try? JSONSerialization.jsonObject(with: text) as? [String: Any], let map = object["SystemSettingDataMap"] as? [String: Any] else { return nil }
-        return (map[frameGeneration] as? [String: Any])?["Data"] as? Int
-    }
+    /// Frame generation: 0 off, 1 DLSS, 2 FSR.
+    public static let frameGeneration = Entry.frameGeneration.rawValue
 
     static func backupPath(_ gameID: String) throws -> SafeRelativePath {
         try SafeRelativePath("Games/\(SafeIdentifier(gameID))/in-game-graphics.json")
@@ -139,13 +151,14 @@ public enum ZenlessGraphics {
 
     /// Sets a level and single choices over it, and puts the player's own choices back for everything
     /// else. An entry's original is saved outside the game's folder before its first change, and
-    /// dropped once it's back, so entries Gachapon doesn't set stay the game's.
-    static func apply(_ level: GameGraphicsLevel?, options: [Entry: Int] = [:], game: ContainedFileSystem, support: ContainedFileSystem, backup: SafeRelativePath) throws {
+    /// dropped once it's back, so entries Gachapon doesn't set stay the game's. Swapping DLSS and FSR for
+    /// the engine isn't a choice of its own, so it keeps no original.
+    static func apply(_ level: GameGraphicsLevel?, options: [Entry: Int] = [:], dlss: Bool? = nil, game: ContainedFileSystem, support: ContainedFileSystem, backup: SafeRelativePath) throws {
         let saved = try support.itemType(at: backup) == nil ? [:]
             : try JSONDecoder().decode([String: Int].self, from: support.readFile(at: backup, maxBytes: 4_096))
-        let setsMenu = level != nil || options.keys.contains { !$0.isUpscaler }
-        let managed = Set(Entry.allCases.filter { $0.isUpscaler ? options[$0] != nil : setsMenu })
-        if managed.isEmpty && saved.isEmpty { return }
+        let setsMenu = level != nil || options.keys.contains { !$0.isSeparate }
+        let managed = Set(Entry.allCases.filter { $0.isSeparate ? options[$0] != nil : setsMenu })
+        if managed.isEmpty && saved.isEmpty && dlss == nil { return }
         let file = try SafeRelativePath(path)
         guard try game.itemType(at: file) != nil, let text = decode(try game.readFile(at: file, maxBytes: maximumBytes)), let current = entries(text) else { return }
         let originals = saved.merging(current.filter { managed.contains($0.key) }.map { ($0.key.rawValue, $0.value) }) { old, _ in old }
@@ -155,10 +168,11 @@ public enum ZenlessGraphics {
         target.merge(options) { $1 }
         // Single choices only count while the game's preset is Custom.
         if setsMenu { target[.preset] = 3 }
+        target = matching(current.merging(target) { $1 }, dlss: dlss)
         guard let changed = replacing(target, in: text) else { return }
         if changed != text { try game.writeAtomically(encode(changed), to: file) }
         let kept = originals.filter { key, _ in managed.contains { $0.rawValue == key } }
-        if kept.isEmpty { try support.removeItem(at: backup) }
+        if kept.isEmpty { if !saved.isEmpty { try support.removeItem(at: backup) } }
         else if kept != originals { try support.writeAtomically(try JSONEncoder().encode(kept), to: backup) }
     }
 }

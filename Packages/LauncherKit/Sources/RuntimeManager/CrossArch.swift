@@ -66,14 +66,22 @@ public enum CrossArch {
     }
 
     /// MetalSharp Wine adds drawing options to every program that has this file beside it. ZZZ's login browser
-    /// takes no options but its own, so it quits and the game waits for it forever. From system32 the browser
-    /// still finds the file.
+    /// takes no options but its own, so it quits and the game waits for it forever. The file therefore moves to
+    /// Windows' system folder, where the browser still finds it and no program lives.
     public static func browserMarker(_ game: GameDefinition) -> SafeRelativePath? {
         try? SafeRelativePath("\(game.dataDirectoryName)/Plugins/x86_64/chrome_elf.dll")
     }
 
-    /// Runs DirectX on Apple's D3DMetal; the app's own default is Mullion.
-    public static func environment(_ engine: GameEngine) -> [String: String] {
-        ["METALSHARP_CROSSARCHITECTURE": engine == .crossArch ? "1" : "0", "GRAPHICS_BACKEND": "d3dmetal", "WINEMSYNC": "1"]
+    static let browserMarkerCopy = "drive_c/windows/system/chrome_elf.dll"
+    /// Gachapon 1.8.0 and 1.8.1 put the copy here, beside reg.exe, which then refused every command.
+    static let misplacedBrowserMarker = "drive_c/windows/system32/chrome_elf.dll"
+
+    /// Runs DirectX on the app's own Mullion (`dxmt` is its name there). On D3DMetal ZZZ only gets AMD's own FSR; Mullion
+    /// shows it an NVIDIA GPU, and its DLSS and DLSS frame generation run on MetalFX.
+    public static func environment(_ engine: GameEngine, frameLimit: Int? = nil) -> [String: String] {
+        var environment = ["METALSHARP_CROSSARCHITECTURE": engine == .crossArch ? "1" : "0", "GRAPHICS_BACKEND": "dxmt",
+            "MULLION_ENABLE_NVEXT": "1", "WINEMSYNC": "1"]
+        if let frameLimit { environment["MULLION_CONFIG"] = "d3d11.preferredMaxFrameRate=\(frameLimit);d3d12.preferredMaxFrameRate=\(frameLimit)" }
+        return environment
     }
 }

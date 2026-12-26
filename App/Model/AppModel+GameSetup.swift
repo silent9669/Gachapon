@@ -56,7 +56,8 @@ import RuntimeManager
     /// The game's graphics choices a launch with these settings leaves it with.
     func graphicsDetails(for gameID: String, settings: LaunchSettings) -> [String: Int]? {
         guard let kind = LaunchResolver.gameGraphicsSettings(gameID) else { return nil }
-        return inGameGraphics[gameID]?.next(level: settings.gameGraphics, options: LaunchResolver.inGameOptions(gameID, settings: settings), settings: kind)
+        let next = inGameGraphics[gameID]?.next(level: settings.gameGraphics, options: LaunchResolver.inGameOptions(gameID, settings: settings), settings: kind)
+        return kind == .zenless ? next.map { ZenlessGraphics.matching($0, dlss: LaunchResolver.usesDLSS(gameID, settings: settings)) } : next
     }
 
     /// Whether other windows covered the game in most of its last three measured sessions.

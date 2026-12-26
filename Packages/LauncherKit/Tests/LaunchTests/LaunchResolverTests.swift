@@ -298,16 +298,21 @@ func windows11ProfileIsScopedAndIndependentOfPatches(game: String, backend: Runt
     #expect(try JSONDecoder().decode(LaunchSettings.self, from: JSONEncoder().encode(saved)).resolutionScale == 70)
     saved.inGameOptions = ["10": 1]
     #expect(try JSONDecoder().decode(LaunchSettings.self, from: JSONEncoder().encode(saved)) == saved && saved.graphicsLabel == "custom")
-    #expect(LaunchResolver.gameGraphicsRequest("zzz", settings: saved)?.options == [.shadows: 1])
+    #expect(LaunchResolver.gameGraphicsRequest("zzz", settings: saved)?.options == ["10": 1])
     saved.inGameOptions = ["10": 1, "22004": 2]; saved.backend = .d3dmetal; saved.directX12 = true
     try saved.validate()
-    #expect(LaunchResolver.gameGraphicsRequest("zzz", settings: saved)?.options == [.shadows: 1, .upscaler: 2])
+    #expect(LaunchResolver.gameGraphicsRequest("zzz", settings: saved)?.options == ["10": 1, "22004": 2])
     saved.directX12 = false
-    #expect(LaunchResolver.gameGraphicsRequest("zzz", settings: saved)?.options == [.shadows: 1])
-    for unknown in [["10": 3], ["10": -1], ["3": 0], ["110": 1]] {
+    #expect(LaunchResolver.gameGraphicsRequest("zzz", settings: saved)?.options == ["10": 1])
+    for unknown in [["10": 3], ["10": -1], ["3": 0], ["110": 1], ["22006": 1]] {
         saved.inGameOptions = unknown
-        #expect(throws: LauncherError.self) { try saved.validate() }
+        #expect(throws: LauncherError.self) { try saved.validate(for: "zzz") }
     }
+    // Every game takes only its own entries.
+    saved.inGameOptions = ["3": 0, "17": 4]
+    try saved.validate(for: "genshin")
+    #expect(throws: LauncherError.self) { try saved.validate(for: "starrail") }
+    #expect(LaunchResolver.gameGraphicsRequest("genshin", settings: saved)?.options == ["3": 0, "17": 4])
     saved.inGameOptions = nil
     saved.resolutionScale = 75
     #expect(throws: LauncherError.self) { try saved.validate() }

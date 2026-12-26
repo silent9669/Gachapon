@@ -34,7 +34,7 @@ import SwiftUI
         case (.zenless, "22004"), (.zenless, ZenlessGraphics.frameGeneration): [off, "DLSS", "FSR"]
         case (.zenless, "22005"): [String(localized: "Ultra performance"), String(localized: "Performance"), String(localized: "Balanced"), String(localized: "Quality"), "DLAA"]
         case (.genshin, "2"): percent([60, 80, 100, 110, 120, 130, 140, 150, 90])
-        case (.genshin, "3"), (.genshin, "4"), (.genshin, "5"), (.genshin, "6"): [lowest] + quality
+        case (.genshin, "3"), (.genshin, "4"), (.genshin, "5"), (.genshin, "6"): [lowest] + quality + [veryHigh]
         case (.genshin, "8"): [off, "FSR 2", "SMAA"]
         case (.genshin, "9"), (.genshin, "10"): [off, on]
         case (.genshin, "11"): [off, quality[0], quality[2], veryHigh]
