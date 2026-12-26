@@ -92,6 +92,10 @@ img{display:block;width:100%;height:auto}
 .app{position:relative;overflow:hidden;border-radius:1cqw;box-shadow:0 .8cqw 3cqw #1d1d4780;font-size:.972cqw;--accent:#caadf5}
 .deck{position:relative;left:-6%;width:112%;aspect-ratio:46;background:linear-gradient(#E4E4EE 0 30%,#B9B9CB 30% 72%,#85859C 72%);border-radius:0 0 40% 40%/0 0 100% 100%;box-shadow:0 0 0 3px var(--ink),0 3vmin 6vmin 1vmin #1d1d4766}
 .deck:after{content:"";position:absolute;left:43%;top:0;width:14%;height:34%;border-radius:0 0 12px 12px;background:#9292a8}
+#clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+#clip.on{opacity:1}
+.lights{position:absolute;left:1.35em;top:1.35em;width:.95em;height:.95em;border-radius:50%;background:#ff5f57;box-shadow:1.6em 0 #febc2e,3.2em 0 #28c840}
+.lights[hidden]{display:none}
 .tab,.play{position:absolute;padding:0;border:0;background:none;cursor:pointer;border-radius:1.2cqw}
 .tab{top:91.6%;height:6.4%}
 .tab:hover{background:#ffffff38}

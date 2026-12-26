@@ -225,11 +225,23 @@ function launch(id = current) {
 play.addEventListener('click', () => launch())
 
 // Working controls over each picture. Positions are the picture's own, 1000 wide and 625 high.
+let staged = false
 const layer = $('#layer'), toast = $('#toast'), spots = {}, name = id => tabs.find(tab => tab.dataset.page === id).getAttribute('aria-label')
 const make = (tag, props = {}, ...children) => { const el = Object.assign(document.createElement(tag), props); if (tag === 'button') el.type = 'button'; el.append(...children); return el }
 let toasting
 function say(text) { toast.textContent = text; toast.classList.add('on'); clearTimeout(toasting); toasting = setTimeout(() => toast.classList.remove('on'), 1500) }
-function swap(id) { for (const key in spots) spots[key].forEach(el => el.hidden = key !== id) }
+// Game pages move: the recording loads once its page is on stage and fades in over the still.
+const clip = $('#clip'), lights = $('#lights'), clips = {}
+function load(id) { return clips[id] ||= fetch(`video/${id}.mp4`).then(r => r.ok ? r.blob() : Promise.reject()).then(URL.createObjectURL).catch(() => { delete clips[id] }) }
+async function film() {
+  const id = current
+  if (!motion || !staged || !installed[id] || navigator.connection?.saveData) { clip.pause(); return }
+  const url = await load(id)
+  if (!url || id !== current || !staged) return
+  if (clip.src !== url) clip.src = url
+  clip.play().then(() => { if (id === current) clip.classList.add('on') }).catch(() => {})
+}
+function swap(id) { clip.classList.remove('on'); clip.pause(); lights.hidden = !installed[id || current]; if (id) film(); for (const key in spots) spots[key].forEach(el => el.hidden = key !== id) }
 function closeUp(kind = '.menu,.shade') { $$(kind, layer).forEach(el => el.remove()) }
 function put(page, el, label, x, y, w, h) {
   el.setAttribute('aria-label', label); el.style.cssText = `left:${x / 10}%;top:${y / 6.25}%;` + (w ? `width:${w / 10}em;height:${h / 10}em` : '')
@@ -343,7 +355,7 @@ for (const [id, chips] of [['zzz', [[874, 72], [938, 46], [981, 29]]], ['petitpl
   hot(id, 'More', 852, 540, 30, 30, el => menu(el, ['Game Settings', 'Check for Updates', 'Verify Files'], option => option === 'Game Settings' ? sheets.optimize(id) : say(option === 'Verify Files' ? 'All game files are fine' : 'You have the latest version')))
 }
 layer.addEventListener('click', event => { if (!event.target.closest('.menu') && $('.menu', layer) && $('.menu', layer).owner !== event.target.closest('button')) closeUp('.menu') })
-show('zzz')
+lights.hidden = false; show('zzz')
 
 // The demo plays itself while the MacBook is on stage. Any click, tap or key inside it hands over the app;
 // it starts again after 12 quiet seconds, unless it was paused.
@@ -351,8 +363,8 @@ const macbook = $('#mac'), cursor = $('#cursor'), demo = $('#demo')
 const tab = id => () => tabs.find(t => t.dataset.page === id), spot = label => () => $(`#layer [aria-label="${label}"]:not([hidden])`)
 // What the cursor clicks, and how long it stays there.
 const tour = [[tab('play'), 1100], [spot('Hide other apps'), 500], [spot('Optimize Zenless Zone Zero'), 700], [spot('Frame rate'), 600], [spot('Image quality'), 600], [spot('Done'), 900],
-  [tab('home'), 1100], [spot('Copy TsaritsasCallToArms'), 900], [tab('support'), 1700], [tab('dependencies'), 900], [spot('Use DXMT 0.80'), 1500], [tab('starrail'), 1300], [tab('zzz'), 900], [() => play, 1900]]
-let staged = false, paused = false, stop = 0, timer
+  [tab('home'), 1100], [spot('Copy TsaritsasCallToArms'), 900], [tab('support'), 1700], [tab('dependencies'), 900], [spot('Use DXMT 0.80'), 1500], [tab('genshin'), 3200], [tab('starrail'), 2200], [tab('zzz'), 2600], [() => play, 1900]]
+let paused = false, stop = 0, timer
 const automatic = () => macbook.classList.contains('auto')
 function point(target) {
   const box = target.getBoundingClientRect(), app = $('.app'), all = app.getBoundingClientRect(), k = app.offsetWidth / all.width
@@ -373,7 +385,7 @@ function run(on) {
   clearTimeout(timer); macbook.classList.toggle('auto', on)
   if (on) { closeUp(); stop = 0; timer = setTimeout(advance, 500) }
 }
-function onStage(on) { if (on !== staged) { staged = on; run(on && !paused) } }
+function onStage(on) { if (on !== staged) { staged = on; film(); run(on && !paused) } }
 function takeOver() {
   if (!motion || paused) return
   run(false); timer = setTimeout(() => { if (staged && !paused) run(true) }, 12000)
