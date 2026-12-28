@@ -125,6 +125,7 @@ import RuntimeManager
         // A post-spawn journal write may suspend before the .watch event arrives.
         launchSlotOwner = id; liveLaunchGames.insert(id)
         launchLogURLs[id] = nil; launchFailures[id] = nil; launchNotes[id] = nil; performanceStarts[id] = nil
+        missingGameFiles[id] = nil
         knownEndedLaunchGames.remove(id); launchRecoveryConflicts.remove(id)
         launchObservationGenerations[id] = UUID()
         launchStates[id] = .starting(.preflight)
@@ -150,7 +151,7 @@ import RuntimeManager
                 try await self.flushLaunchSettings()
                 guard let record = self.gameRecords[id] else { throw LauncherError.io("Game is not installed") }
                 let folder = record.installPath
-                if let missing = await Task.detached(operation: { GameFileCheck.missing(in: folder) }).value {
+                if let missing = try await BlockingIO.run({ GameFileCheck.missing(in: folder) }) {
                     self.missingGameFiles[id] = missing
                     throw LauncherError.io("Game files are missing")
                 }

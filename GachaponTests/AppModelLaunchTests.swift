@@ -740,6 +740,38 @@ extension AppModelLaunchTests {
         await model.handleLaunch(.restored(.pending(reason: "disk full")), id: "genshin")
         #expect(model.launchSlotOwner == "genshin"); #expect(model.liveSessionGameName == nil)
     }
+
+    @Test func playAllowsZZZAfterInGameResourceDeletionButBlocksMissingCoreFiles() async throws {
+        let f = try LaunchModelFixture(); defer { f.remove() }
+        let install = f.paths.root.appendingPathComponent("Zenless Zone Zero", isDirectory: true)
+        try FileManager.default.createDirectory(at: install, withIntermediateDirectories: true)
+        try Data().write(to: install.appendingPathComponent("ZenlessZoneZero.exe"))
+        try Data().write(to: install.appendingPathComponent("GameAssembly.dll"))
+        let pkgVersion = """
+        {"remoteName":"ZenlessZoneZero.exe","md5":"a","fileSize":100}
+        {"remoteName":"GameAssembly.dll","md5":"b","fileSize":576775472}
+        {"remoteName":"ZenlessZoneZero_Data/StreamingAssets/Blocks/past_chapter.blk","md5":"c","fileSize":2147483648}
+        {"remoteName":"ZenlessZoneZero_Data/StreamingAssets/Video/past_cutscene.usm","md5":"d","fileSize":524288000}
+        """
+        try Data(pkgVersion.utf8).write(to: install.appendingPathComponent("pkg_version"))
+        let record = GameRecord(installPath: install, ownership: .created, executable: try SafeRelativePath("ZenlessZoneZero.exe"),
+            installed: InstalledBuild(tag: "2.5.0", buildID: "b1", categories: [], voices: []),
+            installIdentity: FileSystemIdentity(volumeUUID: nil, device: 1, inode: 1))
+        f.model.setGameRecord("zzz", record)
+        await f.services.script([.stage(.preflight), .running, .ready, .ended(normal: true),
+            .stage(.restore), .restored(.clean), .stage(.report)])
+        f.model.play("zzz")
+        await f.model.launchTasks["zzz"]?.value
+        #expect(f.model.missingGameFiles.isEmpty)
+        #expect(f.model.launchState(for: "zzz") == nil)
+
+        // Removing a core runtime file still stops launch and reports only that file.
+        try FileManager.default.removeItem(at: install.appendingPathComponent("GameAssembly.dll"))
+        f.model.play("zzz")
+        await f.model.launchTasks["zzz"]?.value
+        #expect(f.model.missingGameFiles["zzz"] == .init(count: 1, bytes: 576775472, sample: "GameAssembly.dll"))
+        guard case .failed = f.model.launchState(for: "zzz") else { Issue.record("Expected preflight failure for missing core file"); return }
+    }
 }
 
 private actor ReviewRecoveryClock {
