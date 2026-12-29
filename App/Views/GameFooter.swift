@@ -27,7 +27,7 @@ struct GameFooter: View {
     let game: LauncherGame
     let art: GameArt?
     @Binding var gameSheet: GameSheet?
-    @Binding var animated: Bool
+    let showsVideo: Binding<Bool>?
     @State private var confirmingParts = false
     @State private var confirmingUninstall = false
     @State private var confirmingPreDownloadDeletion = false
@@ -88,9 +88,7 @@ struct GameFooter: View {
                         .frame(maxWidth: 480, alignment: .trailing)
                 }
                 HStack(spacing: 10) {
-                    if art?.video != nil {
-                        backgroundToggle
-                    }
+                    if let showsVideo { BackgroundSwitch(showsVideo: showsVideo) }
                     if showsMenu {
                         GameMenu(game: game, state: state, gameSheet: $gameSheet, confirmingUninstall: $confirmingUninstall,
                             confirmingPreDownloadDeletion: $confirmingPreDownloadDeletion)
@@ -132,27 +130,6 @@ struct GameFooter: View {
         } message: {
             Text(uninstallMessage)
         }
-    }
-
-    /// Switches between the animated background and the static image.
-    private var backgroundToggle: some View {
-        Button {
-            animated.toggle()
-        } label: {
-            Image(systemName: animated ? "photo" : "play.rectangle")
-                .font(.title3)
-                .frame(width: 44, height: 44)
-                .contentTransition(.symbolEffect(.replace))
-        }
-        .buttonStyle(.mgIcon)
-        .foregroundStyle(.white)
-        .help(backgroundToggleLabel)
-        .accessibilityLabel(backgroundToggleLabel)
-    }
-
-    // A ternary of two literals is a String, which SwiftUI shows verbatim, so each branch is a Text.
-    private var backgroundToggleLabel: Text {
-        animated ? Text("Show a still background") : Text("Show the animated background")
     }
 
     /// HoYoPlay's art already carries the game's logo and event title, so the avatar
@@ -592,6 +569,46 @@ struct PrimaryActionButton: View {
     }
 }
 
+// MARK: - Background
+
+/// Image or video for the background. Both choices stay visible and a click anywhere flips them.
+private struct BackgroundSwitch: View {
+    @Binding var showsVideo: Bool
+    @Namespace private var thumb
+
+    var body: some View {
+        Button { showsVideo.toggle() } label: {
+            HStack(spacing: 0) {
+                segment("photo", isOn: !showsVideo)
+                segment("play.fill", isOn: showsVideo)
+            }
+            .padding(4)
+            .glassEffect(.regular.interactive(), in: .capsule)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.mgPlain)
+        .uiSound(.select)
+        .motionAnimation(.smooth(duration: 0.22), value: showsVideo)
+        .help(label)
+        .accessibilityLabel(label)
+    }
+
+    // A ternary of two literals is a String, which SwiftUI shows verbatim, so each branch is a Text.
+    private var label: Text {
+        showsVideo ? Text("Show a still background") : Text("Show the animated background")
+    }
+
+    private func segment(_ symbol: String, isOn: Bool) -> some View {
+        Image(systemName: symbol)
+            .font(.body.weight(.medium))
+            .foregroundStyle(.white.opacity(isOn ? 1 : 0.6))
+            .frame(width: 42, height: 36)
+            .background {
+                if isOn { Capsule().fill(.white.opacity(0.24)).matchedGeometryEffect(id: "thumb", in: thumb) }
+            }
+    }
+}
+
 // MARK: - Menu
 
 /// Secondary actions for an installed or paused game.
@@ -602,7 +619,6 @@ struct GameMenu: View {
     @Binding var gameSheet: GameSheet?
     @Binding var confirmingUninstall: Bool
     @Binding var confirmingPreDownloadDeletion: Bool
-    @State private var hovered: String?
     @State private var showsSettings = false
     @State private var showsHistory = false
 
@@ -621,13 +637,14 @@ struct GameMenu: View {
             if isInstalled {
                 Button("Game Settings", systemImage: "slider.horizontal.3") { showsSettings = true }
             }
-            if isInstalled, !waitingForApproval, !model.isGameOperationRunning, !isLive {
+            if isInstalled {
                 Section {
                     Button("Check for Updates", systemImage: "arrow.triangle.2.circlepath") { model.checkForGameUpdate(game.id) }
                         .disabled(model.gameUpdateCheck[game.id] == .checking)
                     Button("Verify Files", systemImage: "checkmark.shield") { model.verifyGame(game.id) }
                     Button("Voice Packs…", systemImage: "waveform") { gameSheet = .voices(game.id) }
                 }
+                .disabled(waitingForApproval || model.isGameOperationRunning || isLive)
             }
             Section {
                 if isInstalled, let folder = model.gameRecord(game.id)?.installPath, let definition = GameDefinition.find(game.id) {
@@ -657,12 +674,12 @@ struct GameMenu: View {
                     .disabled(model.isGameOperationRunning || isLive)
             }
         } label: {
-            Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle).contentShape(.circle)
+            Image(systemName: "ellipsis").font(.body.weight(.semibold)).frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle).contentShape(.circle)
         }
         .glassMenu()
         .foregroundStyle(.white)
         .accessibilityLabel("More for \(game.name)")
-        .modifier(HoverName(id: "more", label: Text("More for \(game.name)"), hovered: $hovered))
+        .help("More for \(game.name)")
         .sheet(isPresented: $showsHistory) { WishHistoryView(game: game) }
         #if DEBUG
         .task {

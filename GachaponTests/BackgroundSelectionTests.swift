@@ -251,6 +251,40 @@ import HoYoPlayAPI
         model.setWindow(active: true, visible: true)
         #expect(model.video?.isPaused == false && model.video?.token == token)
     }
+    @Test func switchingToTheImageKeepsAPausedPlayerThatResumes() throws {
+        var model = BackgroundSelection(clock: NativeWindowClock(), session: BackgroundSelectionSession(store: MemoryBackgroundSelectionStore()))
+        func show(_ animated: Bool, keepsVideo: Bool = true) {
+            model.update(region: .global, gameID: "genshin", backgrounds: [movie, b], animated: animated, reduceMotion: false, keepsVideo: keepsVideo)
+        }
+        show(true)
+        let token = try #require(model.video?.token)
+        show(false)
+        #expect(model.video == nil)  // Nothing to keep before the first frame.
+        show(true)
+        let second = try #require(model.video?.token)
+        #expect(second != token)
+        model.setPlaybackState(.playing, for: second)
+        #expect(model.showsVideo)
+        show(false)
+        #expect(model.video?.token == second && model.video?.isPaused == true && !model.showsVideo && model.offersVideo)
+        show(true)
+        #expect(model.video?.token == second && model.video?.isPaused == false && model.showsVideo)
+        show(false, keepsVideo: false)  // A game is running: the decoder goes away.
+        #expect(model.video == nil)
+        show(false)
+        #expect(model.video == nil)
+    }
+    @Test func choosingVideoLeavesASlideWithoutOne() throws {
+        var model = BackgroundSelection(clock: NativeWindowClock(), session: BackgroundSelectionSession(store: MemoryBackgroundSelectionStore()))
+        model.update(region: .global, gameID: "genshin", backgrounds: [a, movie, b], animated: true, reduceMotion: false)
+        #expect(model.offersVideo && !model.showsVideo)
+        model.selectPlayableSlide()
+        #expect(model.slides?.current == movie && model.showsVideo)
+        model.setPlaybackState(.failed, for: try #require(model.video?.token))
+        #expect(!model.offersVideo && !model.showsVideo)
+        model.update(region: .global, gameID: "genshin", backgrounds: [movie], animated: true, reduceMotion: true)
+        #expect(!model.offersVideo)
+    }
     @Test func staleVideoCallbacksCannotAffectAnotherSelectionOrNewSource() throws {
         var model = BackgroundSelection(clock: NativeWindowClock(), session: BackgroundSelectionSession(store: MemoryBackgroundSelectionStore()))
         model.update(region: .global, gameID: "genshin", backgrounds: [movie, b], animated: true, reduceMotion: false)

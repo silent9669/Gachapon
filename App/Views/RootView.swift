@@ -88,11 +88,21 @@ struct RootView: View {
         let backgrounds: [GameBackground]
         let animated: Bool
         let reduceMotion: Bool
+        let keepsVideo: Bool
     }
 
     private var selectionInputs: SelectionInputs {
         SelectionInputs(region: model.region, gameID: game.id, backgrounds: model.gameArt[game.id]?.backgrounds ?? [],
-            animated: animated.wrappedValue, reduceMotion: backgroundReduceMotion)
+            animated: animated.wrappedValue, reduceMotion: backgroundReduceMotion, keepsVideo: model.launchSlotOwner == nil)
+    }
+
+    /// The image or video switch; nil when there is nothing to choose, as while a game runs.
+    private var showsVideo: Binding<Bool>? {
+        guard selection.offersVideo, model.launchSlotOwner == nil else { return nil }
+        return Binding(get: { selection.showsVideo }, set: { on in
+            animated.wrappedValue = on
+            if on { selection.selectPlayableSlide() }
+        })
     }
 
     /// The selected slide once its image is decoded; until then the previous slide stays.
@@ -106,7 +116,7 @@ struct RootView: View {
     }
 
     private func footer(_ part: GameFooter.Part) -> some View {
-        GameFooter(game: game, art: model.gameArt[game.id], gameSheet: $gameSheet, animated: animated, part: part)
+        GameFooter(game: game, art: model.gameArt[game.id], gameSheet: $gameSheet, showsVideo: showsVideo, part: part)
             // A fresh footer per game, so a confirmation opened for one game can't act on another.
             .id(game.id)
     }
@@ -257,7 +267,7 @@ struct RootView: View {
             if old.gameID != new.gameID || old.region != new.region { shownSlide = nil }
             images.preload(new.backgrounds.flatMap { [$0.image, $0.theme].compactMap { $0 } })
             selection.update(region: new.region, gameID: new.gameID, backgrounds: new.backgrounds,
-                animated: new.animated, reduceMotion: new.reduceMotion)
+                animated: new.animated, reduceMotion: new.reduceMotion, keepsVideo: new.keepsVideo)
         }
         .onChange(of: readySlide, initial: true) {
             if let readySlide { shownSlide = readySlide } else if selection.slides == nil { shownSlide = nil }
