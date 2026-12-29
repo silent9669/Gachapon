@@ -103,7 +103,7 @@ struct GameBackdrop: View {
             if let video {
                 // The video appears only once a frame is on screen; the still stays underneath
                 // until then, and a failure leaves the still.
-                let showing = video.state == .playing
+                let showing = video.state == .playing && video.isShown
                 AnimatedBackdrop(video: video.token.source.assetURL, paused: video.isPaused) { state in
                     switch state {
                     case .preparing: onPlayback(.preparing, video.token)

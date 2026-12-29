@@ -14,4 +14,11 @@ import Testing
         #expect(GameLinks.checkIn(try #require(GameDefinition.find("petitplanet"))) == nil)
         #expect(GameLinks.screenshotFolder(try #require(GameDefinition.find("zzz"))) == "ScreenShot")
     }
+
+    @Test(arguments: [("genshin", "index.html#/ys"), ("honkai", "index.html#/bh3"), ("starrail", "rpg/index.html#/hsr"),
+        ("zzz", "zzz-game-record/index.html#/zzz")])
+    func recordsOpenTheGamesOwnPage(id: String, ending: String) throws {
+        #expect(GameLinks.records(try #require(GameDefinition.find(id)))?.absoluteString.hasSuffix(ending) == true)
+        #expect(GameLinks.records(try #require(GameDefinition.find(id + "-cn"))) == nil)
+    }
 }

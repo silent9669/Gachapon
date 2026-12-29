@@ -19,8 +19,15 @@ enum GameLinks {
 
     /// HoYoLAB's Battle Chronicle, where signed-in players see their records.
     static func records(_ game: GameDefinition) -> URL? {
-        guard game.region == .global, game.family != .petitPlanet else { return nil }
-        return URL(string: "https://act.hoyolab.com/app/community-game-records-sea/index.html")
+        guard game.region == .global else { return nil }
+        // Each game has its own page; without the route the first one always shows Genshin.
+        return switch game.family {
+        case .genshin: URL(string: "https://act.hoyolab.com/app/community-game-records-sea/index.html#/ys")
+        case .honkaiImpact: URL(string: "https://act.hoyolab.com/app/community-game-records-sea/index.html#/bh3")
+        case .starrail: URL(string: "https://act.hoyolab.com/app/community-game-records-sea/rpg/index.html#/hsr")
+        case .zzz: URL(string: "https://act.hoyolab.com/app/zzz-game-record/index.html#/zzz")
+        case .petitPlanet: nil
+        }
     }
 
     static func redeem(_ game: GameDefinition, code: String? = nil) -> URL? {

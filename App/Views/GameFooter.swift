@@ -27,7 +27,7 @@ struct GameFooter: View {
     let game: LauncherGame
     let art: GameArt?
     @Binding var gameSheet: GameSheet?
-    @Binding var animated: Bool
+    let showsVideo: Binding<Bool>?
     @State private var confirmingParts = false
     @State private var confirmingUninstall = false
     @State private var confirmingPreDownloadDeletion = false
@@ -88,9 +88,7 @@ struct GameFooter: View {
                         .frame(maxWidth: 480, alignment: .trailing)
                 }
                 HStack(spacing: 10) {
-                    if art?.video != nil {
-                        backgroundToggle
-                    }
+                    if let showsVideo { BackgroundSwitch(showsVideo: showsVideo) }
                     if showsMenu {
                         GameMenu(game: game, state: state, gameSheet: $gameSheet, confirmingUninstall: $confirmingUninstall,
                             confirmingPreDownloadDeletion: $confirmingPreDownloadDeletion)
@@ -132,27 +130,6 @@ struct GameFooter: View {
         } message: {
             Text(uninstallMessage)
         }
-    }
-
-    /// Switches between the animated background and the static image.
-    private var backgroundToggle: some View {
-        Button {
-            animated.toggle()
-        } label: {
-            Image(systemName: animated ? "photo" : "play.rectangle")
-                .font(.title3)
-                .frame(width: 44, height: 44)
-                .contentTransition(.symbolEffect(.replace))
-        }
-        .buttonStyle(.mgIcon)
-        .foregroundStyle(.white)
-        .help(backgroundToggleLabel)
-        .accessibilityLabel(backgroundToggleLabel)
-    }
-
-    // A ternary of two literals is a String, which SwiftUI shows verbatim, so each branch is a Text.
-    private var backgroundToggleLabel: Text {
-        animated ? Text("Show a still background") : Text("Show the animated background")
     }
 
     /// HoYoPlay's art already carries the game's logo and event title, so the avatar
@@ -592,6 +569,46 @@ struct PrimaryActionButton: View {
     }
 }
 
+// MARK: - Background
+
+/// Image or video for the background. Both choices stay visible and a click anywhere flips them.
+private struct BackgroundSwitch: View {
+    @Binding var showsVideo: Bool
+    @Namespace private var thumb
+
+    var body: some View {
+        Button { showsVideo.toggle() } label: {
+            HStack(spacing: 0) {
+                segment("photo", isOn: !showsVideo)
+                segment("play.fill", isOn: showsVideo)
+            }
+            .padding(4)
+            .glassEffect(.regular.interactive(), in: .capsule)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.mgPlain)
+        .uiSound(.select)
+        .motionAnimation(.smooth(duration: 0.22), value: showsVideo)
+        .help(label)
+        .accessibilityLabel(label)
+    }
+
+    // A ternary of two literals is a String, which SwiftUI shows verbatim, so each branch is a Text.
+    private var label: Text {
+        showsVideo ? Text("Show a still background") : Text("Show the animated background")
+    }
+
+    private func segment(_ symbol: String, isOn: Bool) -> some View {
+        Image(systemName: symbol)
+            .font(.body.weight(.medium))
+            .foregroundStyle(.white.opacity(isOn ? 1 : 0.6))
+            .frame(width: 42, height: 36)
+            .background {
+                if isOn { Capsule().fill(.white.opacity(0.24)).matchedGeometryEffect(id: "thumb", in: thumb) }
+            }
+    }
+}
+
 // MARK: - Menu
 
 /// Secondary actions for an installed or paused game.
@@ -602,8 +619,8 @@ struct GameMenu: View {
     @Binding var gameSheet: GameSheet?
     @Binding var confirmingUninstall: Bool
     @Binding var confirmingPreDownloadDeletion: Bool
-    @State private var hovered: String?
     @State private var showsSettings = false
+    @State private var showsActions = false
     @State private var showsHistory = false
 
     /// While waiting for approval only folder actions make sense; verify and voices would start new work.
@@ -612,57 +629,28 @@ struct GameMenu: View {
         return false
     }
 
-    /// Every action for the game in one labeled glass menu; the game's own settings open in a sheet.
+    private var isBusy: Bool { waitingForApproval || model.isGameOperationRunning || isLive }
+
+    /// The game's settings in one click, and its other actions in a list beside them.
     var body: some View {
-        Menu {
-            if case .recoveryNeeded = model.launchState(for: game.id) {
-                Button("Try Restoring Again", systemImage: "arrow.clockwise") { model.retryRecovery(game.id) }
-            }
+        HStack(spacing: 0) {
             if isInstalled {
-                Button("Game Settings", systemImage: "slider.horizontal.3") { showsSettings = true }
+                Button { showsSettings = true } label: { segment("slider.horizontal.3") }
+                    .buttonStyle(.mgPlain)
+                    .uiSound(.open)
+                    .help("Game Settings")
+                    .accessibilityLabel(Text("Game Settings"))
             }
-            if isInstalled, !waitingForApproval, !model.isGameOperationRunning, !isLive {
-                Section {
-                    Button("Check for Updates", systemImage: "arrow.triangle.2.circlepath") { model.checkForGameUpdate(game.id) }
-                        .disabled(model.gameUpdateCheck[game.id] == .checking)
-                    Button("Verify Files", systemImage: "checkmark.shield") { model.verifyGame(game.id) }
-                    Button("Voice Packs…", systemImage: "waveform") { gameSheet = .voices(game.id) }
-                }
-            }
-            Section {
-                if isInstalled, let folder = model.gameRecord(game.id)?.installPath, let definition = GameDefinition.find(game.id) {
-                    let shots = folder.appendingPathComponent(GameLinks.screenshotFolder(definition))
-                    Button("Open Screenshots", systemImage: "photo.on.rectangle") {
-                        if FileManager.default.fileExists(atPath: shots.path) { NSWorkspace.shared.open(shots) }
-                        else { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
-                    }
-                    Button("Show in Finder", systemImage: "folder") { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
-                }
-                if isInstalled, let definition = GameDefinition.find(game.id), !WishHistory.banners(definition.family).isEmpty {
-                    Button(WishHistoryView.title(definition.family), systemImage: "sparkles.rectangle.stack") { showsHistory = true }
-                }
-                if let definition = GameDefinition.find(game.id), let url = GameLinks.records(definition) {
-                    Button("HoYoLAB Records", systemImage: "chart.bar.doc.horizontal") { NSWorkspace.shared.open(url) }
-                }
-                Button("Show Logs", systemImage: "doc.text.magnifyingglass") {
-                    NSWorkspace.shared.activateFileViewerSelecting([model.paths.logs])
-                }
-            }
-            Section {
-                if model.preDownloadState(for: game.id).canDelete {
-                    Button("Delete Pre-download…", systemImage: "xmark.bin") { confirmingPreDownloadDeletion = true }
-                        .disabled(model.isGameOperationRunning || isLive)
-                }
-                Button("Uninstall…", systemImage: "trash", role: .destructive) { confirmingUninstall = true }
-                    .disabled(model.isGameOperationRunning || isLive)
-            }
-        } label: {
-            Image(systemName: "ellipsis").font(.title3).frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle).contentShape(.circle)
+            // The list is its own window, which a controller can't reach, so this isn't a target.
+            Button { UISound.play(.press); showsActions.toggle() } label: { segment("ellipsis", isOn: showsActions) }
+                .buttonStyle(.plain)
+                .help("More for \(game.name)")
+                .accessibilityLabel("More for \(game.name)")
+                .popover(isPresented: $showsActions, arrowEdge: .top) { actions.padding(8).frame(width: 260) }
         }
-        .glassMenu()
+        .padding(4)
+        .glassEffect(.regular.interactive(), in: .capsule)
         .foregroundStyle(.white)
-        .accessibilityLabel("More for \(game.name)")
-        .modifier(HoverName(id: "more", label: Text("More for \(game.name)"), hovered: $hovered))
         .sheet(isPresented: $showsHistory) { WishHistoryView(game: game) }
         #if DEBUG
         .task {
@@ -674,6 +662,62 @@ struct GameMenu: View {
         .sheet(isPresented: $showsSettings) {
             GameSettingsSheet(game: game)
         }
+    }
+
+    private func segment(_ symbol: String, isOn: Bool = false) -> some View {
+        Image(systemName: symbol)
+            .font(.body.weight(.medium))
+            .frame(width: 42, height: 36)
+            .background(.white.opacity(isOn ? 0.24 : 0), in: .capsule)
+            .contentShape(.capsule)
+    }
+
+    private var actions: some View {
+        VStack(spacing: 2) {
+            if case .recoveryNeeded = model.launchState(for: game.id) {
+                row("Try Restoring Again", "arrow.clockwise") { model.retryRecovery(game.id) }
+            }
+            if isInstalled {
+                Group {
+                    row("Check for Updates", "arrow.triangle.2.circlepath") { model.checkForGameUpdate(game.id) }
+                        .disabled(model.gameUpdateCheck[game.id] == .checking)
+                    row("Verify Files", "checkmark.shield") { model.verifyGame(game.id) }
+                    row("Voice Packs…", "waveform") { gameSheet = .voices(game.id) }
+                }
+                .disabled(isBusy)
+                divider
+            }
+            if isInstalled, let folder = model.gameRecord(game.id)?.installPath, let definition = GameDefinition.find(game.id) {
+                let shots = folder.appendingPathComponent(GameLinks.screenshotFolder(definition))
+                row("Open Screenshots", "photo.on.rectangle") {
+                    if FileManager.default.fileExists(atPath: shots.path) { NSWorkspace.shared.open(shots) }
+                    else { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
+                }
+                row("Show in Finder", "folder") { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
+            }
+            if isInstalled, let definition = GameDefinition.find(game.id), !WishHistory.banners(definition.family).isEmpty {
+                row(LocalizedStringKey(WishHistoryView.title(definition.family)), "sparkles.rectangle.stack") { showsHistory = true }
+            }
+            if let definition = GameDefinition.find(game.id), let url = GameLinks.records(definition) {
+                row("HoYoLAB Records", "chart.bar.doc.horizontal") { NSWorkspace.shared.open(url) }
+            }
+            row("Show Logs", "doc.text.magnifyingglass") {
+                NSWorkspace.shared.activateFileViewerSelecting([model.paths.logs])
+            }
+            divider
+            if model.preDownloadState(for: game.id).canDelete {
+                row("Delete Pre-download…", "xmark.bin") { confirmingPreDownloadDeletion = true }
+                    .disabled(model.isGameOperationRunning || isLive)
+            }
+            row("Uninstall…", "trash", role: .destructive) { confirmingUninstall = true }
+                .disabled(model.isGameOperationRunning || isLive)
+        }
+    }
+
+    private var divider: some View { Divider().padding(.horizontal, 10).padding(.vertical, 4) }
+
+    private func row(_ title: LocalizedStringKey, _ symbol: String, role: ButtonRole? = nil, action: @escaping () -> Void) -> some View {
+        GameActionRow(title: title, symbol: symbol, role: role) { showsActions = false; action() }
     }
 
     /// The game is launching, running or still being restored; its files must stay put.
@@ -765,5 +809,32 @@ struct OtherRegionNote: View {
         .buttonStyle(.mgSecondary)
         .controlSize(.small)
         .foregroundStyle(.white)
+    }
+}
+
+/// One action in a game's list, lit under the pointer.
+private struct GameActionRow: View {
+    @Environment(\.isEnabled) private var enabled
+    let title: LocalizedStringKey
+    let symbol: String
+    let role: ButtonRole?
+    let action: () -> Void
+    @State private var hovered = false
+
+    var body: some View {
+        Button(role: role) { UISound.play(role == .destructive ? .delete : .press); action() } label: {
+            HStack(spacing: 10) {
+                Image(systemName: symbol).frame(width: 20)
+                Text(title).lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
+            .opacity(enabled ? 1 : 0.4)
+            .padding(.horizontal, 10).frame(minHeight: 32)
+            .background(Color(nsColor: .textColor).opacity(hovered && enabled ? 0.09 : 0), in: .rect(cornerRadius: 9, style: .continuous))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
     }
 }
