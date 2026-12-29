@@ -85,12 +85,20 @@ import Testing
         #expect(ZenlessGraphics.read(dataFolder: game) == [.preset: 3, .characterAnimation: 0, .shadows: 0, .upscaler: 0, .upscalerQuality: 3])
         try apply(nil)
         #expect(try Data(contentsOf: file) == sharp)
-        // Frame generation is read, and no level or choice writes it.
+        // No level changes frame generation; a choice does, and the engine decides between DLSS and FSR.
         let generated = ZenlessGraphics.encode(Data(String(decoding: text, as: UTF8.self)
             .replacingOccurrences(of: #""110" :"#, with: ##""22006" : { "Data" : 2 }, "110" :"##).utf8))
         try generated.write(to: file)
         try upscale(.low)
-        #expect(ZenlessGraphics.readFrameGeneration(dataFolder: game) == 2)
+        #expect(ZenlessGraphics.read(dataFolder: game)?[.frameGeneration] == 2)
+        func start(_ options: [ZenlessGraphics.Entry: Int] = [:], dlss: Bool) throws -> Int? {
+            try ZenlessGraphics.apply(nil, options: options, dlss: dlss, game: ContainedFileSystem(root: game), support: ContainedFileSystem(root: support), backup: backup)
+            return ZenlessGraphics.read(dataFolder: game)?[.frameGeneration]
+        }
+        #expect(try start(dlss: true) == 1)
+        #expect(try start([.frameGeneration: 0], dlss: true) == 0)
+        #expect(try start(dlss: true) == 1)
+        #expect(try start(dlss: false) == 2)
         try apply(nil)
         #expect(try Data(contentsOf: file) == generated)
         // A file in another format is left alone.

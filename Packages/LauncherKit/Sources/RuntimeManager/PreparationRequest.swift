@@ -38,11 +38,13 @@ public struct PreparationRequest: Equatable, Sendable {
     /// The game's own graphics and screen settings; nil leaves the prefix's game key untouched.
     public let gameGraphics: GameGraphicsRequest?
     public let gameData: GameDataTransferRequest?
+    /// The game's `CrossArch.browserMarker`, copied where its login browser still finds it.
+    public let browserMarker: URL?
 
     public init(retina: Bool, steamShim: URL?, dxmtExtras: [String], nvidiaKeys: Bool, crypt32Native: Bool = false,
         starRailFrameRate: StarRailFrameRate? = nil, starRailRegion: Region = .global, windowsVersion: WineWindowsVersion? = nil,
         dualSenseAsXInput: Bool = false, gameGraphics: GameGraphicsRequest? = nil,
-        gameData: GameDataTransferRequest? = nil) {
+        gameData: GameDataTransferRequest? = nil, browserMarker: URL? = nil) {
         self.windowsVersion = windowsVersion
         self.retina = retina; self.steamShim = steamShim
         self.dxmtExtras = dxmtExtras; self.nvidiaKeys = nvidiaKeys
@@ -51,5 +53,6 @@ public struct PreparationRequest: Equatable, Sendable {
         self.dualSenseAsXInput = dualSenseAsXInput
         self.gameGraphics = gameGraphics
         self.gameData = gameData
+        self.browserMarker = browserMarker
     }
 }

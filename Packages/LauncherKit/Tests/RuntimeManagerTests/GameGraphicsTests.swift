@@ -85,6 +85,41 @@ private func apply(_ writes: [GameGraphics.Write], to values: [String: GameGraph
         #expect(restored.backup.isEmpty)
     }
 
+    /// One entry changes alone, over a level or the player's own menu, and comes back.
+    @Test func singleChoicesChangeOnlyTheirEntry() throws {
+        let model = Data(#"{"FPS":60,"RenderScale":1.4,"ShadowQuality":4,"SFXQuality":4}"#.utf8) + Data([0]), name = "GraphicsSettings_Model_h2986158309"
+        let rail: [String: GameGraphics.Value] = [name: .binary(model), "GraphicsSettings_GraphicsQuality_h523255858": .dword(5)]
+        func railPlan(_ level: GameGraphicsLevel?, _ options: [String: Int], _ values: [String: GameGraphics.Value], _ backup: GameGraphics.Backup) -> (values: [String: GameGraphics.Value], backup: GameGraphics.Backup) {
+            let planned = GameGraphics.plan(GameGraphicsRequest(registryKey: "k", settings: .starRail, level: level, fullscreen: nil, options: options), values: values, backup: backup)
+            return (apply(planned.writes, to: values), planned.backup)
+        }
+        let low = railPlan(.low, ["RenderScale": 60], rail, [:]), lowModel = try #require(json(low.values[name]))
+        #expect(lowModel["RenderScale"] as? Double == 0.6 && lowModel["ShadowQuality"] as? Int == 2 && lowModel["FPS"] as? Int == 60)
+        // Without the level its other entries are the player's again.
+        let single = railPlan(nil, ["ShadowQuality": 0], low.values, low.backup), singleModel = try #require(json(single.values[name]))
+        #expect(singleModel["RenderScale"] as? Double == 1.4 && singleModel["ShadowQuality"] as? Int == 0 && singleModel["SFXQuality"] as? Int == 4)
+        #expect(single.values["GraphicsSettings_GraphicsQuality_h523255858"] == .dword(0))
+        let back = railPlan(nil, [:], single.values, single.backup)
+        #expect(json(back.values[name])?["ShadowQuality"] as? Int == 4 && back.backup.isEmpty)
+
+        let graphics = #"{"currentVolatielGrade":4,"customVolatileGrades":[{"key":1,"value":2},{"key":3,"value":4},{"key":5,"value":4}]}"#
+        let perf = #"{"saveItems":[{"entryType":1,"index":1},{"entryType":3,"index":3},{"entryType":5,"index":3},{"entryType":18,"index":3}]}"#
+        let data = "GENERAL_DATA_h2389025596"
+        var values: [String: GameGraphics.Value] = [data: .binary(try JSONSerialization.data(withJSONObject: ["graphicsData": graphics, "globalPerfData": perf]))]
+        var backup: GameGraphics.Backup = [:]
+        func genshin(_ level: GameGraphicsLevel?, _ options: [String: Int]) throws -> (items: [Int], grade: Int?) {
+            let planned = GameGraphics.plan(GameGraphicsRequest(registryKey: "k", settings: .genshin, level: level, fullscreen: nil, options: options), values: values, backup: backup)
+            values = apply(planned.writes, to: values); backup = planned.backup
+            let object = try #require(json(values[data]))
+            let list = try #require(GameGraphics.jsonObject(Data((object["globalPerfData"] as? String ?? "").utf8))?["saveItems"] as? [[String: Any]])
+            return (list.compactMap { $0["index"] as? Int }, GameGraphics.jsonObject(Data((object["graphicsData"] as? String ?? "").utf8))?["currentVolatielGrade"] as? Int)
+        }
+        #expect(try genshin(.low, ["5": 2]) == ([1, 1, 2, 1], -1))
+        #expect(try genshin(nil, ["5": 0]) == ([1, 3, 0, 3], -1))
+        #expect(try genshin(nil, [:]) == ([1, 3, 3, 3], 4))
+        #expect(backup.isEmpty)
+    }
+
     @Test func resolutionReplacesTheNativeOneAndComesBack() {
         let values: [String: GameGraphics.Value] = ["Screenmanager Resolution Width_h182942802": .dword(1728),
             "Screenmanager Resolution Height_h2627697771": .dword(1117), "Screenmanager Resolution Use Native_h1405027254": .dword(1)]

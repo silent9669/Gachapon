@@ -105,7 +105,8 @@ public struct LaunchSettings: Codable, Equatable, Sendable {
             throw LauncherError.io("Resolution must be the game's own, 90, 80, 70 or 60 percent")
         }
         for (key, value) in inGameOptions ?? [:] {
-            guard let entry = ZenlessGraphics.Entry(rawValue: key), entry != .preset, entry.options.contains(value) else {
+            let kinds = game.flatMap(LaunchResolver.gameGraphicsSettings).map { [$0] } ?? [.zenless, .genshin, .starRail]
+            guard kinds.contains(where: { InGameGraphics.options(key, settings: $0).contains(value) }) else {
                 throw LauncherError.io("Unknown in-game graphics option")
             }
         }

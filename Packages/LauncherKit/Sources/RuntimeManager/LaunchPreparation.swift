@@ -88,6 +88,10 @@ public struct LaunchPreparation: Sendable {
             }
         }
         try await run(binary, ["reg", "add", "HKCU\\Software\\Wine\\Mac Driver", "/v", "RetinaMode", "/t", "REG_SZ", "/d", request.retina ? "y" : "n", "/f"], environment)
+        // MetalSharp Wine leaves the strip beside the camera out of the screen, so a fullscreen game doesn't cover the display.
+        if CrossArch.runs(marker.bundleID ?? "") {
+            try await run(binary, ["reg", "add", "HKCU\\Software\\Wine\\Mac Driver", "/v", "UseNotchArea", "/t", "REG_SZ", "/d", "y", "/f"], environment)
+        }
         // Apply per launch even to an already prepared prefix. The persistence
         // barrier below must succeed before launch or revision publication.
         if let version = request.windowsVersion {
@@ -112,6 +116,12 @@ public struct LaunchPreparation: Sendable {
                 try copyVerified(source, at: input, into: fs, at: SafeRelativePath("\(path)/drive_c/windows/\(destination)"))
             }
         }
+        if let file = request.browserMarker {
+            let source = try ContainedFileSystem(root: file.deletingLastPathComponent()), input = try SafeRelativePath(file.lastPathComponent)
+            if try source.itemType(at: input) != nil {
+                try copyVerified(source, at: input, into: fs, at: SafeRelativePath("\(path)/\(CrossArch.browserMarkerCopy)"))
+            }
+        }
         let bundle = try ContainedFileSystem(root: binary.deletingLastPathComponent().deletingLastPathComponent())
         for name in request.dxmtExtras {
             try copyVerified(bundle, at: SafeRelativePath("lib/wine/x86_64-windows/\(name)"), into: fs,
@@ -134,7 +144,8 @@ public struct LaunchPreparation: Sendable {
                 binary: binary, environment: environment)
             if graphics.settings == .zenless, let gameID = graphics.gameID, let folder = graphics.dataFolder {
                 // An unreadable file leaves the game's settings alone and never stops the launch.
-                try? ZenlessGraphics.apply(graphics.level, options: graphics.options, game: ContainedFileSystem(root: folder), support: fs,
+                let options = Dictionary(uniqueKeysWithValues: graphics.options.compactMap { key, value in ZenlessGraphics.Entry(rawValue: key).map { ($0, value) } })
+                try? ZenlessGraphics.apply(graphics.level, options: options, dlss: graphics.dlss, game: ContainedFileSystem(root: folder), support: fs,
                     backup: ZenlessGraphics.backupPath(gameID))
             }
         }
@@ -253,7 +264,7 @@ public struct LaunchPreparation: Sendable {
         do {
             let saved = try fs.itemType(at: backupPath) == nil ? nil : try fs.readFile(at: backupPath, maxBytes: GameGraphics.maximumPayloadBytes)
             let backup = saved.flatMap { try? JSONSerialization.jsonObject(with: $0) as? GameGraphics.Backup } ?? [:]
-            if request.level == nil && request.fullscreen == nil && request.resolution == nil && backup.isEmpty { return }
+            if request.level == nil && request.fullscreen == nil && request.resolution == nil && request.options.isEmpty && backup.isEmpty { return }
             let query = try await runner.run(binary, arguments: ["reg", "query", request.registryKey], environment: environment,
                 currentDirectory: nil, timeout: .seconds(10), timeoutWait: timeoutWait)
             try Task.checkCancellation()

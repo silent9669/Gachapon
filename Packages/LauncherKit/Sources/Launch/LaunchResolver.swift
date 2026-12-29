@@ -149,13 +149,15 @@ public enum LaunchResolver {
         if let crossOverRoot { environment["CX_ROOT"] = crossOverRoot.path }
 
         let engine = settings.engine(for: recipe.game)
-        let marker = engine == .rosetta ? [] : GameDefinition.find(recipe.game).flatMap(CrossArch.browserMarker).map { [$0] } ?? []
+        let marker = engine == .rosetta || !settings.compatibilityPatches ? nil : GameDefinition.find(recipe.game).flatMap(CrossArch.browserMarker)
         let dxmt = settings.backend == .dxmt, starRail = GameDefinition.find(recipe.game)?.family == .starrail
         let frameLimit = settings.frameLimit.flatMap { FrameLimitPolicy.applies(limit: $0, refreshRate: refreshRate) ? $0 : nil }
         switch settings.backend {
         case .d3dmetal:
-            if engine != .rosetta { environment.merge(CrossArch.environment(engine)) { $1 } } else { environment["WINEESYNC"] = "1" }
-            if let limit = frameLimit { environment["D3DM_MAX_FPS"] = String(limit) }
+            if engine != .rosetta { environment.merge(CrossArch.environment(engine, frameLimit: frameLimit)) { $1 } } else {
+                environment["WINEESYNC"] = "1"
+                if let limit = frameLimit { environment["D3DM_MAX_FPS"] = String(limit) }
+            }
         case .dxmt:
             environment["WINEMSYNC"] = "1"
             environment["GST_PLUGIN_FEATURE_RANK"] = "atdec:MAX,avdec_h264:MAX"
@@ -176,8 +178,8 @@ public enum LaunchResolver {
                 environment: environment, currentDirectory: root)
         } else { fpsInjector = nil }
         return ResolvedLaunch(executable: executable, arguments: arguments, environment: environment,
-            currentDirectory: installRoot, hidden: settings.compatibilityPatches ? recipe.hidden + marker : [],
-            copyIfPresent: settings.compatibilityPatches ? recipe.copyIfPresent + marker.map { (source: $0, toSystem32: "chrome_elf.dll") } : [],
+            currentDirectory: installRoot, hidden: settings.compatibilityPatches ? recipe.hidden + [marker].compactMap { $0 } : [],
+            copyIfPresent: settings.compatibilityPatches ? recipe.copyIfPresent : [],
             blockedHosts: settings.compatibilityPatches ? recipe.blockedHosts : [],
             preparation: PreparationRequest(retina: settings.retina, steamShim: steamShim,
                 dxmtExtras: dxmt ? (["winemetal.dll"] + (starRail ? ["nvngx.dll"] : [])) : [], nvidiaKeys: dxmt && starRail,
@@ -189,7 +191,7 @@ public enum LaunchResolver {
                 gameData: GameDefinition.find(recipe.game).map {
                     GameDataTransferRequest(gameID: $0.id, product: $0.unityLogProductName, installRoot: installRoot,
                         albumDataDirectory: $0.family == .petitPlanet ? "PetitPlanet_Data/Persistent/PhData" : nil)
-                }),
+                }, browserMarker: marker?.resolved(against: installRoot)),
             requiredComponents: requiredComponents, componentCopies: componentCopies, displayFallback: displayFallback, fpsInjector: fpsInjector)
     }
 
@@ -210,10 +212,17 @@ public enum LaunchResolver {
         gameGraphicsSettings(game) == .zenless && settings.backend == .d3dmetal && settings.directX12
     }
 
-    /// The single in-game choices the next launch sets: super resolution only where it runs.
+    /// The single in-game choices the next launch sets: super resolution and frame
+    /// generation only where they run.
     public static func inGameOptions(_ game: String, settings: LaunchSettings) -> [String: Int]? {
         supportsUpscaler(game, settings: settings) ? settings.inGameOptions
-            : settings.inGameOptions?.filter { ZenlessGraphics.Entry(rawValue: $0.key)?.isUpscaler != true }
+            : settings.inGameOptions?.filter { ZenlessGraphics.Entry(rawValue: $0.key)?.isSeparate != true }
+    }
+
+    /// Which kind of super resolution and frame generation reaches MetalFX: DLSS on the other engines, FSR on Rosetta;
+    /// nil where neither does.
+    public static func usesDLSS(_ game: String, settings: LaunchSettings) -> Bool? {
+        supportsUpscaler(game, settings: settings) ? settings.engine(for: game) != .rosetta : nil
     }
 
     /// The size the game renders at: a share of what the display shows it (points, or pixels with
@@ -230,9 +239,7 @@ public enum LaunchResolver {
         return GameGraphicsRequest(registryKey: definition.registryKey, settings: kind,
             level: kind == .screenOnly ? nil : settings.gameGraphics, fullscreen: settings.fullscreen, resolution: resolution,
             gameID: kind == .zenless ? game : nil, dataFolder: kind == .zenless ? installRoot?.appendingPathComponent(definition.dataDirectoryName) : nil,
-            options: kind == .zenless ? Dictionary(uniqueKeysWithValues: (inGameOptions(game, settings: settings) ?? [:]).compactMap { key, value in
-                ZenlessGraphics.Entry(rawValue: key).map { ($0, value) }
-            }) : [:])
+            options: inGameOptions(game, settings: settings) ?? [:], dlss: usesDLSS(game, settings: settings))
     }
 
     private static func requiredRoot(_ kind: ComponentKind, in roots: [ComponentKind: URL]) throws -> URL {

@@ -62,6 +62,10 @@ public struct PrefixManager: Sendable {
             // Validate every Prefixes ancestor immediately before crossing the process boundary.
             _ = try fs.directoryURL(at: prefix)
             let url = prefix.resolved(against: paths.root)
+            if CrossArch.runs(identifier) {
+                let misplaced = try SafeRelativePath("\(prefix)/\(CrossArch.misplacedBrowserMarker)")
+                if try fs.itemType(at: misplaced) != nil { try fs.removeFile(at: misplaced) }
+            }
             let marker = try SafeRelativePath("\(prefix)/.macgacha-prefix.json")
             let pending = try SafeRelativePath("\(prefix)/.macgacha-prefix.pending")
             let existing = try readMarker(fs: fs, path: marker, game: game, identifier: identifier)

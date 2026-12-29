@@ -18,15 +18,29 @@ import Launch
         let off = try environment("zzz") { _ in }
         #expect(off["METALSHARP_CROSSARCHITECTURE"] == nil && off["WINEESYNC"] == "1")
         let on = try environment("zzz") { $0.engine = .crossArch }
-        #expect(on["METALSHARP_CROSSARCHITECTURE"] == "1" && on["GRAPHICS_BACKEND"] == "d3dmetal" && on["WINEMSYNC"] == "1" && on["WINEESYNC"] == nil)
+        #expect(on["METALSHARP_CROSSARCHITECTURE"] == "1" && on["GRAPHICS_BACKEND"] == "dxmt" && on["MULLION_ENABLE_NVEXT"] == "1" && on["WINEMSYNC"] == "1" && on["WINEESYNC"] == nil)
         let fex = try environment("zzz") { $0.engine = .fex }
-        #expect(fex["METALSHARP_CROSSARCHITECTURE"] == "0" && fex["GRAPHICS_BACKEND"] == "d3dmetal")
+        #expect(fex["METALSHARP_CROSSARCHITECTURE"] == "0" && fex["GRAPHICS_BACKEND"] == "dxmt")
+        let limited = try environment("zzz") { $0.engine = .crossArch; $0.frameLimit = 120 }
+        #expect(limited["MULLION_CONFIG"] == "d3d11.preferredMaxFrameRate=120;d3d12.preferredMaxFrameRate=120" && limited["D3DM_MAX_FPS"] == nil)
+        #expect(off["MULLION_CONFIG"] == nil && off["MULLION_ENABLE_NVEXT"] == nil)
         #expect(try environment("zzz") { $0.engine = .crossArch; $0.backend = .dxmt }["METALSHARP_CROSSARCHITECTURE"] == nil)
         #expect(try environment("genshin") { $0.engine = .crossArch }["METALSHARP_CROSSARCHITECTURE"] == nil)
     }
 
+    /// Without it ZZZ drew every pixel itself there: only DLSS reaches MetalFX on these engines.
+    @Test func theOtherEnginesUseDLSSAndRosettaFSR() {
+        for engine in GameEngine.allCases {
+            var settings = LaunchSettings.defaults(for: "zzz"); settings.engine = engine; settings.inGameOptions = ["22004": 2]
+            #expect(LaunchResolver.gameGraphicsRequest("zzz", settings: settings)?.dlss == (engine != .rosetta))
+            settings.directX12 = false
+            #expect(LaunchResolver.gameGraphicsRequest("zzz", settings: settings)?.dlss == nil)
+        }
+        #expect(LaunchResolver.usesDLSS("genshin", settings: .defaults(for: "genshin")) == nil)
+    }
+
     /// ZZZ froze at login: its browser quit over the options MetalSharp Wine adds when chrome_elf.dll is beside it.
-    @Test func theLoginBrowsersMarkerMovesToSystem32ForTheOtherEngines() throws {
+    @Test func theLoginBrowsersMarkerMovesForTheOtherEngines() throws {
         let recipe = try #require(Recipes.recipe(for: "zzz")), marker = "ZenlessZoneZero_Data/Plugins/x86_64/chrome_elf.dll"
         for engine in GameEngine.allCases {
             var settings = LaunchSettings.defaults(for: "zzz"); settings.engine = engine
@@ -34,7 +48,8 @@ import Launch
                 prefix: URL(fileURLWithPath: "/Prefixes/x"), wineBinary: URL(fileURLWithPath: "/wine"), proxyPort: 1,
                 componentRoots: [.steamShim: URL(fileURLWithPath: "/shim")], baseEnvironment: [:])
             #expect(launch.hidden.contains { $0.description == marker } == (engine != .rosetta))
-            #expect(launch.copyIfPresent.contains { $0.source.description == marker && $0.toSystem32 == "chrome_elf.dll" } == (engine != .rosetta))
+            #expect(launch.preparation.browserMarker?.path == (engine == .rosetta ? nil : "/Games/x/\(marker)"))
+            #expect(!launch.copyIfPresent.contains { $0.toSystem32 == "chrome_elf.dll" })
             #expect(launch.hidden.count == recipe.hidden.count + (engine == .rosetta ? 0 : 1))
         }
     }

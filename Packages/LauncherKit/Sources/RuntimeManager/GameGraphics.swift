@@ -37,11 +37,14 @@ public struct GameGraphicsRequest: Equatable, Sendable {
     /// The game's ID and data folder, for settings kept in a file.
     public let gameID: String?
     public let dataFolder: URL?
-    public let options: [ZenlessGraphics.Entry: Int]
+    /// Single choices over the level, by `InGameGraphics` entry ID.
+    public let options: [String: Int]
+    /// ZZZ: whether DLSS or FSR reaches MetalFX; nil leaves the game's kind.
+    public let dlss: Bool?
     public init(registryKey: String, settings: Settings, level: GameGraphicsLevel?, fullscreen: Bool?, resolution: GameResolution? = nil,
-        gameID: String? = nil, dataFolder: URL? = nil, options: [ZenlessGraphics.Entry: Int] = [:]) {
+        gameID: String? = nil, dataFolder: URL? = nil, options: [String: Int] = [:], dlss: Bool? = nil) {
         self.registryKey = registryKey; self.settings = settings; self.level = level; self.fullscreen = fullscreen
-        self.resolution = resolution; self.gameID = gameID; self.dataFolder = dataFolder; self.options = options
+        self.resolution = resolution; self.gameID = gameID; self.dataFolder = dataFolder; self.options = options; self.dlss = dlss
     }
 }
 
@@ -107,16 +110,19 @@ public enum GameGraphics {
 
     /// The new `graphicsData` and `globalPerfData` strings: the game reads the second and keeps the
     /// first in step, so both change, and only entries they already hold.
-    static func genshinFields(_ object: [String: Any], level: GameGraphicsLevel) -> [String: Any]? {
+    /// Single options make the preset Custom, and entries nobody set go back to the player's own.
+    static func genshinFields(_ object: [String: Any], own: [String: Any]?, level: GameGraphicsLevel?, options: [String: Int]) -> [String: Any]? {
         guard let graphicsText = object["graphicsData"] as? String, let perfText = object["globalPerfData"] as? String,
               var graphics = jsonObject(Data(graphicsText.utf8)), var perf = jsonObject(Data(perfText.utf8)),
               let grades = graphics["customVolatileGrades"] as? [[String: Any]], let items = perf["saveItems"] as? [[String: Any]] else { return nil }
-        let indexes = genshinItems(level)
+        var indexes = own.map { InGameGraphics.genshin($0) }.map { Dictionary(uniqueKeysWithValues: $0.compactMap { key, value in Int(key).map { ($0, value) } }) } ?? [:]
+        indexes.merge(level.map(genshinItems) ?? [:]) { $1 }
+        indexes.merge(options.compactMap { key, value in Int(key).map { ($0, value) } }) { $1 }
         graphics["customVolatileGrades"] = grades.map { grade -> [String: Any] in
             guard let key = grade["key"] as? Int, let index = indexes[key] else { return grade }
             var grade = grade; grade["value"] = index + 1; return grade
         }
-        if graphics["currentVolatielGrade"] != nil, let preset = indexes[18] { graphics["currentVolatielGrade"] = preset + 1 }
+        if graphics["currentVolatielGrade"] != nil, let preset = options.isEmpty ? indexes[18] : -2 { graphics["currentVolatielGrade"] = preset + 1 }
         perf["saveItems"] = items.map { item -> [String: Any] in
             guard let type = item["entryType"] as? Int, let index = indexes[type] else { return item }
             var item = item; item["index"] = index; return item
@@ -195,13 +201,16 @@ public enum GameGraphics {
         case .starRail: values.keys.filter { $0.hasPrefix(starRailModelPrefix) }.sorted() + [starRailQuality]
         case .screenOnly, .zenless: []
         }
-        if let level = request.level {
+        if request.level != nil || !request.options.isEmpty {
             switch request.settings {
             case .genshin:
                 if case .binary(let payload)? = values[genshinData], let object = jsonObject(payload),
-                   let fields = genshinFields(object, level: level) { set(genshinData, fields: fields) }
+                   let fields = genshinFields(object, own: backup[genshinData], level: request.level, options: request.options) { set(genshinData, fields: fields) }
             case .starRail:
-                for name in qualityNames where name.hasPrefix(starRailModelPrefix) { set(name, fields: starRailFields(level)) }
+                for name in qualityNames where name.hasPrefix(starRailModelPrefix) {
+                    let single = request.options.map { key, value in (key, key == "RenderScale" ? Double(value) / 100 : value as Any) }
+                    set(name, fields: (backup[name] ?? [:]).merging(request.level.map(starRailFields) ?? [:]) { $1 }.merging(single) { $1 })
+                }
                 // 0 is Custom: the game uses the model's values instead of a preset.
                 setNumber(starRailQuality, 0)
             case .screenOnly, .zenless: break
