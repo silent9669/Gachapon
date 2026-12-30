@@ -2084,6 +2084,17 @@
         }
       }
     },
+    "Gachapon will forget this installation without deleting any files, so you can install %@ again." : {
+      "comment" : "Shown when removing a game whose folder is missing; the argument is the game's name",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gachapon sẽ quên bản cài đặt này mà không xóa tệp nào để bạn có thể cài đặt lại %@."
+          }
+        }
+      }
+    },
     "Game" : {
       "localizations" : {
         "vi" : {

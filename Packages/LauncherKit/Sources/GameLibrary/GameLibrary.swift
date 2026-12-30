@@ -156,18 +156,24 @@ public actor GameLibrary {
         try GameRecordRules.check(.uninstall, record: records[game.id], others: others(records, game))
         guard var record = records[game.id] else { throw LauncherError.io("game is not installed") }
         if !record.uninstallFilesRemoved {
-            try requireGameLocationAvailable(record.installPath)
-            try checkLocation(record.installPath, records: records, game: game)
+            let volumeAvailable: Bool
+            do { try requireGameLocationAvailable(record.installPath); volumeAvailable = true }
+            catch { volumeAvailable = false }
             let fs: ContainedFileSystem?
-            do { fs = try ContainedFileSystem(root: record.installPath, fileOps: fileOps).pinRootIfPresent() }
-            catch LauncherError.unsafePath { throw LauncherError.io("install folder was replaced") }
-            if let fs {
-                guard try fs.rootIdentity() == record.installIdentity else { throw LauncherError.io("install folder was replaced") }
-            } else if !record.uninstalling { throw LauncherError.io("install folder was replaced") }
+            if volumeAvailable {
+                try checkLocation(record.installPath, records: records, game: game)
+                do { fs = try ContainedFileSystem(root: record.installPath, fileOps: fileOps).pinRootIfPresent() }
+                catch LauncherError.unsafePath { throw LauncherError.io("install folder was replaced") }
+                if let fs {
+                    guard try fs.rootIdentity() == record.installIdentity else { throw LauncherError.io("install folder was replaced") }
+                }
+            } else {
+                fs = nil
+            }
             record.uninstalling = true
             try await store.save(record, for: game.id) // 1. Persist intent before removal.
-            try checkLocation(record.installPath, records: records, game: game)
             if let fs {
+                try checkLocation(record.installPath, records: records, game: game)
                 if record.ownership == .created {
                     try fs.removePinnedRoot(onlyIfEmpty: false)
                 } else {
@@ -211,8 +217,10 @@ public actor GameLibrary {
         try await store.deleteGameDirectory(game.id)
     }
 
-    /// Points the record at the folder after the user moved or renamed it. Only the same folder
-    /// is accepted: its volume and inode must match the recorded identity. No game file changes.
+    /// Points the record at the folder after the user moved or renamed it. A move on the same
+    /// volume keeps its recorded identity and ownership; a copy to another volume or directory
+    /// is accepted for a settled installation after edition validation, adopting the new identity
+    /// and retiring any stale pre-download cache bound to the old root. No game file changes.
     public func relocate(_ game: GameDefinition, to folder: URL) async throws {
         try await operationGuard?.willOperate(on: game.id)
         let gameLock = try acquireGameLock(game.id)
@@ -220,8 +228,23 @@ public actor GameLibrary {
         let records = try await store.records()
         guard var record = records[game.id], !record.uninstalling else { throw LauncherError.io("game is not installed") }
         try checkNewLocation(folder, records: records, game: game, empty: false)
-        guard let fs = try ContainedFileSystem(root: folder, fileOps: fileOps).pinRootIfPresent(),
-            try fs.rootIdentity() == record.installIdentity else { throw LauncherError.io("not the game's folder") }
+        guard let fs = try ContainedFileSystem(root: folder, fileOps: fileOps).pinRootIfPresent() else {
+            throw LauncherError.io("not the game's folder")
+        }
+        let identity = try fs.rootIdentity()
+        if identity != record.installIdentity {
+            guard record.installed != nil, record.pending == nil else { throw LauncherError.io("not the game's folder") }
+            try AdoptEditionValidator.validate(game, in: fs)
+            guard try fs.itemType(at: record.executable) == .regularFile else { throw LauncherError.gameEditionUnknown }
+            if try fs.itemType(at: PreDownloadStore.directory) == .directory {
+                let cache = try PreDownloadStore(fs: fs)
+                try cache.finishDeletion()
+                do { _ = try cache.load() }
+                catch LauncherError.journalCorrupt("pre-download installation changed") { try cache.remove() }
+            }
+            record.installIdentity = identity
+            record.ownership = .adopted
+        }
         record.installPath = folder.standardizedFileURL
         try await store.save(record, for: game.id)
     }
