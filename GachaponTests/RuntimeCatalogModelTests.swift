@@ -222,9 +222,10 @@ import RuntimeManager
                 return f.metadata
             })
         let before = try await access.snapshot()
-        #expect(await access.lastChecked() == nil)
+        // The fixture's own model already checked once.
+        let checked = await access.lastChecked()
         await #expect(throws: (any Error).self) { try await access.refresh(force: false) }
-        #expect(await access.lastChecked() == nil)
+        #expect(await access.lastChecked() == checked)
         #expect(try await access.snapshot().selections == before.selections)
         let after = try await access.refresh(force: false)
         #expect(calls.withLock { $0 } == 2)
