@@ -232,7 +232,6 @@ private struct GameSetupStatus: View {
 /// What the Mac does around a game: one card for its start, one for its end.
 private struct PlayActionCards: View {
     @Bindable var boost: PlayBoost
-    @State private var apps: [OverlayApp] = []
 
     /// Options added later are saved as nil until the player touches them.
     private func option(_ key: WritableKeyPath<PlayBoostSettings, Bool?>, default value: Bool) -> Binding<Bool> {
@@ -252,7 +251,6 @@ private struct PlayActionCards: View {
             toggle("Reopen closed apps", symbol: "arrow.uturn.backward", isOn: option(\.reopenApps, default: true))
             toggle("Show Gachapon", symbol: "macwindow", isOn: option(\.showLauncher, default: true))
         }
-        .task { apps = boost.openApps() }
     }
 
     private func toggle(_ title: LocalizedStringKey, symbol: String, isOn: Binding<Bool>) -> some View {
@@ -269,6 +267,29 @@ private struct PlayActionCards: View {
                 if picked.count > 4 { Text(picked.count - 4, format: .number.sign(strategy: .always())) }
             }
         } content: { _ in
+            QuitAppsList(boost: boost)
+        }
+        .accessibilityLabel("Quit apps")
+    }
+}
+
+/// The open apps, read each time the list appears. It keeps its own state: a popover's content sees
+/// a parent's state as it was when the parent last drew, so a list loaded there stayed empty.
+struct QuitAppsList: View {
+    let boost: PlayBoost
+    @State private var apps: [OverlayApp]
+
+    init(boost: PlayBoost) {
+        self.boost = boost
+        _apps = State(initialValue: boost.openApps())
+    }
+
+    var body: some View {
+        let picked = boost.settings.quitApps ?? []
+        VStack(spacing: 2) {
+            if apps.isEmpty {
+                Text("No open apps").foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 34)
+            }
             ForEach(apps, id: \.url) { app in
                 let isOn = picked.contains(app.url.path)
                 GlassDropdownRow(icon: NSWorkspace.shared.icon(forFile: app.url.path), name: app.name, isOn: isOn) {
@@ -278,9 +299,11 @@ private struct PlayActionCards: View {
                 }
             }
         }
-        .onHover { if $0 { apps = boost.openApps() } }
-        .accessibilityLabel("Quit apps")
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in refresh() }
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)) { _ in refresh() }
     }
+
+    private func refresh() { apps = boost.openApps() }
 }
 
 /// A titled Liquid Glass card.
