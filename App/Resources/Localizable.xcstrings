@@ -3622,6 +3622,16 @@
         }
       }
     },
+    "Pinned: %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã ghim: %@"
+          }
+        }
+      }
+    },
     "Pinned. Gachapon keeps this version even when a newer one is recommended." : {
       "localizations" : {
         "vi" : {

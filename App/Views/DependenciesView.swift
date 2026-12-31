@@ -83,6 +83,15 @@ private struct DependencyUpdatesBar: View {
     private var updates: [RuntimeRow] {
         model.availableRuntimeUpdates.compactMap { id in model.rows.first { $0.id == id } }
     }
+    /// Pinned versions that differ from the recommended one, so no update is offered for them.
+    private var pinned: [RuntimeRow] {
+        RuntimeVersionGroup.group(model.rows).compactMap { group in
+            guard group.rows.contains(where: { model.runtimeIsRecommended($0.id) }) else { return nil }
+            return group.rows.first { model.runtimeIsPinned($0.id) && !model.runtimeIsRecommended($0.id) }
+        }
+    }
+    /// With Wine: an update can keep the graphics version and change only the Wine under it.
+    private func name(_ row: RuntimeRow) -> String { "\(row.kindName) \(DependencyText.name(row))" }
     private var isInstalling: Bool {
         !model.pendingRuntimeUpdates.isEmpty || model.rows.contains { if case .working = $0.state { true } else { false } }
     }
@@ -102,8 +111,11 @@ private struct DependencyUpdatesBar: View {
             VStack(alignment: .leading, spacing: 2) {
                 title(updates).font(.headline).lineLimit(1)
                 if !updates.isEmpty {
-                    Text(verbatim: updates.map { "\($0.kindName) \(DependencyText.shortName($0))" }.formatted(.list(type: .and)))
+                    Text(verbatim: updates.map(name).formatted(.list(type: .and)))
                         .detailStyle().lineLimit(1)
+                } else if !pinned.isEmpty {
+                    // Explains why a newer or recommended version below isn't offered as an update.
+                    Text("Pinned: \(pinned.map(name).formatted(.list(type: .and)))").detailStyle().lineLimit(1)
                 }
                 lastChecked
             }
@@ -254,17 +266,9 @@ private struct DependencyGroupRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 10)
-            // Fixed trailing columns: size, games using it, then the actions cell
-            // and menu — identical right edges in every row of every card. A rare
-            // second button (GPTK import) grows the actions cell left, never right.
-            Text(size.map(ByteSize.text) ?? "")
-                .detailStyle().monospacedDigit()
-                .lineLimit(1)
-                .frame(width: 62, alignment: .trailing)
-            UsedByIcons(familyID: group.id)
-                .frame(width: 78, alignment: .trailing)
-            actions
-                .frame(minWidth: 84, alignment: .trailing)
+            // Only what a row has takes room, so a narrow window doesn't cut off its name.
+            UsedByIcons(familyID: group.id).fixedSize()
+            actions.fixedSize()
             ActiveMenu(row: activeRowForMenu, remove: { removing = activeRowForMenu }, reveal: folder, details: { showsDetails = true })
                 .frame(width: 24)
         }
@@ -299,7 +303,7 @@ private struct DependencyGroupRow: View {
             Text(downloadText(row)).detailStyle()
                 .help(Text(verbatim: DependencyText.license(row)))
         case .ready(let row), .updateAvailable(let row, _):
-            ActiveVersionLine(row: row)
+            ActiveVersionLine(row: row, size: size)
         case .damaged:
             Text("A copy on disk is damaged. Remove it, then set it up again.").detailStyle()
         }
@@ -561,11 +565,13 @@ private struct StorageSection: View {
 private struct ActiveVersionLine: View {
     @Environment(AppModel.self) private var model
     let row: RuntimeRow
+    let size: Int64?
 
     var body: some View {
         let pinned = model.runtimeIsPinned(row.id)
         Label {
-            Text(String(localized: "Using \(DependencyText.name(row))"))
+            let using = String(localized: "Using \(DependencyText.name(row))")
+            Text(verbatim: size.map { StatusText.joined(using, ByteSize.text($0)) } ?? using).monospacedDigit()
         } icon: {
             Image(systemName: pinned ? "pin.fill" : "checkmark.circle.fill")
         }
