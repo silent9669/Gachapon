@@ -18,12 +18,12 @@ struct GameOperationToken: Sendable, Equatable {
     var isPreDownload = false
 }
 private enum GameRequest: Sendable {
-    case install(Set<String>, URL, Bool), adopt(URL, Set<String>), update, resume(Bool), verify, voices(Set<String>), uninstall
-    var isUninstall: Bool { if case .uninstall = self { true } else { false } }
+    case install(Set<String>, URL, Bool), adopt(URL, Set<String>), update, resume(Bool), verify, voices(Set<String>), uninstall, forget
+    var isUninstall: Bool { switch self { case .uninstall, .forget: true; default: false } }
     func activity(record: GameRecord?) -> OtherRegionActivity {
         switch self {
         case .verify, .adopt: .verifying
-        case .update, .uninstall: .updating
+        case .update, .uninstall, .forget: .updating
         case .resume: record?.pending?.kind == .update ? .updating : record?.pending?.kind == .repair ? .verifying : .downloading
         case .install, .voices: .downloading
         }
@@ -173,6 +173,8 @@ private struct GameSnapshot: Sendable {
         beginGame(id, .resume(true)) // Resume the exact saved plan; never rebuild it.
     }
     func uninstallGame(_ id: String) async { await beginGame(id, .uninstall)?.value }
+    /// Drops the record of a game whose folder is missing. No game file is deleted.
+    func forgetGame(_ id: String) async { await beginGame(id, .forget)?.value }
     /// The user moved the game's folder and picked where it is now.
     func relocateGame(_ id: String, to folder: URL) async {
         do { try await gameServices.relocate(id, to: folder) } catch { show(error) }
@@ -378,6 +380,9 @@ private func gameStream(_ services: any GameServices, id: String, request: GameR
     case .voices(let voices): return await services.setVoices(id, voices)
     case .uninstall:
         do { try await services.uninstall(id); return GameEventStream { $0.yield(.phase(.completed)); $0.finish() } }
+        catch { return GameEventStream { $0.finish(throwing: error) } }
+    case .forget:
+        do { try await services.forget(id); return GameEventStream { $0.yield(.phase(.completed)); $0.finish() } }
         catch { return GameEventStream { $0.finish(throwing: error) } }
     }
 }

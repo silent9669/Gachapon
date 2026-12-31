@@ -124,12 +124,17 @@ struct GameFooter: View {
         }
         .confirmationDialog("Uninstall \(game.name)?", isPresented: $confirmingUninstall) {
             Button("Uninstall", role: .destructive) {
-                Task { await model.uninstallGame(game.id) }
+                // The status may be old: a drive that is connected again must keep its files,
+                // because the message promised that nothing is deleted.
+                if case .locationUnavailable = state.status { Task { await model.forgetGame(game.id) } }
+                else { Task { await model.uninstallGame(game.id) } }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(uninstallMessage)
         }
+        // The message describes one status, so it doesn't outlive a change.
+        .onChange(of: state.status) { confirmingUninstall = false }
     }
 
     /// HoYoPlay's art already carries the game's logo and event title, so the avatar
