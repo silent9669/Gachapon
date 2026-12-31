@@ -3292,6 +3292,16 @@
         }
       }
     },
+    "No open apps" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có ứng dụng nào đang mở"
+          }
+        }
+      }
+    },
     "No session logs yet" : {
       "localizations" : {
         "vi" : {

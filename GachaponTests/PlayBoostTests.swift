@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Gachapon — see LICENSE and NOTICE.
-import Foundation
+import AppKit
+import SwiftUI
 import Testing
 @testable import Gachapon
 
@@ -66,6 +67,24 @@ import Testing
         #expect(overlays.closed.count == 2)
     }
 
+    /// The list once stayed empty: it was loaded in the view behind the popover.
+    @Test func theQuitAppsListLoadsTheOpenAppsItself() async throws {
+        let overlays = FakeOverlays(), boost = PlayBoost(defaults: try defaults(), overlays: overlays)
+        func height() -> CGFloat {
+            let host = NSHostingView(rootView: QuitAppsList(boost: boost).frame(width: 240))
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 240, height: 400), styleMask: .borderless, backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = host
+            defer { window.close() }
+            host.layoutSubtreeIfNeeded()
+            return host.fittingSize.height
+        }
+        // Rows are at least 34 points high: two apps, then the line that says there are none.
+        #expect(height() >= 68)
+        overlays.regular = []
+        #expect((34..<68).contains(height()))
+    }
+
     @Test func closedAppsStayClosedWhenThePlayerWantsThat() async throws {
         let overlays = FakeOverlays(), boost = PlayBoost(defaults: try defaults(), overlays: overlays)
         boost.settings.closeOverlays = true; boost.settings.reopenApps = false
@@ -94,10 +113,10 @@ import Testing
 }
 
 @MainActor private final class FakeOverlays: OverlayControlling {
-    var closed: [String] = [], opened: [URL] = []
+    var closed: [String] = [], opened: [URL] = [], regular = ["Browser", "Notes"]
     func running() -> [OverlayApp] { [OverlayApp(name: "Notch", url: URL(fileURLWithPath: "/Applications/Notch.app"))] }
     func regularApps() -> [OverlayApp] {
-        ["Browser", "Notes"].map { OverlayApp(name: $0, url: URL(fileURLWithPath: "/Applications/\($0).app")) }
+        regular.map { OverlayApp(name: $0, url: URL(fileURLWithPath: "/Applications/\($0).app")) }
     }
     func quit(_ apps: [OverlayApp]) { closed += apps.map(\.name) }
     func open(_ urls: [URL]) { opened += urls }
