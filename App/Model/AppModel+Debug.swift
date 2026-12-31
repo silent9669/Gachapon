@@ -68,6 +68,7 @@ extension AppModel {
         selections.bundles[.dxmt] = RuntimeCatalogSelection(id: try! SafeIdentifier("dxmt-wine11.0-dxmt0.80"), pinned: true)
         snapshot = (try? snapshot.replacingSelections(selections)) ?? snapshot
         applyRuntimeCatalog(snapshot)
+        runtimeCatalogCheckedAt = Date(timeIntervalSinceNow: -20 * 60)
         debugRuntimeState(
             installed: ["jadeite-4.1.0", "steam-shim-proton-10.0-4", "surround-audio-wine-11.20-1"].compactMap(component),
             bundles: Dictionary(uniqueKeysWithValues: bundles.map { id in (id, InstalledRuntimeBundle(id: try! SafeIdentifier(id),

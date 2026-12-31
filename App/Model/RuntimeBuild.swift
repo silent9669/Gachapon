@@ -30,3 +30,19 @@ struct RuntimeBuild: Equatable {
         return false
     }
 }
+
+extension RuntimeVersionGroup {
+    /// Every version, newest first; versions without a readable build keep the catalog's order.
+    var newestFirst: [AppModel.RuntimeRow] {
+        rows.sorted { a, b in
+            guard let x = RuntimeBuild(id: a.id), let y = RuntimeBuild(id: b.id) else { return false }
+            return RuntimeBuild.isNewer(x, y)
+        }
+    }
+
+    /// Versions that fold away: older ones that are neither on disk, in use nor recommended.
+    /// The newest one always shows, so a release is never hidden behind the recommendation.
+    func isFolded(_ row: AppModel.RuntimeRow, active: String?, recommended: (String) -> Bool) -> Bool {
+        row.state == .notInstalled && row.id != active && row.id != newestFirst.first?.id && !recommended(row.id)
+    }
+}

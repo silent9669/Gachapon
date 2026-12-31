@@ -21,6 +21,7 @@ struct DependenciesView: View {
                 // The graphics layers with their versions, then one card per helper category.
                 ScrollView {
                     VStack(spacing: 16) {
+                        DependencyUpdatesBar()
                         let layers = groups(in: .runtimes)
                         HStack(alignment: .top, spacing: 16) {
                             ForEach(layers.filter { $0.id.hasPrefix("bundle-") }) { GraphicsVersionsCard(group: $0) }
@@ -49,21 +50,8 @@ struct DependenciesView: View {
         .pageBackground()
         .navigationTitle("Dependencies")
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
-        .toolbar {
-            ToolbarItem {
-                Button("Update All", systemImage: "arrow.down.circle") { model.updateAllRuntimes() }
-                    .disabled(model.availableRuntimeUpdates.isEmpty || !model.pendingRuntimeUpdates.isEmpty || model.runtimeCatalogMutationID != nil)
-                    .help("Install every dependency update")
-            }
-            ToolbarItem {
-                Button("Refresh", systemImage: "arrow.clockwise") {
-                    Task { await model.refreshRuntimes() }
-                }
-                .disabled(model.isStarting || model.runtimeCatalogRefreshing)
-                .uiSound(.refresh)
-                .help("Check installed dependencies and look for updates")
-            }
-        }
+        // Opening the page looks for new versions by itself, at most once an hour.
+        .task(id: model.isStarting) { if !model.isStarting { model.scheduleRuntimeCatalogRefresh() } }
     }
 
     @ViewBuilder private func card(_ category: RuntimeCategory, _ groups: [RuntimeVersionGroup]) -> some View {
@@ -83,6 +71,107 @@ struct DependenciesView: View {
 
     private func groups(in category: RuntimeCategory) -> [RuntimeVersionGroup] {
         RuntimeVersionGroup.group(model.rows).filter { $0.category == category }
+    }
+}
+
+// MARK: - Updates
+
+/// Whether every dependency is current, when that was last checked, and the two actions for it.
+private struct DependencyUpdatesBar: View {
+    @Environment(AppModel.self) private var model
+
+    private var updates: [RuntimeRow] {
+        model.availableRuntimeUpdates.compactMap { id in model.rows.first { $0.id == id } }
+    }
+    /// Pinned versions that differ from the recommended one, so no update is offered for them.
+    private var pinned: [RuntimeRow] {
+        RuntimeVersionGroup.group(model.rows).compactMap { group in
+            guard group.rows.contains(where: { model.runtimeIsRecommended($0.id) }) else { return nil }
+            return group.rows.first { model.runtimeIsPinned($0.id) && !model.runtimeIsRecommended($0.id) }
+        }
+    }
+    /// With Wine: an update can keep the graphics version and change only the Wine under it.
+    private func name(_ row: RuntimeRow) -> String { "\(row.kindName) \(DependencyText.name(row))" }
+    private var isInstalling: Bool {
+        !model.pendingRuntimeUpdates.isEmpty || model.rows.contains { if case .working = $0.state { true } else { false } }
+    }
+
+    var body: some View {
+        let updates = updates
+        HStack(spacing: 12) {
+            Group {
+                if isInstalling || model.runtimeCatalogRefreshing {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: symbol(updates)).font(.title2).foregroundStyle(tint(updates))
+                }
+            }
+            .frame(width: 28)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                title(updates).font(.headline).lineLimit(1)
+                if !updates.isEmpty {
+                    Text(verbatim: updates.map(name).formatted(.list(type: .and)))
+                        .detailStyle().lineLimit(1)
+                } else if !pinned.isEmpty {
+                    // Explains why a newer or recommended version below isn't offered as an update.
+                    Text("Pinned: \(pinned.map(name).formatted(.list(type: .and)))").detailStyle().lineLimit(1)
+                }
+                lastChecked
+            }
+            Spacer(minLength: 12)
+            Button("Check for Updates", systemImage: "arrow.clockwise") { Task { await model.refreshRuntimes() } }
+                .buttonStyle(.mgSecondary)
+                .uiSound(.refresh)
+                .disabled(model.isStarting || model.runtimeCatalogRefreshing)
+                .help("Check installed dependencies and look for updates")
+            if !updates.isEmpty {
+                Button("Update All", systemImage: "arrow.down.circle") { model.updateAllRuntimes() }
+                    .buttonStyle(.mgSecondary)
+                    .disabled(!model.pendingRuntimeUpdates.isEmpty || !model.canChangeRuntimeCatalog)
+                    .help("Install every dependency update")
+            }
+        }
+        .padding(.horizontal, 18).padding(.vertical, 12)
+        .frame(maxWidth: .infinity)
+        .glassEffect(.regular, in: .rect(cornerRadius: 24, style: .continuous))
+    }
+
+    private func title(_ updates: [RuntimeRow]) -> Text {
+        if isInstalling { return Text("Installing…") }
+        if model.runtimeCatalogRefreshing { return Text("Checking for updates…") }
+        if updates.count > 1 { return Text("\(updates.count) updates available") }
+        if updates.count == 1 { return Text("Update available") }
+        if model.runtimeCatalogCheckFailed { return Text("Couldn't check for new versions") }
+        // Without a check there's nothing to promise yet.
+        return model.runtimeCatalogCheckedAt == nil ? Text("Dependencies") : Text("No updates available")
+    }
+
+    private func symbol(_ updates: [RuntimeRow]) -> String {
+        if !updates.isEmpty { return "arrow.down.circle.fill" }
+        if model.runtimeCatalogCheckFailed { return "exclamationmark.triangle.fill" }
+        return model.runtimeCatalogCheckedAt == nil ? "shippingbox" : "checkmark.circle.fill"
+    }
+
+    private func tint(_ updates: [RuntimeRow]) -> AnyShapeStyle {
+        if !updates.isEmpty { return AnyShapeStyle(.tint) }
+        if model.runtimeCatalogCheckFailed { return AnyShapeStyle(.orange) }
+        return model.runtimeCatalogCheckedAt == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.green)
+    }
+
+    @ViewBuilder private var lastChecked: some View {
+        if let date = model.runtimeCatalogCheckedAt {
+            TimelineView(.periodic(from: .now, by: 60)) { context in
+                Group {
+                    if context.date.timeIntervalSince(date) < 60 {
+                        Text("Last checked just now")
+                    } else {
+                        Text("Last checked \(date.formatted(.relative(presentation: .named)))")
+                    }
+                }
+                .detailStyle().monospacedDigit()
+            }
+        }
     }
 }
 
@@ -177,17 +266,9 @@ private struct DependencyGroupRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 10)
-            // Fixed trailing columns: size, games using it, then the actions cell
-            // and menu — identical right edges in every row of every card. A rare
-            // second button (GPTK import) grows the actions cell left, never right.
-            Text(size.map(ByteSize.text) ?? "")
-                .detailStyle().monospacedDigit()
-                .lineLimit(1)
-                .frame(width: 62, alignment: .trailing)
-            UsedByIcons(familyID: group.id)
-                .frame(width: 78, alignment: .trailing)
-            actions
-                .frame(minWidth: 84, alignment: .trailing)
+            // Only what a row has takes room, so a narrow window doesn't cut off its name.
+            UsedByIcons(familyID: group.id).fixedSize()
+            actions.fixedSize()
             ActiveMenu(row: activeRowForMenu, remove: { removing = activeRowForMenu }, reveal: folder, details: { showsDetails = true })
                 .frame(width: 24)
         }
@@ -222,7 +303,7 @@ private struct DependencyGroupRow: View {
             Text(downloadText(row)).detailStyle()
                 .help(Text(verbatim: DependencyText.license(row)))
         case .ready(let row), .updateAvailable(let row, _):
-            ActiveVersionLine(row: row)
+            ActiveVersionLine(row: row, size: size)
         case .damaged:
             Text("A copy on disk is damaged. Remove it, then set it up again.").detailStyle()
         }
@@ -251,7 +332,7 @@ private struct DependencyGroupRow: View {
                 }
                 SetUpButton(row: row)
             case .updateAvailable(_, let newer):
-                Button("Update") { model.useRuntimeVersion(newer.id) }
+                Button("Update", systemImage: "arrow.down.circle") { model.useRuntimeVersion(newer.id) }
                     .buttonStyle(.mgSecondary).controlSize(.small)
                     .frame(minWidth: 84)
                     .disabled(model.runtimeCatalog != nil && !model.canUseRuntimeVersion(newer.id))
@@ -268,13 +349,15 @@ private struct DependencyGroupRow: View {
 struct UsedByIcons: View {
     @Environment(AppModel.self) private var model
     let familyID: String
+    /// Overlap more than three icons, so they fit a list row's fixed column.
+    var stacks = true
 
+    private var overlaps: Bool { stacks && games.count > 3 }
     private var games: [LauncherGame] { DependencyUsers.games(familyID, model: model) }
 
     var body: some View {
         if !games.isEmpty {
-            // Stacked like avatars, so four games fit the fixed column.
-            HStack(spacing: games.count > 3 ? -4 : 4) {
+            HStack(spacing: overlaps ? -4 : 4) {
                 ForEach(games) { game in
                     Group {
                         if let icon = model.gameArt[game.id]?.icon {
@@ -285,7 +368,7 @@ struct UsedByIcons: View {
                     }
                     .frame(width: 18, height: 18)
                     .clipShape(.rect(cornerRadius: 5, style: .continuous))
-                    .overlay { RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(.background, lineWidth: games.count > 3 ? 1 : 0) }
+                    .overlay { RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(.background, lineWidth: overlaps ? 1 : 0) }
                     .help(game.name)
                 }
             }
@@ -482,11 +565,13 @@ private struct StorageSection: View {
 private struct ActiveVersionLine: View {
     @Environment(AppModel.self) private var model
     let row: RuntimeRow
+    let size: Int64?
 
     var body: some View {
         let pinned = model.runtimeIsPinned(row.id)
         Label {
-            Text(String(localized: "Using \(DependencyText.name(row))"))
+            let using = String(localized: "Using \(DependencyText.name(row))")
+            Text(verbatim: size.map { StatusText.joined(using, ByteSize.text($0)) } ?? using).monospacedDigit()
         } icon: {
             Image(systemName: pinned ? "pin.fill" : "checkmark.circle.fill")
         }
@@ -628,10 +713,7 @@ private struct SetUpButton: View {
 
     var body: some View {
         let retry = if case .failed = row.state { true } else { false }
-        let title = model.runtimeCatalog != nil
-            ? (retry ? String(localized: "Try Again") : String(localized: "Set Up…"))
-            : (retry ? String(localized: "Try Again") : String(localized: "Install"))
-        Button(title) {
+        Button(retry ? String(localized: "Try Again") : String(localized: "Install"), systemImage: retry ? "arrow.clockwise" : "arrow.down.circle") {
             if model.runtimeCatalog != nil { model.useRuntimeVersion(row.id) } else { model.install(row.id) }
         }
         .buttonStyle(.mgSecondary)

@@ -32,12 +32,20 @@ struct RuntimeInstallContext: Sendable {
         runtimeCatalogRefreshing = true
         let selectionGeneration = catalogSelectionGeneration
         defer { runtimeCatalogRefreshing = false }
+        var checked = false
         do {
             let result = try await catalogAccess.refresh(force: force)
+            checked = true
+            runtimeCatalogCheckedAt = await catalogAccess.lastChecked()
+            runtimeCatalogCheckFailed = false
             guard catalogSelectionGeneration == selectionGeneration else { return }
             applyRuntimeCatalog(result)
             try await scanAndApply()
         } catch {
+            if !checked && !Task.isCancelled {
+                runtimeCatalogCheckedAt = await catalogAccess.lastChecked()
+                runtimeCatalogCheckFailed = true
+            }
             guard catalogSelectionGeneration == selectionGeneration else { return }
             // A rename may have published before an fsync error. Re-read the
             // shared authority before releasing any mutation reservation.

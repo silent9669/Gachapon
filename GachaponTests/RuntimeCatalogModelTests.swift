@@ -222,11 +222,34 @@ import RuntimeManager
                 return f.metadata
             })
         let before = try await access.snapshot()
+        // The fixture's own model already checked once.
+        let checked = await access.lastChecked()
         await #expect(throws: (any Error).self) { try await access.refresh(force: false) }
+        #expect(await access.lastChecked() == checked)
         #expect(try await access.snapshot().selections == before.selections)
         let after = try await access.refresh(force: false)
         #expect(calls.withLock { $0 } == 2)
         #expect(after.selections == before.selections)
+        #expect(await access.lastChecked() == Date(timeIntervalSince1970: 1000))
+    }
+
+    /// The Dependencies page says when versions were last checked, and that a check failed.
+    @Test func modelReportsTheLastCheckAndKeepsItWhenACheckFails() async throws {
+        let f = try await CatalogModelFixture.make(), offline = Mutex(false)
+        let access = LiveRuntimeCatalogAccess(paths: f.paths, services: f.services, baseline: f.baseline,
+            now: { Date(timeIntervalSince1970: 1000) }, fetch: {
+                if offline.withLock({ $0 }) { throw LauncherError.transport("synthetic") }
+                return f.metadata
+            })
+        let model = AppModel(paths: f.paths, manifest: f.baseline, services: f.services, catalogAccess: access, defaults: nil)
+        await model.refreshRuntimeCatalog(force: true)
+        #expect(model.runtimeCatalogCheckedAt == Date(timeIntervalSince1970: 1000) && !model.runtimeCatalogCheckFailed)
+        offline.withLock { $0 = true }
+        await model.refreshRuntimeCatalog(force: true)
+        #expect(model.runtimeCatalogCheckedAt == Date(timeIntervalSince1970: 1000) && model.runtimeCatalogCheckFailed)
+        offline.withLock { $0 = false }
+        await model.refreshRuntimeCatalog(force: true)
+        #expect(!model.runtimeCatalogCheckFailed)
     }
 
     @Test func startupPublishesLocalSnapshotBeforeBackgroundMetadataReturns() async throws {
@@ -436,6 +459,7 @@ private actor HeldCatalogRefresh: RuntimeCatalogAccess {
         return captured
     }
     func activate(_ selections: RuntimeCatalogSelections) async throws -> RuntimeCatalogSnapshot { try await base.activate(selections) }
+    func lastChecked() async -> Date? { await base.lastChecked() }
 }
 
 private actor CatalogFetchGate {

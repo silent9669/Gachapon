@@ -31,3 +31,16 @@ import Testing
     }
     #expect(!builds.isEmpty && Set(builds).count == builds.count)
 }
+
+/// DXMT 0.81 is offered but not recommended; it must not hide under Other Versions.
+@Test @MainActor func theNewestVersionNeverFoldsAway() {
+    func row(_ id: String) -> AppModel.RuntimeRow {
+        AppModel.RuntimeRow(id: id, kindName: "DXMT", version: "", licenseName: "", state: .notInstalled,
+            canImportGPTK: false, needsConsent: false, backend: .dxmt)
+    }
+    let old = row("dxmt-wine11.0-dxmt0.74"), recommended = row("dxmt-wine11.22mg1.4-dxmt0.80"), newest = row("dxmt-wine11.22mg1.4-dxmt0.81")
+    let group = RuntimeVersionGroup(id: "bundle-dxmt", category: .runtimes, rows: [old, recommended, newest])
+    #expect(group.newestFirst.map(\.id) == [newest.id, recommended.id, old.id])
+    let folded = group.rows.filter { group.isFolded($0, active: nil, recommended: { $0 == recommended.id }) }
+    #expect(folded.map(\.id) == [old.id])
+}
