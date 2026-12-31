@@ -2,8 +2,8 @@
 # Gachapon — see LICENSE and NOTICE.
 # release.yml rewrites version and sha256 after each release.
 cask "gachapon" do
-  version "1.8.2"
-  sha256 "951009f11036ff9d58ba32fa167d7066ee745119e428829b93bb9c26b77274bd"
+  version "1.8.3"
+  sha256 "70995cf089e1bb4e3dfc7f8c9cd66384a5b474fd9be55d0ed37155961b2fb184"
 
   url "https://github.com/silent9669/Gachapon/releases/download/v#{version}/Gachapon-#{version}.dmg"
   name "Gachapon"
