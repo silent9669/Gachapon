@@ -28,11 +28,13 @@ protocol GameServices: Sendable {
     func verify(_ id: String, mode: Verifier.Mode) async -> GameEventStream
     func setVoices(_ id: String, _ voices: Set<String>) async -> GameEventStream
     func uninstall(_ id: String) async throws
+    func forget(_ id: String) async throws
     func relocate(_ id: String, to folder: URL) async throws
 }
 
 extension GameServices {
     func relocate(_ id: String, to folder: URL) async throws {}
+    func forget(_ id: String) async throws {}
 }
 
 /// Existing fakes and previews opt out without touching delivery or disk.
@@ -161,6 +163,10 @@ final class LiveGameServices: GameServices, Sendable {
     }
     func uninstall(_ id: String) async throws {
         do { let game = try Self.requireGame(id); try await library(for: game).uninstall(game) }
+        catch { throw await failure(error, id: id) }
+    }
+    func forget(_ id: String) async throws {
+        do { let game = try Self.requireGame(id); try await library(for: game).forget(game) }
         catch { throw await failure(error, id: id) }
     }
     func relocate(_ id: String, to folder: URL) async throws {

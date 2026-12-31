@@ -156,24 +156,18 @@ public actor GameLibrary {
         try GameRecordRules.check(.uninstall, record: records[game.id], others: others(records, game))
         guard var record = records[game.id] else { throw LauncherError.io("game is not installed") }
         if !record.uninstallFilesRemoved {
-            let volumeAvailable: Bool
-            do { try requireGameLocationAvailable(record.installPath); volumeAvailable = true }
-            catch { volumeAvailable = false }
+            try requireGameLocationAvailable(record.installPath)
+            try checkLocation(record.installPath, records: records, game: game)
             let fs: ContainedFileSystem?
-            if volumeAvailable {
-                try checkLocation(record.installPath, records: records, game: game)
-                do { fs = try ContainedFileSystem(root: record.installPath, fileOps: fileOps).pinRootIfPresent() }
-                catch LauncherError.unsafePath { throw LauncherError.io("install folder was replaced") }
-                if let fs {
-                    guard try fs.rootIdentity() == record.installIdentity else { throw LauncherError.io("install folder was replaced") }
-                }
-            } else {
-                fs = nil
-            }
+            do { fs = try ContainedFileSystem(root: record.installPath, fileOps: fileOps).pinRootIfPresent() }
+            catch LauncherError.unsafePath { throw LauncherError.io("install folder was replaced") }
+            if let fs {
+                guard try fs.rootIdentity() == record.installIdentity else { throw LauncherError.io("install folder was replaced") }
+            } else if !record.uninstalling { throw LauncherError.io("install folder was replaced") }
             record.uninstalling = true
             try await store.save(record, for: game.id) // 1. Persist intent before removal.
+            try checkLocation(record.installPath, records: records, game: game)
             if let fs {
-                try checkLocation(record.installPath, records: records, game: game)
                 if record.ownership == .created {
                     try fs.removePinnedRoot(onlyIfEmpty: false)
                 } else {
@@ -200,6 +194,35 @@ public actor GameLibrary {
             record.uninstallFilesRemoved = true
             try await store.save(record, for: game.id)
         }
+        try await retireInstallation(game)
+    }
+
+    /// Retires only Gachapon's records of an installation whose folder is gone or whose drive
+    /// isn't connected. It never deletes a game file: a folder that is back is refused.
+    public func forget(_ game: GameDefinition) async throws {
+        try await operationGuard?.willOperate(on: game.id)
+        let gameLock = try acquireGameLock(game.id)
+        let lease = try await store.acquireOperationLease(retainedGameLock: gameLock); defer { withExtendedLifetime(lease) {} }
+        let records = try await store.records()
+        try GameRecordRules.check(.uninstall, record: records[game.id], others: others(records, game))
+        guard var record = records[game.id] else { throw LauncherError.io("game is not installed") }
+        if !record.uninstallFilesRemoved {
+            if (try? requireGameLocationAvailable(record.installPath)) != nil {
+                var info = stat()
+                guard lstat(record.installPath.path, &info) != 0, errno == ENOENT else {
+                    throw LauncherError.io("game folder is available")
+                }
+            }
+            // One write: an interrupted forget must never resume as an uninstall that deletes files.
+            record.uninstalling = true
+            record.uninstallFilesRemoved = true
+            try await store.save(record, for: game.id)
+        }
+        try await retireInstallation(game)
+    }
+
+    /// Deletes the stored state of a game whose files are already dealt with.
+    private func retireInstallation(_ game: GameDefinition) async throws {
         hooks.reach(.afterGameFolderRemoved)
         try await store.deletePlan(for: game.id) // 4. Record outlives every side file.
         hooks.reach(.afterUninstallPlanDeleted)

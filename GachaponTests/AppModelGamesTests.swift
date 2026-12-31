@@ -262,6 +262,10 @@ struct AppModelGamesTests {
         await model.uninstallGame("genshin")
         #expect(fake.calls.last?.action == "uninstall")
         #expect(model.games["genshin"] == GameState(status: .notInstalled))
+        fake.setStatus(.locationUnavailable(gameLocation), for: "zzz")
+        await model.forgetGame("zzz")
+        #expect(fake.calls.last?.action == "forget" && fake.calls.last?.id == "zzz")
+        #expect(model.games["zzz"] == GameState(status: .notInstalled))
     }
 
     @Test func estimateForwardsSelectionAndThrowsWithoutAlerting() async throws {
@@ -570,6 +574,9 @@ private final class FakeGameServices: GameServices, Sendable {
     }
     func setVoices(_ id: String, _ voices: Set<String>) async -> AsyncThrowingStream<OperationEvent, any Error> {
         open(GameCall(action: "voices", id: id, voices: voices), kind: .voices)
+    }
+    func forget(_ id: String) async throws {
+        state.withLock { $0.calls.append(GameCall(action: "forget", id: id)); $0.statuses[id] = .notInstalled }
     }
     func uninstall(_ id: String) async throws {
         state.withLock { $0.calls.append(GameCall(action: "uninstall", id: id)); $0.statuses[id] = .notInstalled }

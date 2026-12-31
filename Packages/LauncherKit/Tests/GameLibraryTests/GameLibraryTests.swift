@@ -821,24 +821,41 @@ import TestSupport
         await #expect(throws: LauncherError.io("not the game's folder")) { try await f.library.relocate(game, to: copied) }
     }
 
-    @Test func uninstallForgetsMissingFolderAndUnmountedVolume() async throws {
+    @Test func forgetRetiresMissingFolderAndUnmountedVolume() async throws {
         let f = try LibraryFixture(); try f.advertise(1); try await f.installGame()
         try FileManager.default.removeItem(at: f.install)
         #expect(await f.library.status(game) == .locationUnavailable(f.install))
-        try await f.library.uninstall(game)
+        await #expect(throws: LauncherError.io("install folder was replaced")) { try await f.library.uninstall(game) }
+        try await f.library.forget(game)
         #expect(try await f.store.load(game.id) == nil)
         #expect(await f.library.status(game) == .notInstalled)
 
-        // Unmounted volume: uninstall retires only the record without touching disk.
+        // Unmounted volume: forgetting retires only the record without touching disk.
         let unmounted = URL(fileURLWithPath: "/Volumes/GachaponMissingTestVolume/Genshin Impact")
         let record = GameRecord(installPath: unmounted, ownership: .created, executable: try SafeRelativePath(game.executableName),
             installed: InstalledBuild(tag: "1.0", buildID: "b1", categories: [], voices: []),
             installIdentity: FileSystemIdentity(volumeUUID: UUID(), device: 1, inode: 1))
         try await f.store.save(record, for: game.id)
         #expect(await f.library.status(game) == .locationUnavailable(unmounted))
-        try await f.library.uninstall(game)
+        await #expect(throws: LauncherError.io("install location unavailable")) { try await f.library.uninstall(game) }
+        try await f.library.forget(game)
         #expect(try await f.store.load(game.id) == nil)
         #expect(await f.library.status(game) == .notInstalled)
+    }
+
+    @Test func forgetRefusesReconnectedFolderAndKeepsItsFiles() async throws {
+        let f = try LibraryFixture(); try f.advertise(1); try await f.installGame()
+        let away = f.base.appendingPathComponent("away")
+        try FileManager.default.moveItem(at: f.install, to: away)
+        #expect(await f.library.status(game) == .locationUnavailable(f.install))
+        // The drive comes back after the launcher last read the status.
+        try FileManager.default.moveItem(at: away, to: f.install)
+        let record = try await f.store.load(game.id)
+        #expect(record?.ownership == .created)
+        await #expect(throws: LauncherError.io("game folder is available")) { try await f.library.forget(game) }
+        #expect(try await f.store.load(game.id) == record)
+        #expect(try f.fs.itemType(at: SafeRelativePath(game.executableName)) == .regularFile)
+        #expect(await f.library.status(game) == .installed(tag: "1.0"))
     }
 
     @Test func engineRefusesReplacementAfterPendingSave() async throws {
