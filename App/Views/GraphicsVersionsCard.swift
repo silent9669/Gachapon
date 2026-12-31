@@ -4,8 +4,8 @@ import AppKit
 import RuntimeManager
 import SwiftUI
 
-/// Every version of one graphics layer (DXMT or D3DMetal): the one games use, the recommended and
-/// the installed ones, then the older ones on request. Each row does one thing at its right edge.
+/// Every version of one graphics layer (DXMT or D3DMetal): the newest, the one games use, the
+/// recommended and the installed ones, then the older ones on request. Each row does one thing at its right edge.
 struct GraphicsVersionsCard: View {
     @Environment(AppModel.self) private var model
     @Environment(\.motionReduced) private var reduced
@@ -16,19 +16,12 @@ struct GraphicsVersionsCard: View {
 
     private var active: RuntimeRow? { group.active(selected: model.runtimeIsSelected, hasCatalog: model.runtimeCatalog != nil) }
 
-    private var rows: [RuntimeRow] {
-        group.rows.sorted { a, b in
-            guard let x = RuntimeBuild(id: a.id), let y = RuntimeBuild(id: b.id) else { return false }
-            return RuntimeBuild.isNewer(x, y)
-        }
-    }
-
     private func isOlder(_ row: RuntimeRow) -> Bool {
-        row.state == .notInstalled && row.id != active?.id && !model.runtimeIsRecommended(row.id)
+        group.isFolded(row, active: active?.id, recommended: model.runtimeIsRecommended)
     }
 
     var body: some View {
-        let rows = rows, older = rows.filter(isOlder)
+        let rows = group.newestFirst, older = rows.filter(isOlder)
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 12) {
                 DependencyIcon(familyID: group.id)
@@ -39,7 +32,7 @@ struct GraphicsVersionsCard: View {
                     }
                 }
                 Spacer(minLength: 8)
-                UsedByIcons(familyID: group.id)
+                UsedByIcons(familyID: group.id, stacks: false)
             }
             .padding(.bottom, 8)
             ForEach(rows.filter { !isOlder($0) }) { line($0) }
@@ -74,7 +67,8 @@ struct GraphicsVersionsCard: View {
     }
 
     private func line(_ row: RuntimeRow) -> some View {
-        GraphicsVersionRow(row: row, isActive: row.id == active?.id, remove: { removing = row }, details: { details = row })
+        GraphicsVersionRow(row: row, isActive: row.id == active?.id, isLatest: group.rows.count > 1 && row.id == group.newestFirst.first?.id,
+            remove: { removing = row }, details: { details = row })
     }
 
     private var removalTitle: String {
@@ -87,6 +81,7 @@ private struct GraphicsVersionRow: View {
     @Environment(AppModel.self) private var model
     let row: RuntimeRow
     let isActive: Bool
+    let isLatest: Bool
     let remove: () -> Void
     let details: () -> Void
     @State private var size: Int64?
@@ -104,10 +99,13 @@ private struct GraphicsVersionRow: View {
                 .foregroundStyle(isActive ? AnyShapeStyle(.tint) : AnyShapeStyle(.quaternary))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(verbatim: build?.graphics ?? DependencyText.name(row)).font(.callout.weight(.semibold)).monospacedDigit()
-                    if let patch = build?.patch { Text("Patch \(patch)").font(.callout).monospacedDigit() }
-                    badges
+                // In a narrow window the badges move below the version instead of cutting it off.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) { version; badges }
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 6) { version }
+                        HStack(spacing: 6) { badges }
+                    }
                 }
                 .lineLimit(1)
                 if case .working = row.state { InstallProgress(row: row, showsVersion: false) } else { caption }
@@ -127,10 +125,16 @@ private struct GraphicsVersionRow: View {
         }
     }
 
+    @ViewBuilder private var version: some View {
+        Text(verbatim: build?.graphics ?? DependencyText.name(row)).font(.callout.weight(.semibold)).monospacedDigit()
+        if let patch = build?.patch { Text("Patch \(patch)").font(.callout).monospacedDigit() }
+    }
+
     @ViewBuilder private var badges: some View {
         // A selected version that isn't on disk is what Install puts back, not what games use.
         if isActive && isInstalled { StatusBadge(title: String(localized: "In use"), tint: .green) }
         if isPinned { StatusBadge(title: String(localized: "Pinned"), tint: .orange) }
+        if isLatest { StatusBadge(title: String(localized: "Latest"), tint: .secondary) }
         if model.runtimeIsRecommended(row.id) { StatusBadge(title: String(localized: "Recommended"), tint: .accentColor) }
     }
 
@@ -151,11 +155,15 @@ private struct GraphicsVersionRow: View {
     @ViewBuilder private var action: some View {
         switch row.state {
         case .installed where isActive: EmptyView()
-        case .installed: button("Use", enabled: canUse)
+        case .installed: button("Use", symbol: "checkmark", enabled: canUse)
         case .notInstalled:
             // An update keeps its name even though it is only a download and a switch.
-            if model.availableRuntimeUpdates.contains(row.id) { button("Update", enabled: canUse) } else { button("Install", enabled: canUse) }
-        case .failed: button("Try Again", enabled: canUse)
+            if model.availableRuntimeUpdates.contains(row.id) {
+                button("Update", symbol: "arrow.down.circle", enabled: canUse)
+            } else {
+                button("Install", symbol: "arrow.down.circle", enabled: canUse)
+            }
+        case .failed: button("Try Again", symbol: "arrow.clockwise", enabled: canUse)
         case .working(let phase, _):
             if phase != .deleting && phase != .cleaningUp {
                 Button("Cancel") { model.cancel(row.id) }.buttonStyle(.mgSecondary)
@@ -165,8 +173,8 @@ private struct GraphicsVersionRow: View {
         }
     }
 
-    private func button(_ title: LocalizedStringKey, enabled: Bool) -> some View {
-        Button(title) { if model.runtimeCatalog != nil { model.useRuntimeVersion(row.id) } else { model.install(row.id) } }
+    private func button(_ title: LocalizedStringKey, symbol: String, enabled: Bool) -> some View {
+        Button(title, systemImage: symbol) { if model.runtimeCatalog != nil { model.useRuntimeVersion(row.id) } else { model.install(row.id) } }
             .buttonStyle(.mgSecondary)
             .disabled(!enabled)
             .help(String(localized: "Use \(DependencyText.name(row)) for every game"))

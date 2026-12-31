@@ -11,6 +11,8 @@ protocol RuntimeCatalogAccess: Sendable {
     func persistSelection() async throws -> RuntimeCatalogSnapshot
     func refresh(force: Bool) async throws -> RuntimeCatalogSnapshot
     func activate(_ selections: RuntimeCatalogSelections) async throws -> RuntimeCatalogSnapshot
+    /// When the published catalog was last read successfully, also before a restart.
+    func lastChecked() async -> Date?
 }
 
 actor LiveRuntimeCatalogAccess: RuntimeCatalogAccess {
@@ -62,14 +64,8 @@ actor LiveRuntimeCatalogAccess: RuntimeCatalogAccess {
         let service = try await service(), paths = paths, now = now(), fetch = fetch
         let task = Task {
             let current = try await service.snapshot()
-            let recent = try? await BlockingIO.run {
-                let fs = try ContainedFileSystem(root: paths.root)
-                let bytes = try fs.readFile(at: SafeRelativePath("RuntimeCatalog/last-check.json"), maxBytes: 1024)
-                let date = try JSONDecoder().decode(Date.self, from: bytes)
-                let age = now.timeIntervalSince(date)
-                return age.isFinite && age >= 0 && age < 60 * 60
-            }
-            if !force && recent == true { return current }
+            let age = await Self.readLastCheck(paths).map { now.timeIntervalSince($0) }
+            if !force, let age, age.isFinite, age >= 0, age < 60 * 60 { return current }
             let metadata = try await fetch()
             try Task.checkCancellation()
             let result = try await service.accept(metadata: metadata)
@@ -82,6 +78,16 @@ actor LiveRuntimeCatalogAccess: RuntimeCatalogAccess {
         refreshing = task
         defer { refreshing = nil }
         return try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
+    }
+
+    func lastChecked() async -> Date? { await Self.readLastCheck(paths) }
+
+    private static func readLastCheck(_ paths: AppPaths) async -> Date? {
+        try? await BlockingIO.run {
+            let fs = try ContainedFileSystem(root: paths.root)
+            let bytes = try fs.readFile(at: SafeRelativePath("RuntimeCatalog/last-check.json"), maxBytes: 1024)
+            return try JSONDecoder().decode(Date.self, from: bytes)
+        }
     }
 
     func activate(_ selections: RuntimeCatalogSelections) async throws -> RuntimeCatalogSnapshot {

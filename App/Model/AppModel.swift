@@ -167,6 +167,9 @@ final class AppModel {
     var runtimeCatalog: RuntimeCatalogSnapshot?
     var runtimeCatalogUnavailable = false
     var runtimeCatalogRefreshing = false
+    /// When the published catalog was last read, and whether the latest attempt failed.
+    var runtimeCatalogCheckedAt: Date?
+    var runtimeCatalogCheckFailed = false
     var runtimeCatalogMutationID: String? {
         // After the current mutation's own cleanup, so the next update starts from a settled model.
         didSet {

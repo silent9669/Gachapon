@@ -246,6 +246,16 @@
         }
       }
     },
+    "%lld updates available" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có %lld bản cập nhật"
+          }
+        }
+      }
+    },
     "%lld → %lld FPS" : {
       "comment" : "Frame rate before and after Optimize",
       "localizations" : {
@@ -1304,6 +1314,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sao chép thông tin hệ thống"
+          }
+        }
+      }
+    },
+    "Couldn't check for new versions" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể kiểm tra phiên bản mới"
           }
         }
       }
@@ -2864,12 +2884,42 @@
         }
       }
     },
+    "Last checked %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểm tra lần cuối %@"
+          }
+        }
+      }
+    },
+    "Last checked just now" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vừa kiểm tra xong"
+          }
+        }
+      }
+    },
     "Last Crash" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lần treo gần nhất"
+          }
+        }
+      }
+    },
+    "Latest" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mới nhất"
           }
         }
       }
@@ -3287,6 +3337,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chưa có nhật ký phiên"
+          }
+        }
+      }
+    },
+    "No updates available" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có bản cập nhật"
           }
         }
       }
