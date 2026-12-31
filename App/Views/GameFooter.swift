@@ -147,7 +147,7 @@ struct GameFooter: View {
         if case .working = state.activity { return false }
         if case .resolving = state.activity { return false }
         return switch state.status {
-        case .installed, .updateAvailable, .paused: true
+        case .installed, .updateAvailable, .paused, .locationUnavailable: true
         default: false
         }
     }
@@ -161,7 +161,7 @@ struct GameFooter: View {
         case nil: break
         }
         return switch state.status {
-        case .installed, .updateAvailable, .paused: true
+        case .installed, .updateAvailable, .paused, .locationUnavailable: true
         default: false
         }
     }
@@ -297,6 +297,10 @@ struct GameFooter: View {
     }
 
     private var uninstallMessage: String {
+        if case .locationUnavailable = state.status {
+            return String(localized: "Gachapon will forget this installation without deleting any files, so you can install \(game.name) again.",
+                comment: "Shown when removing a game whose folder is missing; the argument is the game's name")
+        }
         let record = model.gameRecord(game.id)
         var path = record?.installPath.path(percentEncoded: false) ?? String(localized: "its folder", comment: "Stands in for a folder path")
         if path.count > 1, path.hasSuffix("/") { path.removeLast() }

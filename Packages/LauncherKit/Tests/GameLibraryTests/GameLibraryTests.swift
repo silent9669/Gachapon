@@ -779,10 +779,66 @@ import TestSupport
         try FileManager.default.moveItem(at: f.install, to: moved)
         try FileManager.default.createDirectory(at: other, withIntermediateDirectories: false)
         #expect(await f.library.status(game) == .locationUnavailable(f.install))
-        await #expect(throws: LauncherError.io("not the game's folder")) { try await f.library.relocate(game, to: other) }
+        await #expect(throws: LauncherError.gameEditionUnknown) { try await f.library.relocate(game, to: other) }
         try await f.library.relocate(game, to: moved)
         #expect(await f.library.status(game) == .installed(tag: "1.0"))
-        #expect(try await f.store.load(game.id)?.installPath.path == moved.standardizedFileURL.path)
+        let saved = try #require(try await f.store.load(game.id))
+        #expect(saved.installPath.path == moved.standardizedFileURL.path)
+        #expect(saved.ownership == .created)
+    }
+
+    @Test func copiedFolderRelocatesWithNewIdentityAdoptsOwnershipAndRetiresStalePreDownload() async throws {
+        let f = try LibraryFixture(); try f.advertise(1); try await f.installGame()
+        try f.advertisePreDownload()
+        #expect(try await libraryCollect(await f.library.preDownload(game)).last == .phase(.completed))
+        let original = try #require(try await f.store.load(game.id))
+        let copied = f.base.appendingPathComponent("copied"), wrong = f.base.appendingPathComponent("wrong")
+        try FileManager.default.copyItem(at: f.install, to: copied)
+        try FileManager.default.removeItem(at: f.install)
+        try ContainedFileSystem(root: wrong).writeAtomically(Data("exe".utf8), to: SafeRelativePath("StarRail.exe"))
+        try ContainedFileSystem(root: copied).writeAtomically(Data("keep".utf8), to: SafeRelativePath("user-note.txt"))
+        #expect(await f.library.status(game) == .locationUnavailable(f.install))
+        await #expect(throws: LauncherError.gameEditionMismatch) { try await f.library.relocate(game, to: wrong) }
+        try await f.library.relocate(game, to: copied)
+        let saved = try #require(try await f.store.load(game.id))
+        #expect(saved.installPath.path == copied.standardizedFileURL.path)
+        #expect(saved.installIdentity != original.installIdentity)
+        #expect(saved.ownership == .adopted)
+        #expect(await f.library.status(game) == .installed(tag: "1.0"))
+        #expect(try await f.library.preDownloadInfo(game, refresh: false) == .unavailable)
+        try await f.library.uninstall(game)
+        #expect(try ContainedFileSystem(root: copied).readFile(at: SafeRelativePath("user-note.txt"), maxBytes: 16) == Data("keep".utf8))
+    }
+
+    @Test func pausedOperationRefusesRelocateToDifferentIdentity() async throws {
+        let disk = LibraryDisk(), f = try LibraryFixture(disk: disk)
+        try f.advertise(1); try await f.installGame(); try f.advertise(2)
+        disk.bytes.withLock { $0 = 0 }
+        await #expect(throws: LauncherError.self) { _ = try await libraryCollect(await f.library.update(game, approved: true)) }
+        let copied = f.base.appendingPathComponent("copied")
+        try FileManager.default.copyItem(at: f.install, to: copied)
+        try FileManager.default.removeItem(at: f.install)
+        await #expect(throws: LauncherError.io("not the game's folder")) { try await f.library.relocate(game, to: copied) }
+    }
+
+    @Test func uninstallForgetsMissingFolderAndUnmountedVolume() async throws {
+        let f = try LibraryFixture(); try f.advertise(1); try await f.installGame()
+        try FileManager.default.removeItem(at: f.install)
+        #expect(await f.library.status(game) == .locationUnavailable(f.install))
+        try await f.library.uninstall(game)
+        #expect(try await f.store.load(game.id) == nil)
+        #expect(await f.library.status(game) == .notInstalled)
+
+        // Unmounted volume: uninstall retires only the record without touching disk.
+        let unmounted = URL(fileURLWithPath: "/Volumes/GachaponMissingTestVolume/Genshin Impact")
+        let record = GameRecord(installPath: unmounted, ownership: .created, executable: try SafeRelativePath(game.executableName),
+            installed: InstalledBuild(tag: "1.0", buildID: "b1", categories: [], voices: []),
+            installIdentity: FileSystemIdentity(volumeUUID: UUID(), device: 1, inode: 1))
+        try await f.store.save(record, for: game.id)
+        #expect(await f.library.status(game) == .locationUnavailable(unmounted))
+        try await f.library.uninstall(game)
+        #expect(try await f.store.load(game.id) == nil)
+        #expect(await f.library.status(game) == .notInstalled)
     }
 
     @Test func engineRefusesReplacementAfterPendingSave() async throws {
